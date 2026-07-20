@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>新增广告 — 矮萝卜租赁后台</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="admin-layout">
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <div class="logo-row">
+          <div class="logo-mark"><svg viewBox="0 0 24 24"><path d="M12 2L4 6v6c0 5.25 3.5 10 8 12 4.5-2 8-6.75 8-12V6l-8-4z"/></svg></div>
+          <div class="logo-text">矮萝卜 AIBO</div>
+        </div>
+        <div class="logo-sub">租赁业务后台</div>
+      </div>
+      <nav class="sidebar-nav" id="admin-nav" data-active="ads.html"></nav>
+      <div class="sidebar-footer"><a href="login.html" style="color:#9AA8B8;text-decoration:none;">退出登录</a></div>
+    </aside>
+    <div class="main-wrapper">
+      <header class="topbar">
+        <div class="breadcrumb"><a href="index.html">首页</a> / <a href="ads.html#images">广告管理</a> / <span id="crumbTitle">新增广告</span></div>
+        <div class="topbar-right"><div class="topbar-user"><div><div class="name">陈运营</div><div class="role">运营管理员</div></div><a href="login.html" class="topbar-avatar" style="text-decoration:none;color:#fff;">CY</a></div></div>
+      </header>
+      <main class="main-content">
+        <div class="page-header">
+          <div>
+            <h1 id="pageTitle">新增广告</h1>
+          </div>
+        </div>
+
+        <form class="form-panel ad-form-panel" id="adForm" onsubmit="return false;">
+          <label class="ad-form-item">
+            <span class="ad-form-label">所属广告位</span>
+            <select id="slot" required>
+              <option value="">请选择广告位</option>
+              <option value="home_banner" selected>首页轮播图片广告位（750×300）</option>
+              <option value="home_tile">首页瓷片区（702×190）</option>
+              <option value="home_bottom">首页底部广告位（750×160）</option>
+              <option value="device_top">设备列表顶部条（750×120）</option>
+              <option value="pc_hero">官网 PC Hero（1920×800）</option>
+            </select>
+          </label>
+
+          <label class="ad-form-item">
+            <span class="ad-form-label">广告名称</span>
+            <input type="text" id="adTitle" placeholder="请输入广告名称" required>
+          </label>
+
+          <div class="ad-form-item">
+            <span class="ad-form-label">图片</span>
+            <label class="ad-upload-box">
+              <input type="file" accept="image/*" hidden>
+              <span class="ad-upload-plus">+</span>
+            </label>
+            <p class="ad-form-hint">建议图片大小不超过 1M，具体尺寸见广告位名称标注</p>
+          </div>
+
+          <label class="ad-form-item">
+            <span class="ad-form-label">背景色</span>
+            <div class="ad-color-row">
+              <input type="color" id="bgColor" value="#F4F2EE">
+              <input type="text" id="bgColorText" placeholder="点击选择背景色" value="#F4F2EE" readonly>
+            </div>
+          </label>
+
+          <label class="ad-form-item">
+            <span class="ad-form-label">链接</span>
+            <div class="ad-link-row">
+              <input type="text" id="adLink" placeholder="请输入链接">
+              <button type="button" class="btn btn-outline btn-sm" data-op="toast" data-msg="链接选择器（演示）">点击选择</button>
+            </div>
+          </label>
+
+          <label class="ad-form-item">
+            <span class="ad-form-label">投放时间</span>
+            <div class="ad-date-row">
+              <input type="datetime-local" id="startTime">
+              <span class="ad-date-sep">至</span>
+              <input type="datetime-local" id="endTime">
+            </div>
+          </label>
+
+          <label class="ad-form-item ad-form-item-narrow">
+            <span class="ad-form-label">排序</span>
+            <input type="number" id="sortOrder" value="0" min="0">
+          </label>
+
+          <div class="ad-form-item">
+            <span class="ad-form-label">立即启用</span>
+            <div class="ad-radio-group">
+              <label><input type="radio" name="enabled" value="0"> 否</label>
+              <label><input type="radio" name="enabled" value="1" checked> 是</label>
+            </div>
+          </div>
+
+          <div class="ad-form-actions">
+            <button type="submit" class="btn btn-primary" id="btnSubmit">提交</button>
+            <a href="ads.html#images" class="btn btn-outline">关闭</a>
+          </div>
+        </form>
+      </main>
+    </div>
+  </div>
+  <div class="toast" id="toast"></div>
+  <script src="nav.js"></script>
+  <script src="ops.js"></script>
+  <script>
+    (function () {
+      var isNew = new URLSearchParams(location.search).get('mode') === 'new';
+      if (!isNew) {
+        document.getElementById('pageTitle').textContent = '编辑广告';
+        document.getElementById('crumbTitle').textContent = '编辑广告';
+        document.getElementById('adTitle').value = '行业解决方案';
+        document.getElementById('adLink').value = '/pages/article/detail?id=101';
+      }
+
+      var bgColor = document.getElementById('bgColor');
+      var bgColorText = document.getElementById('bgColorText');
+      bgColor.addEventListener('input', function () {
+        bgColorText.value = bgColor.value;
+      });
+      bgColorText.addEventListener('click', function () {
+        bgColor.click();
+      });
+
+      document.getElementById('adForm').addEventListener('submit', function () {
+        AiboOps.toast('已提交保存');
+        setTimeout(function () { location.href = 'ads.html#images'; }, 600);
+      });
+    })();
+  </script>
+</body>
+</html>

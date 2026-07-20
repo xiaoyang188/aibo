@@ -1,0 +1,8 @@
+.agents/
+.cursor/
+.ui-craft/
+__pycache__/
+_ppt_media/
+*.pptx
+*.pyc
+skills-lock.json

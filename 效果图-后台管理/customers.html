@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>客户列表 — 矮萝卜租赁后台</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="admin-layout">
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <div class="logo-row">
+          <div class="logo-mark">
+            <svg viewBox="0 0 24 24"><path d="M12 2L4 6v6c0 5.25 3.5 10 8 12 4.5-2 8-6.75 8-12V6l-8-4z"/></svg>
+          </div>
+          <div class="logo-text">矮萝卜 AIBO</div>
+        </div>
+        <div class="logo-sub">租赁业务后台</div>
+      </div>
+      <nav class="sidebar-nav" id="admin-nav"></nav>
+      <div class="sidebar-footer"><a href="login.html" style="color:#9AA8B8;text-decoration:none;">退出登录</a></div>
+    </aside>
+
+    <div class="main-wrapper">
+      <header class="topbar">
+        <div class="breadcrumb"><a href="index.html">首页</a> / <span>客户列表</span></div>
+        <div class="topbar-right">
+          <div class="topbar-user">
+            <div>
+              <div class="name">陈运营</div>
+              <div class="role">运营管理员</div>
+            </div>
+            <a href="login.html" class="topbar-avatar" title="退出登录" style="text-decoration:none;color:#fff;">CY</a>
+          </div>
+        </div>
+      </header>
+
+      <main class="main-content">
+        <div class="page-header">
+          <div>
+            <h1>客户列表</h1>
+            <p class="subtitle">已签约租赁客户及商务联系人信息</p>
+          </div>
+        </div>
+
+        <div class="stat-grid" style="grid-template-columns: repeat(3, 1fr);">
+          <div class="stat-card accent">
+            <div class="stat-label">累计客户</div>
+            <div class="stat-value">156</div>
+          </div>
+          <div class="stat-card success">
+            <div class="stat-label">在租客户</div>
+            <div class="stat-value">98</div>
+          </div>
+          <div class="stat-card neutral">
+            <div class="stat-label">本月新增</div>
+            <div class="stat-value">12</div>
+          </div>
+        </div>
+
+        <div class="filter-bar">
+          <div class="filter-group">
+            <label>所在城市</label>
+            <select>
+              <option>全部城市</option>
+              <option>深圳</option>
+              <option>广州</option>
+              <option>东莞</option>
+              <option>佛山</option>
+              <option>惠州</option>
+              <option>珠海</option>
+            </select>
+          </div>
+          <div class="filter-group">
+            <label>客户状态</label>
+            <select>
+              <option>全部</option>
+              <option>在租</option>
+              <option>已退租</option>
+            </select>
+          </div>
+          <div class="filter-group">
+            <label>搜索</label>
+            <input type="text" placeholder="公司名称 / 联系人">
+          </div>
+          <div class="filter-actions">
+            <button class="btn btn-primary">查询</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>客户编号</th>
+                  <th>公司名称</th>
+                  <th>所在城市</th>
+                  <th>商务联系人</th>
+                  <th>商务电话</th>
+                  <th>在租台数</th>
+                  <th>客户状态</th>
+                  <th>操作</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="td-mono">CUS-20260108</td>
+                  <td>深圳智印科技有限公司</td>
+                  <td>深圳</td>
+                  <td>李经理</td>
+                  <td class="td-mono">138-0013-8820</td>
+                  <td class="td-mono">5</td>
+                  <td><span class="badge badge-installed">在租</span></td>
+                  <td><a href="orders.html" class="table-link">查看订单</a></td>
+                </tr>
+                <tr>
+                  <td class="td-mono">CUS-20260215</td>
+                  <td>广州汇文办公设备商行</td>
+                  <td>广州</td>
+                  <td>周总</td>
+                  <td class="td-mono">139-2234-6610</td>
+                  <td class="td-mono">3</td>
+                  <td><span class="badge badge-installed">在租</span></td>
+                  <td><a href="orders.html" class="table-link">查看订单</a></td>
+                </tr>
+                <tr>
+                  <td class="td-mono">CUS-20260322</td>
+                  <td>东莞创达制造有限公司</td>
+                  <td>东莞</td>
+                  <td>王工</td>
+                  <td class="td-mono">137-8890-5521</td>
+                  <td class="td-mono">8</td>
+                  <td><span class="badge badge-installed">在租</span></td>
+                  <td><a href="orders.html" class="table-link">查看订单</a></td>
+                </tr>
+                <tr>
+                  <td class="td-mono">CUS-20260405</td>
+                  <td>佛山南海图文快印中心</td>
+                  <td>佛山</td>
+                  <td>陈店长</td>
+                  <td class="td-mono">136-5566-7788</td>
+                  <td class="td-mono">2</td>
+                  <td><span class="badge badge-installed">在租</span></td>
+                  <td><a href="orders.html" class="table-link">查看订单</a></td>
+                </tr>
+                <tr>
+                  <td class="td-mono">CUS-20260518</td>
+                  <td>惠州博罗县政采服务中心</td>
+                  <td>惠州</td>
+                  <td>刘主任</td>
+                  <td class="td-mono">136-7788-9033</td>
+                  <td class="td-mono">4</td>
+                  <td><span class="badge badge-pending">签约中</span></td>
+                  <td><a href="orders.html" class="table-link">查看订单</a></td>
+                </tr>
+                <tr>
+                  <td class="td-mono">CUS-20260602</td>
+                  <td>珠海横琴文创产业园</td>
+                  <td>珠海</td>
+                  <td>张秘书</td>
+                  <td class="td-mono">135-6622-1180</td>
+                  <td class="td-mono">0</td>
+                  <td><span class="badge badge-offline">已退租</span></td>
+                  <td><a class="btn-link" href="customer-detail.html">历史记录</a></td>
+                </tr>
+                <tr>
+                  <td class="td-mono">CUS-20260628</td>
+                  <td>深圳福田律所联盟</td>
+                  <td>深圳</td>
+                  <td>赵律师</td>
+                  <td class="td-mono">188-0099-3344</td>
+                  <td class="td-mono">6</td>
+                  <td><span class="badge badge-installed">在租</span></td>
+                  <td><a href="orders.html" class="table-link">查看订单</a></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="pagination">
+            <span>共 156 位客户</span>
+            <div class="pagination-pages">
+              <span class="page-btn active">1</span>
+              <span class="page-btn">2</span>
+              <span class="page-btn">3</span>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+  <div class="toast" id="toast"></div>
+  <script src="nav.js"></script>
+  <script src="ops.js"></script>
+</body>
+</html>

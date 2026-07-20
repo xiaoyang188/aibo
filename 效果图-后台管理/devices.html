@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>设备管理 — 矮萝卜租赁后台</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="admin-layout">
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <div class="logo-row">
+          <div class="logo-mark">
+            <svg viewBox="0 0 24 24"><path d="M12 2L4 6v6c0 5.25 3.5 10 8 12 4.5-2 8-6.75 8-12V6l-8-4z"/></svg>
+          </div>
+          <div class="logo-text">矮萝卜 AIBO</div>
+        </div>
+        <div class="logo-sub">租赁业务后台</div>
+      </div>
+      <nav class="sidebar-nav" id="admin-nav"></nav>
+      <div class="sidebar-footer"><a href="login.html" style="color:#9AA8B8;text-decoration:none;">退出登录</a></div>
+    </aside>
+
+    <div class="main-wrapper">
+      <header class="topbar">
+        <div class="breadcrumb"><a href="index.html">首页</a> / <span>设备管理</span></div>
+        <div class="topbar-right">
+          <div class="topbar-user">
+            <div>
+              <div class="name">陈运营</div>
+              <div class="role">运营管理员</div>
+            </div>
+            <a href="login.html" class="topbar-avatar" title="退出登录" style="text-decoration:none;color:#fff;">CY</a>
+          </div>
+        </div>
+      </header>
+
+      <main class="main-content">
+        <div class="page-header">
+          <div>
+            <h1>设备管理</h1>
+            <p class="subtitle">维护可租设备型号、定价与可租区域 · 需关联设备分类</p>
+          </div>
+          <div class="page-header-actions">
+            <a href="device-categories.html" class="btn btn-outline">分类管理</a>
+            <a href="device-edit.html?mode=new" class="btn btn-primary">新增设备</a>
+          </div>
+        </div>
+
+        <div class="filter-bar">
+          <div class="filter-group">
+            <label>设备分类</label>
+            <select>
+              <option>全部分类</option>
+              <option>激光黑白</option>
+              <option>激光彩色</option>
+              <option>喷墨多功能</option>
+              <option>复合机</option>
+              <option>高速文印</option>
+            </select>
+          </div>
+          <div class="filter-group">
+            <label>上架状态</label>
+            <select>
+              <option>全部</option>
+              <option>已上架</option>
+              <option>已下架</option>
+            </select>
+          </div>
+          <div class="filter-group">
+            <label>型号搜索</label>
+            <input type="text" placeholder="输入型号关键词">
+          </div>
+          <div class="filter-actions">
+            <button class="btn btn-outline">重置</button>
+            <button class="btn btn-primary">查询</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>型号</th>
+                  <th>月租（元）</th>
+                  <th>设备分类</th>
+                  <th>可租区域</th>
+                  <th>上架状态</th>
+                  <th>操作</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>HP LaserJet Pro M428fdw</strong></td>
+                  <td class="td-price">¥ 380</td>
+                  <td><span class="tag-pill">激光黑白</span></td>
+                  <td>
+                    <span class="tag-pill national">全国</span>
+                  </td>
+                  <td>
+                    <div style="display:flex;align-items:center;gap:8px;">
+                      <span class="toggle on"></span>
+                      <span class="badge badge-online">已上架</span>
+                    </div>
+                  </td>
+                  <td class="td-actions">
+                    <a class="btn-link" href="device-edit.html">编辑</a>
+                    <a class="btn-link" href="#" data-op="confirm-toast" data-msg="确认下架该设备？" data-ok="已下架" data-remove-row="1" style="color:var(--text-muted);">下架</a>
+                  </td>
+                </tr>
+                <tr>
+                  <td><strong>佳能 iR2630</strong></td>
+                  <td class="td-price">¥ 520</td>
+                  <td><span class="tag-pill">复合机</span></td>
+                  <td>
+                    <span class="tag-pill">深圳</span>
+                    <span class="tag-pill">广州</span>
+                    <span class="tag-pill">东莞</span>
+                    <span class="tag-pill">佛山</span>
+                  </td>
+                  <td>
+                    <div style="display:flex;align-items:center;gap:8px;">
+                      <span class="toggle on"></span>
+                      <span class="badge badge-online">已上架</span>
+                    </div>
+                  </td>
+                  <td class="td-actions">
+                    <a class="btn-link" href="device-edit.html">编辑</a>
+                    <a class="btn-link" href="#" data-op="confirm-toast" data-msg="确认下架该设备？" data-ok="已下架" data-remove-row="1" style="color:var(--text-muted);">下架</a>
+                  </td>
+                </tr>
+                <tr>
+                  <td><strong>兄弟 MFC-L3770CDW</strong></td>
+                  <td class="td-price">¥ 450</td>
+                  <td><span class="tag-pill">激光彩色</span></td>
+                  <td>
+                    <span class="tag-pill">深圳</span>
+                    <span class="tag-pill">广州</span>
+                    <span class="tag-pill">惠州</span>
+                  </td>
+                  <td>
+                    <div style="display:flex;align-items:center;gap:8px;">
+                      <span class="toggle on"></span>
+                      <span class="badge badge-online">已上架</span>
+                    </div>
+                  </td>
+                  <td class="td-actions">
+                    <a class="btn-link" href="device-edit.html">编辑</a>
+                    <a class="btn-link" href="#" data-op="confirm-toast" data-msg="确认下架该设备？" data-ok="已下架" data-remove-row="1" style="color:var(--text-muted);">下架</a>
+                  </td>
+                </tr>
+                <tr>
+                  <td><strong>爱普生 L6460</strong></td>
+                  <td class="td-price">¥ 290</td>
+                  <td><span class="tag-pill">喷墨多功能</span></td>
+                  <td>
+                    <span class="tag-pill national">全国</span>
+                  </td>
+                  <td>
+                    <div style="display:flex;align-items:center;gap:8px;">
+                      <span class="toggle on"></span>
+                      <span class="badge badge-online">已上架</span>
+                    </div>
+                  </td>
+                  <td class="td-actions">
+                    <a class="btn-link" href="device-edit.html">编辑</a>
+                    <a class="btn-link" href="#" data-op="confirm-toast" data-msg="确认下架该设备？" data-ok="已下架" data-remove-row="1" style="color:var(--text-muted);">下架</a>
+                  </td>
+                </tr>
+                <tr>
+                  <td><strong>HP LaserJet Enterprise M507dn</strong></td>
+                  <td class="td-price">¥ 680</td>
+                  <td><span class="tag-pill">激光黑白</span></td>
+                  <td>
+                    <span class="tag-pill">深圳</span>
+                    <span class="tag-pill">广州</span>
+                    <span class="tag-pill">珠海</span>
+                  </td>
+                  <td>
+                    <div style="display:flex;align-items:center;gap:8px;">
+                      <span class="toggle on"></span>
+                      <span class="badge badge-online">已上架</span>
+                    </div>
+                  </td>
+                  <td class="td-actions">
+                    <a class="btn-link" href="device-edit.html">编辑</a>
+                    <a class="btn-link" href="#" data-op="confirm-toast" data-msg="确认下架该设备？" data-ok="已下架" data-remove-row="1" style="color:var(--text-muted);">下架</a>
+                  </td>
+                </tr>
+                <tr>
+                  <td><strong>佳能 imageRUNNER 2625i</strong></td>
+                  <td class="td-price">¥ 560</td>
+                  <td><span class="tag-pill">复合机</span></td>
+                  <td>
+                    <span class="tag-pill">广州</span>
+                    <span class="tag-pill">佛山</span>
+                  </td>
+                  <td>
+                    <div style="display:flex;align-items:center;gap:8px;">
+                      <span class="toggle"></span>
+                      <span class="badge badge-offline">已下架</span>
+                    </div>
+                  </td>
+                  <td class="td-actions">
+                    <a class="btn-link" href="device-edit.html">编辑</a>
+                    <a class="btn-link" href="#" data-op="toast" data-msg="已上架">上架</a>
+                  </td>
+                </tr>
+                <tr>
+                  <td><strong>爱普生 WF-C5790</strong></td>
+                  <td class="td-price">¥ 420</td>
+                  <td><span class="tag-pill">喷墨多功能</span></td>
+                  <td>
+                    <span class="tag-pill">深圳</span>
+                    <span class="tag-pill">东莞</span>
+                    <span class="tag-pill">惠州</span>
+                  </td>
+                  <td>
+                    <div style="display:flex;align-items:center;gap:8px;">
+                      <span class="toggle on"></span>
+                      <span class="badge badge-online">已上架</span>
+                    </div>
+                  </td>
+                  <td class="td-actions">
+                    <a class="btn-link" href="device-edit.html">编辑</a>
+                    <a class="btn-link" href="#" data-op="confirm-toast" data-msg="确认下架该设备？" data-ok="已下架" data-remove-row="1" style="color:var(--text-muted);">下架</a>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="pagination">
+            <span>共 18 条设备 SKU</span>
+            <div class="pagination-pages">
+              <span class="page-btn active">1</span>
+              <span class="page-btn">2</span>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+  <div class="toast" id="toast"></div>
+  <script src="nav.js"></script>
+  <script src="ops.js"></script>
+</body>
+</html>

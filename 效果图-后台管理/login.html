@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>登录 — 矮萝卜租赁后台</title>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    body {
+      background: linear-gradient(165deg, #12141A 0%, #1C1F27 55%, #0E4B6E 140%);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    body.slider-captcha-open { overflow: hidden; }
+    .login-shell {
+      width: 400px;
+      background: #fff;
+      border-radius: 8px;
+      padding: 32px 32px 28px;
+      border: 1px solid rgba(255,255,255,0.08);
+    }
+    .login-head { text-align: left; margin-bottom: 20px; }
+    .login-mark {
+      width: 40px; height: 40px; margin: 0 0 14px; border-radius: 6px;
+      background: #C94C1A; color: #fff; display: flex; align-items: center; justify-content: center;
+      font-weight: 700; font-size: 18px; font-family: var(--font-en);
+    }
+    .login-head h1 { font-size: 20px; margin-bottom: 6px; letter-spacing: -0.02em; }
+    .login-head p { font-size: 13px; color: var(--text-muted); }
+    .login-tabs {
+      display: flex;
+      margin-bottom: 18px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 3px;
+      background: #FAFBFC;
+    }
+    .login-tab {
+      flex: 1;
+      height: 34px;
+      border: none;
+      background: transparent;
+      border-radius: 4px;
+      font: inherit;
+      font-size: 13px;
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+    }
+    .login-tab.active {
+      background: #fff;
+      color: var(--text-primary);
+      font-weight: 600;
+      box-shadow: 0 1px 2px rgba(18,20,26,0.06);
+    }
+    .login-shell label {
+      display: flex; flex-direction: column; gap: 6px;
+      font-size: 12px; color: var(--text-secondary); margin-bottom: 14px;
+    }
+    .login-shell input {
+      height: 40px; border: 1px solid var(--border); border-radius: 6px;
+      padding: 0 12px; font: inherit; outline: none; transition: border-color 0.15s;
+    }
+    .login-shell input:focus { border-color: var(--text-primary); }
+    .sms-row { display: flex; gap: 10px; align-items: stretch; }
+    .sms-row input { flex: 1; min-width: 0; }
+    .btn-send-code {
+      flex-shrink: 0;
+      min-width: 108px;
+      height: 40px;
+      padding: 0 12px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: #fff;
+      font: inherit;
+      font-size: 12px;
+      color: var(--text-primary);
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .btn-send-code:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
+    .btn-send-code:disabled { opacity: 0.55; cursor: not-allowed; }
+    .login-error {
+      margin: -4px 0 12px;
+      padding: 8px 10px;
+      border-radius: 6px;
+      background: #FDF3EE;
+      border: 1px solid rgba(201,76,26,0.2);
+      color: #A83D14;
+      font-size: 12px;
+    }
+    .login-tip { margin: -6px 0 12px; font-size: 11px; color: var(--success); }
+    .login-shell .btn { width: 100%; height: 42px; justify-content: center; border-radius: 6px; }
+    .login-foot { margin-top: 16px; font-size: 12px; color: var(--text-muted); line-height: 1.5; }
+    .login-foot a { color: var(--accent); text-decoration: none; }
+
+    /* 滑块验证弹层 */
+    .slider-captcha-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .slider-captcha-modal[hidden] { display: none; }
+    .slider-captcha-mask {
+      position: absolute;
+      inset: 0;
+      background: rgba(18,20,26,0.55);
+      backdrop-filter: blur(2px);
+    }
+    .slider-captcha-panel {
+      position: relative;
+      width: 340px;
+      background: #fff;
+      border-radius: 10px;
+      padding: 16px 16px 14px;
+      box-shadow: 0 12px 40px rgba(18,20,26,0.2);
+      animation: captcha-in 0.22s var(--ease, ease);
+    }
+    @keyframes captcha-in {
+      from { opacity: 0; transform: translateY(8px) scale(0.98); }
+      to { opacity: 1; transform: none; }
+    }
+    .slider-captcha-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+    .slider-captcha-head strong { font-size: 15px; }
+    .slider-captcha-actions { display: flex; gap: 4px; }
+    .slider-captcha-actions button {
+      width: 28px; height: 28px;
+      border: none; background: transparent;
+      border-radius: 6px;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-size: 16px;
+      line-height: 1;
+    }
+    .slider-captcha-actions button:hover { background: #F4F2EE; color: var(--text-primary); }
+    .slider-captcha-stage {
+      position: relative;
+      height: 160px;
+      border-radius: 8px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      margin-bottom: 12px;
+      background: #FAFBFC;
+    }
+    #puzzleBg { display: block; width: 100%; height: 160px; }
+    #puzzlePiece {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 44px;
+      height: 44px;
+      pointer-events: none;
+      filter: drop-shadow(0 2px 6px rgba(18,20,26,0.25));
+    }
+    .slider-captcha-track {
+      position: relative;
+      height: 42px;
+      border-radius: 8px;
+      background: #F4F2EE;
+      border: 1px solid var(--border);
+      overflow: hidden;
+      user-select: none;
+      touch-action: none;
+    }
+    .slider-captcha-track.success { border-color: rgba(31,122,77,0.35); background: #E6F2EC; }
+    .slider-captcha-track.fail { animation: captcha-shake 0.35s ease; }
+    @keyframes captcha-shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-4px); }
+      75% { transform: translateX(4px); }
+    }
+    .slider-captcha-fill {
+      position: absolute;
+      left: 0; top: 0; bottom: 0;
+      width: 0;
+      background: rgba(201,76,26,0.12);
+      border-radius: 8px 0 0 8px;
+      pointer-events: none;
+    }
+    .slider-captcha-track.success .slider-captcha-fill { background: rgba(31,122,77,0.18); }
+    .slider-captcha-hint {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      color: var(--text-muted);
+      pointer-events: none;
+      padding-left: 36px;
+    }
+    .slider-captcha-thumb {
+      position: absolute;
+      left: 0; top: 0;
+      width: 42px; height: 40px;
+      border: none;
+      border-radius: 7px;
+      background: #fff;
+      box-shadow: 0 2px 8px rgba(18,20,26,0.12);
+      color: var(--accent);
+      font-size: 18px;
+      cursor: grab;
+      z-index: 2;
+      touch-action: none;
+    }
+    .slider-captcha-thumb:active { cursor: grabbing; }
+    .slider-captcha-thumb.success {
+      background: var(--success);
+      color: #fff;
+    }
+    .slider-captcha-thumb.success::after {
+      content: '✓';
+      font-size: 16px;
+      font-weight: 700;
+    }
+    .slider-captcha-thumb.success { font-size: 0; }
+  </style>
+</head>
+<body>
+  <div class="login-shell">
+    <div class="login-head">
+      <div class="login-mark">矮</div>
+      <h1>矮萝卜租赁后台</h1>
+      <p>运营 / 商务管理员登录</p>
+    </div>
+
+    <div class="login-tabs" role="tablist" aria-label="登录方式">
+      <button type="button" class="login-tab active" data-mode="password" role="tab" aria-selected="true">密码登录</button>
+      <button type="button" class="login-tab" data-mode="sms" role="tab" aria-selected="false">验证码登录</button>
+    </div>
+
+    <form id="loginForm" novalidate>
+      <label>账号
+        <input type="text" id="accountInput" placeholder="手机号 / 邮箱" value="ops@aibo.com" autocomplete="username">
+      </label>
+
+      <label id="passwordField">密码
+        <input type="password" id="passwordInput" placeholder="请输入密码" value="demo1234" autocomplete="current-password">
+      </label>
+
+      <div id="smsField" hidden>
+        <label>短信验证码
+          <div class="sms-row">
+            <input type="text" id="smsInput" placeholder="6 位数字验证码" maxlength="6" inputmode="numeric" autocomplete="one-time-code">
+            <button type="button" class="btn-send-code" id="btnSendCode">获取验证码</button>
+          </div>
+        </label>
+        <p class="login-tip" id="smsTip" hidden></p>
+      </div>
+
+      <p class="login-error" id="loginError" hidden role="alert"></p>
+      <button type="submit" class="btn btn-primary">登录</button>
+    </form>
+
+    <div class="login-foot">
+      效果图演示 · 验证码登录演示码 <strong>888888</strong><br>
+      点击登录后将弹出滑块安全验证 · <a href="#">忘记密码？联系管理员</a>
+    </div>
+  </div>
+
+  <div class="slider-captcha-modal" id="sliderCaptchaModal" hidden role="dialog" aria-modal="true" aria-labelledby="sliderCaptchaTitle">
+    <div class="slider-captcha-mask"></div>
+    <div class="slider-captcha-panel">
+      <div class="slider-captcha-head">
+        <strong id="sliderCaptchaTitle">安全验证</strong>
+        <div class="slider-captcha-actions">
+          <button type="button" class="slider-captcha-refresh" title="刷新" aria-label="刷新验证码">↻</button>
+          <button type="button" class="slider-captcha-close" title="关闭" aria-label="关闭">×</button>
+        </div>
+      </div>
+      <div class="slider-captcha-stage">
+        <canvas id="puzzleBg" width="308" height="160" aria-hidden="true"></canvas>
+        <canvas id="puzzlePiece" width="44" height="44" aria-hidden="true"></canvas>
+      </div>
+      <div class="slider-captcha-track" id="sliderTrack">
+        <div class="slider-captcha-fill" id="sliderFill"></div>
+        <span class="slider-captcha-hint" id="sliderHint">向右拖动滑块完成拼图</span>
+        <button type="button" class="slider-captcha-thumb" id="sliderThumb" aria-label="拖动滑块">→</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="login.js"></script>
+</body>
+</html>

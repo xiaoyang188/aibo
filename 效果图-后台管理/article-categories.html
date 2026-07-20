@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>文章分类 — 矮萝卜租赁后台</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="admin-layout">
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <div class="logo-row">
+          <div class="logo-mark"><svg viewBox="0 0 24 24"><path d="M12 2L4 6v6c0 5.25 3.5 10 8 12 4.5-2 8-6.75 8-12V6l-8-4z"/></svg></div>
+          <div class="logo-text">矮萝卜 AIBO</div>
+        </div>
+        <div class="logo-sub">租赁业务后台</div>
+      </div>
+      <nav class="sidebar-nav" id="admin-nav" data-active="articles.html"></nav>
+      <div class="sidebar-footer"><a href="login.html" style="color:#9AA8B8;text-decoration:none;">退出登录</a></div>
+    </aside>
+    <div class="main-wrapper">
+      <header class="topbar">
+        <div class="breadcrumb"><a href="index.html">首页</a> / <a href="articles.html">文章管理</a> / <span>分类管理</span></div>
+        <div class="topbar-right"><div class="topbar-user"><div><div class="name">陈运营</div><div class="role">运营管理员</div></div><a href="login.html" class="topbar-avatar" title="退出登录" style="text-decoration:none;color:#fff;">CY</a></div></div>
+      </header>
+      <main class="main-content">
+        <div class="page-header">
+          <div>
+            <h1>分类管理</h1>
+            <p class="subtitle">行业方案 / 帮助中心 / 关于我们</p>
+          </div>
+          <div class="page-header-actions">
+            <a href="articles.html" class="btn btn-outline">返回文章列表</a>
+            <button type="button" class="btn btn-primary" id="btnAdd">新增分类</button>
+          </div>
+        </div>
+        <div class="table-card">
+          <table class="data-table">
+            <thead><tr><th>分类名称</th><th>文章数</th><th>排序</th><th>操作</th></tr></thead>
+            <tbody>
+              <tr><td>行业方案</td><td>2</td><td>1</td><td class="actions"><a href="#" data-op="toast" data-msg="已打开分类编辑">编辑</a></td></tr>
+              <tr><td>帮助中心</td><td>4</td><td>2</td><td class="actions"><a href="#" data-op="toast" data-msg="已打开分类编辑">编辑</a></td></tr>
+              <tr><td>关于我们</td><td>1</td><td>3</td><td class="actions"><a href="#" data-op="toast" data-msg="已打开分类编辑">编辑</a></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </main>
+    </div>
+  </div>
+  <div class="toast" id="toast"></div>
+  <script src="nav.js"></script>
+  <script src="ops.js"></script>
+  <script>
+    document.getElementById('btnAdd').onclick = function () {
+      AiboOps.toast('已新增分类（效果图演示）');
+    };
+  </script>
+</body>
+</html>

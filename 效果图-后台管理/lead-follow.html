@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>线索跟进 — 矮萝卜租赁后台</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="admin-layout">
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <div class="logo-row">
+          <div class="logo-mark"><svg viewBox="0 0 24 24"><path d="M12 2L4 6v6c0 5.25 3.5 10 8 12 4.5-2 8-6.75 8-12V6l-8-4z"/></svg></div>
+          <div class="logo-text">矮萝卜 AIBO</div>
+        </div>
+        <div class="logo-sub">租赁业务后台</div>
+      </div>
+      <nav class="sidebar-nav" id="admin-nav" data-active="leads.html"></nav>
+      <div class="sidebar-footer"><a href="login.html" style="color:#9AA8B8;text-decoration:none;">退出登录</a></div>
+    </aside>
+    <div class="main-wrapper">
+      <header class="topbar">
+        <div class="breadcrumb"><a href="index.html">首页</a> / <a href="leads.html">留资线索</a> / <span>跟进</span></div>
+        <div class="topbar-right"><div class="topbar-user"><div><div class="name">陈运营</div><div class="role">运营管理员</div></div><a href="login.html" class="topbar-avatar" title="退出登录" style="text-decoration:none;color:#fff;">CY</a></div></div>
+      </header>
+      <main class="main-content">
+        <div class="page-header">
+          <div>
+            <h1>线索跟进</h1>
+            <p class="subtitle" id="leadSub">深圳某某科技 · 王经理 · 138****8001</p>
+          </div>
+          <div class="page-header-actions">
+            <a href="leads.html" class="btn btn-outline">返回</a>
+            <button type="button" class="btn btn-primary" id="btnSave">保存跟进</button>
+          </div>
+        </div>
+        <form class="form-panel" onsubmit="return false;">
+          <div class="form-grid">
+            <label>跟进状态
+              <select><option>待跟进</option><option selected>跟进中</option><option>已转化</option><option>无效</option></select>
+            </label>
+            <label>下次跟进时间<input type="datetime-local" value="2026-07-21T10:00"></label>
+            <label class="full">跟进备注
+              <textarea rows="5" placeholder="记录沟通内容">客户意向激光机 2 台，已约明日回访确认装机地址。</textarea>
+            </label>
+          </div>
+        </form>
+      </main>
+    </div>
+  </div>
+  <div class="toast" id="toast"></div>
+  <script src="nav.js"></script>
+  <script src="ops.js"></script>
+  <script>
+    var c = new URLSearchParams(location.search).get('company');
+    if (c) document.getElementById('leadSub').textContent = decodeURIComponent(c);
+    document.getElementById('btnSave').onclick = function () {
+      AiboOps.toast('跟进记录已保存');
+      setTimeout(function () { location.href = 'leads.html'; }, 700);
+    };
+  </script>
+</body>
+</html>

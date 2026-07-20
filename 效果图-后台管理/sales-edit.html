@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>商务编辑 — 矮萝卜租赁后台</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="admin-layout">
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <div class="logo-row">
+          <div class="logo-mark"><svg viewBox="0 0 24 24"><path d="M12 2L4 6v6c0 5.25 3.5 10 8 12 4.5-2 8-6.75 8-12V6l-8-4z"/></svg></div>
+          <div class="logo-text">矮萝卜 AIBO</div>
+        </div>
+        <div class="logo-sub">租赁业务后台</div>
+      </div>
+      <nav class="sidebar-nav" id="admin-nav" data-active="sales.html"></nav>
+      <div class="sidebar-footer"><a href="login.html" style="color:#9AA8B8;text-decoration:none;">退出登录</a></div>
+    </aside>
+    <div class="main-wrapper">
+      <header class="topbar">
+        <div class="breadcrumb"><a href="index.html">首页</a> / <a href="sales.html">商务列表</a> / <span id="crumb">新增商务</span></div>
+        <div class="topbar-right"><div class="topbar-user"><div><div class="name">陈运营</div><div class="role">运营管理员</div></div><a href="login.html" class="topbar-avatar" title="退出登录" style="text-decoration:none;color:#fff;">CY</a></div></div>
+      </header>
+      <main class="main-content">
+        <div class="page-header">
+          <div>
+            <h1 id="pageTitle">新增商务</h1>
+            <p class="subtitle">手动录入商务人员信息，保存后可在订单管理中关联到订单</p>
+          </div>
+          <div class="page-header-actions">
+            <button type="button" class="btn btn-outline" id="btnDelete" style="display:none;color:#DC2626;border-color:rgba(220,38,38,0.35);">删除</button>
+            <a href="sales.html" class="btn btn-outline">返回</a>
+            <button type="button" class="btn btn-primary" id="btnSave">保存</button>
+          </div>
+        </div>
+        <form class="form-panel" onsubmit="return false;">
+          <div class="form-grid">
+            <label>工号<input id="code" type="text" placeholder="保存后自动生成" readonly style="background:var(--main-bg);"></label>
+            <label>姓名<input id="name" type="text" placeholder="如 李商务"></label>
+            <label>联系电话<input id="phone" type="tel" placeholder="手机号"></label>
+            <label>负责区域
+              <select id="region">
+                <option>深圳</option>
+                <option>广州</option>
+                <option>东莞</option>
+                <option>佛山</option>
+                <option>惠州</option>
+                <option>珠海</option>
+                <option>广州 · 深圳</option>
+                <option>东莞 · 惠州</option>
+              </select>
+            </label>
+            <label class="full">在岗状态
+              <div class="status-cell" style="margin-top:10px;">
+                <span class="toggle on" id="statusToggle" role="switch" aria-checked="true" title="切换在岗/停用"></span>
+                <span class="badge badge-installed status-label">在岗</span>
+                <span class="status-text" style="font-size:13px;color:var(--text-muted);">在岗（可关联新订单）</span>
+              </div>
+            </label>
+            <label class="full">备注<textarea id="note" rows="3" placeholder="可选，如负责行业、排班说明等"></textarea></label>
+          </div>
+        </form>
+      </main>
+    </div>
+  </div>
+  <div class="toast" id="toast"></div>
+  <script src="nav.js"></script>
+  <script src="ops.js"></script>
+  <script>
+    (function () {
+      var p = new URLSearchParams(location.search);
+      var editId = p.get('id');
+      var linkedOrders = 0;
+
+      if (editId) {
+        document.getElementById('pageTitle').textContent = '编辑商务';
+        document.getElementById('crumb').textContent = '编辑商务';
+        document.getElementById('code').value = editId;
+        document.getElementById('name').value = '李商务';
+        document.getElementById('phone').value = '138-0013-8820';
+        document.getElementById('btnDelete').style.display = '';
+        linkedOrders = editId === 'SW-008' ? 0 : 23;
+      }
+
+      document.getElementById('btnSave').onclick = function () {
+        if (!document.getElementById('name').value.trim() || !document.getElementById('phone').value.trim()) {
+          AiboOps.toast('请填写姓名和联系电话');
+          return;
+        }
+        AiboOps.toast(editId ? '商务信息已更新' : '商务已新增');
+        setTimeout(function () { location.href = 'sales.html'; }, 700);
+      };
+
+      document.getElementById('btnDelete').onclick = function () {
+        if (linkedOrders > 0) {
+          AiboOps.toast('该商务已关联 ' + linkedOrders + ' 单订单，无法删除，请改用停用');
+          return;
+        }
+        AiboOps.confirmOp('确认删除该商务人员？删除后不可恢复。', function () {
+          AiboOps.toast('已删除');
+          setTimeout(function () { location.href = 'sales.html'; }, 700);
+        });
+      };
+    })();
+  </script>
+</body>
+</html>

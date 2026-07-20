@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>广告管理 — 矮萝卜租赁后台</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="admin-layout">
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <div class="logo-row">
+          <div class="logo-mark"><svg viewBox="0 0 24 24"><path d="M12 2L4 6v6c0 5.25 3.5 10 8 12 4.5-2 8-6.75 8-12V6l-8-4z"/></svg></div>
+          <div class="logo-text">矮萝卜 AIBO</div>
+        </div>
+        <div class="logo-sub">租赁业务后台</div>
+      </div>
+      <nav class="sidebar-nav" id="admin-nav" data-active="ads.html"></nav>
+      <div class="sidebar-footer"><a href="login.html" style="color:#9AA8B8;text-decoration:none;">退出登录</a></div>
+    </aside>
+    <div class="main-wrapper">
+      <header class="topbar">
+        <div class="breadcrumb"><a href="index.html">首页</a> / <span>广告管理</span></div>
+        <div class="topbar-right"><div class="topbar-user"><div><div class="name">陈运营</div><div class="role">运营管理员</div></div><a href="login.html" class="topbar-avatar" title="退出登录" style="text-decoration:none;color:#fff;">CY</a></div></div>
+      </header>
+      <main class="main-content">
+        <div class="page-header page-header-compact">
+          <div class="page-tabs" role="tablist">
+            <button type="button" class="page-tab active" data-tab="slots" role="tab" aria-selected="true">广告位</button>
+            <button type="button" class="page-tab" data-tab="images" role="tab" aria-selected="false">图片广告</button>
+          </div>
+        </div>
+
+        <!-- 广告位 -->
+        <section class="ad-panel" id="panel-slots" data-panel="slots">
+          <div class="filter-bar filter-bar-inline">
+            <div class="filter-group">
+              <label>名称</label>
+              <input class="filter-input" type="text" placeholder="请输入名称" id="slotNameFilter">
+            </div>
+            <div class="filter-actions">
+              <button type="button" class="btn btn-primary btn-sm" data-op="toast" data-msg="已按名称筛选（演示）">搜索</button>
+              <button type="button" class="btn btn-outline btn-sm" id="slotReset">重置</button>
+            </div>
+          </div>
+
+          <div class="table-toolbar">
+            <a href="ad-slot-edit.html?mode=new" class="btn btn-primary btn-sm">新增</a>
+            <span class="table-toolbar-meta">总计：<strong>8</strong> 条</span>
+          </div>
+
+          <div class="table-card">
+            <table class="data-table ad-table">
+              <thead>
+                <tr>
+                  <th class="col-check"><input type="checkbox" aria-label="全选"></th>
+                  <th>名称</th>
+                  <th>示例图片</th>
+                  <th>宽度 <span class="th-help" title="广告位建议宽度（px）">?</span></th>
+                  <th>高度 <span class="th-help" title="广告位建议高度（px）">?</span></th>
+                  <th>创建时间</th>
+                  <th>操作</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><input type="checkbox" aria-label="选择行"></td>
+                  <td>首页轮播图片广告位</td>
+                  <td><div class="ad-thumb" style="background:linear-gradient(135deg,#0E4B6E,#3B82A0)"></div></td>
+                  <td><input class="table-inline-input" type="number" value="750" min="0"></td>
+                  <td><input class="table-inline-input" type="number" value="300" min="0"></td>
+                  <td class="td-mono">2026-01-05</td>
+                  <td class="actions">
+                    <a href="ad-slot-edit.html" class="btn-table btn-table-primary">编辑</a>
+                    <button type="button" class="btn-table btn-table-danger" data-op="confirm-toast" data-msg="确认删除该广告位？" data-ok="已删除" data-remove-row="1">删除</button>
+                  </td>
+                </tr>
+                <tr>
+                  <td><input type="checkbox"></td>
+                  <td>首页瓷片区</td>
+                  <td><div class="ad-thumb" style="background:linear-gradient(135deg,#C94C1A,#E07A3A)"></div></td>
+                  <td><input class="table-inline-input" type="number" value="702" min="0"></td>
+                  <td><input class="table-inline-input" type="number" value="190" min="0"></td>
+                  <td class="td-mono">2026-01-05</td>
+                  <td class="actions">
+                    <a href="ad-slot-edit.html" class="btn-table btn-table-primary">编辑</a>
+                    <button type="button" class="btn-table btn-table-danger" data-op="confirm-toast" data-msg="确认删除该广告位？" data-ok="已删除" data-remove-row="1">删除</button>
+                  </td>
+                </tr>
+                <tr>
+                  <td><input type="checkbox"></td>
+                  <td>首页底部广告位</td>
+                  <td><div class="ad-thumb ad-thumb-empty" title="点击上传示例图"><span>+</span></div></td>
+                  <td><input class="table-inline-input" type="number" value="750" min="0"></td>
+                  <td><input class="table-inline-input" type="number" value="160" min="0"></td>
+                  <td class="td-mono">2026-01-05</td>
+                  <td class="actions">
+                    <a href="ad-slot-edit.html" class="btn-table btn-table-primary">编辑</a>
+                    <button type="button" class="btn-table btn-table-danger" data-op="confirm-toast" data-msg="确认删除该广告位？" data-ok="已删除" data-remove-row="1">删除</button>
+                  </td>
+                </tr>
+                <tr>
+                  <td><input type="checkbox"></td>
+                  <td>设备列表顶部条</td>
+                  <td><div class="ad-thumb" style="background:linear-gradient(135deg,#1F7A4D,#34A06F)"></div></td>
+                  <td><input class="table-inline-input" type="number" value="750" min="0"></td>
+                  <td><input class="table-inline-input" type="number" value="120" min="0"></td>
+                  <td class="td-mono">2026-03-12</td>
+                  <td class="actions">
+                    <a href="ad-slot-edit.html" class="btn-table btn-table-primary">编辑</a>
+                    <button type="button" class="btn-table btn-table-danger" data-op="confirm-toast" data-msg="确认删除该广告位？" data-ok="已删除" data-remove-row="1">删除</button>
+                  </td>
+                </tr>
+                <tr>
+                  <td><input type="checkbox"></td>
+                  <td>官网 PC Hero 主视觉</td>
+                  <td><div class="ad-thumb" style="background:linear-gradient(135deg,#12141A,#4A6278)"></div></td>
+                  <td><input class="table-inline-input" type="number" value="1920" min="0"></td>
+                  <td><input class="table-inline-input" type="number" value="800" min="0"></td>
+                  <td class="td-mono">2026-04-02</td>
+                  <td class="actions">
+                    <a href="ad-slot-edit.html" class="btn-table btn-table-primary">编辑</a>
+                    <button type="button" class="btn-table btn-table-danger" data-op="confirm-toast" data-msg="确认删除该广告位？" data-ok="已删除" data-remove-row="1">删除</button>
+                  </td>
+                </tr>
+                <tr>
+                  <td><input type="checkbox"></td>
+                  <td>小程序引导页</td>
+                  <td><div class="ad-thumb ad-thumb-empty"><span>+</span></div></td>
+                  <td><input class="table-inline-input" type="number" value="750" min="0"></td>
+                  <td><input class="table-inline-input" type="number" value="1334" min="0"></td>
+                  <td class="td-mono">2026-05-18</td>
+                  <td class="actions">
+                    <a href="ad-slot-edit.html" class="btn-table btn-table-primary">编辑</a>
+                    <button type="button" class="btn-table btn-table-danger" data-op="confirm-toast" data-msg="确认删除该广告位？" data-ok="已删除" data-remove-row="1">删除</button>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- 图片广告 -->
+        <section class="ad-panel" id="panel-images" data-panel="images" hidden>
+          <div class="filter-bar filter-bar-inline">
+            <div class="filter-group">
+              <label>所属广告位</label>
+              <input class="filter-input" type="text" placeholder="请输入广告位">
+            </div>
+            <div class="filter-group">
+              <label>名称</label>
+              <input class="filter-input" type="text" placeholder="请输入名称">
+            </div>
+            <div class="filter-group">
+              <label>类型</label>
+              <select class="filter-select">
+                <option value="">请选择</option>
+                <option>轮播图</option>
+                <option>通栏图</option>
+                <option>瓷片区</option>
+              </select>
+            </div>
+            <div class="filter-actions">
+              <button type="button" class="btn btn-primary btn-sm" data-op="toast" data-msg="已筛选（演示）">搜索</button>
+              <button type="button" class="btn btn-outline btn-sm">重置</button>
+            </div>
+          </div>
+
+          <div class="table-toolbar">
+            <button type="button" class="btn btn-outline btn-sm btn-danger-outline" data-op="confirm-toast" data-msg="确认删除所选广告？" data-ok="已删除">删除</button>
+            <a href="ad-edit.html?mode=new" class="btn btn-primary btn-sm">新增</a>
+            <span class="table-toolbar-meta">总计：<strong>6</strong> 个</span>
+          </div>
+
+          <div class="table-card">
+            <table class="data-table ad-table">
+              <thead>
+                <tr>
+                  <th class="col-check"><input type="checkbox" aria-label="全选"></th>
+                  <th>所属广告位</th>
+                  <th>名称</th>
+                  <th>图片</th>
+                  <th>开始时间</th>
+                  <th>结束时间</th>
+                  <th>排序</th>
+                  <th>状态</th>
+                  <th>创建时间</th>
+                  <th>操作</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><input type="checkbox"></td>
+                  <td>首页轮播图片广告位</td>
+                  <td>行业解决方案</td>
+                  <td><div class="ad-thumb ad-thumb-sm" style="background:linear-gradient(135deg,#0E4B6E,#5BA3C0)"></div></td>
+                  <td><input class="table-inline-input table-inline-input-wide" type="text" value="2026-07-01 00:00:00"></td>
+                  <td><input class="table-inline-input table-inline-input-wide" type="text" value="2026-08-31 23:59:59"></td>
+                  <td><input class="table-inline-input table-inline-input-sort" type="number" value="1" min="0"></td>
+                  <td><button type="button" class="toggle on" role="switch" aria-checked="true"></button></td>
+                  <td class="td-mono">2026-04-11</td>
+                  <td class="actions">
+                    <a href="ad-edit.html" class="btn-table btn-table-primary">编辑</a>
+                    <button type="button" class="btn-table btn-table-danger" data-op="confirm-toast" data-msg="确认删除该广告？" data-ok="已删除" data-remove-row="1">删除</button>
+                  </td>
+                </tr>
+                <tr>
+                  <td><input type="checkbox"></td>
+                  <td>首页轮播图片广告位</td>
+                  <td>暑期短租活动</td>
+                  <td><div class="ad-thumb ad-thumb-sm" style="background:linear-gradient(135deg,#C94C1A,#F0A070)"></div></td>
+                  <td><input class="table-inline-input table-inline-input-wide" type="text" value="2026-07-15 00:00:00"></td>
+                  <td><input class="table-inline-input table-inline-input-wide" type="text" value="2026-09-15 23:59:59"></td>
+                  <td><input class="table-inline-input table-inline-input-sort" type="number" value="2" min="0"></td>
+                  <td><button type="button" class="toggle on" role="switch" aria-checked="true"></button></td>
+                  <td class="td-mono">2026-04-11</td>
+                  <td class="actions">
+                    <a href="ad-edit.html" class="btn-table btn-table-primary">编辑</a>
+                    <button type="button" class="btn-table btn-table-danger" data-op="confirm-toast" data-msg="确认删除该广告？" data-ok="已删除" data-remove-row="1">删除</button>
+                  </td>
+                </tr>
+                <tr>
+                  <td><input type="checkbox"></td>
+                  <td>首页瓷片区</td>
+                  <td>领券中心</td>
+                  <td><div class="ad-thumb ad-thumb-sm" style="background:linear-gradient(135deg,#7C3AED,#A78BFA)"></div></td>
+                  <td><input class="table-inline-input table-inline-input-wide" type="text" placeholder=""></td>
+                  <td><input class="table-inline-input table-inline-input-wide" type="text" placeholder=""></td>
+                  <td><input class="table-inline-input table-inline-input-sort" type="number" value="0" min="0"></td>
+                  <td><button type="button" class="toggle on" role="switch" aria-checked="true"></button></td>
+                  <td class="td-mono">2026-03-28</td>
+                  <td class="actions">
+                    <a href="ad-edit.html" class="btn-table btn-table-primary">编辑</a>
+                    <button type="button" class="btn-table btn-table-danger" data-op="confirm-toast" data-msg="确认删除该广告？" data-ok="已删除" data-remove-row="1">删除</button>
+                  </td>
+                </tr>
+                <tr>
+                  <td><input type="checkbox"></td>
+                  <td>首页瓷片区</td>
+                  <td>特价专区</td>
+                  <td><div class="ad-thumb ad-thumb-sm" style="background:linear-gradient(135deg,#DC2626,#F87171)"></div></td>
+                  <td><input class="table-inline-input table-inline-input-wide" type="text" value="2026-06-01 00:00:00"></td>
+                  <td><input class="table-inline-input table-inline-input-wide" type="text" value=""></td>
+                  <td><input class="table-inline-input table-inline-input-sort" type="number" value="3" min="0"></td>
+                  <td><button type="button" class="toggle" role="switch" aria-checked="false"></button></td>
+                  <td class="td-mono">2026-03-28</td>
+                  <td class="actions">
+                    <a href="ad-edit.html" class="btn-table btn-table-primary">编辑</a>
+                    <button type="button" class="btn-table btn-table-danger" data-op="confirm-toast" data-msg="确认删除该广告？" data-ok="已删除" data-remove-row="1">删除</button>
+                  </td>
+                </tr>
+                <tr>
+                  <td><input type="checkbox"></td>
+                  <td>首页底部广告位</td>
+                  <td>校园云打印专题</td>
+                  <td><div class="ad-thumb ad-thumb-sm" style="background:linear-gradient(135deg,#0E4B6E,#1F7A4D)"></div></td>
+                  <td><input class="table-inline-input table-inline-input-wide" type="text" value="2026-05-01 00:00:00"></td>
+                  <td><input class="table-inline-input table-inline-input-wide" type="text" value="2026-12-31 23:59:59"></td>
+                  <td><input class="table-inline-input table-inline-input-sort" type="number" value="0" min="0"></td>
+                  <td><button type="button" class="toggle on" role="switch" aria-checked="true"></button></td>
+                  <td class="td-mono">2026-05-20</td>
+                  <td class="actions">
+                    <a href="ad-edit.html" class="btn-table btn-table-primary">编辑</a>
+                    <button type="button" class="btn-table btn-table-danger" data-op="confirm-toast" data-msg="确认删除该广告？" data-ok="已删除" data-remove-row="1">删除</button>
+                  </td>
+                </tr>
+                <tr>
+                  <td><input type="checkbox"></td>
+                  <td>设备列表顶部条</td>
+                  <td>指定机型月租立减</td>
+                  <td><div class="ad-thumb ad-thumb-sm" style="background:linear-gradient(135deg,#C94C1A,#A83D14)"></div></td>
+                  <td><input class="table-inline-input table-inline-input-wide" type="text" value="2026-07-20 00:00:00"></td>
+                  <td><input class="table-inline-input table-inline-input-wide" type="text" value="2026-08-31 23:59:59"></td>
+                  <td><input class="table-inline-input table-inline-input-sort" type="number" value="0" min="0"></td>
+                  <td><button type="button" class="toggle on" role="switch" aria-checked="true"></button></td>
+                  <td class="td-mono">2026-07-01</td>
+                  <td class="actions">
+                    <a href="ad-edit.html" class="btn-table btn-table-primary">编辑</a>
+                    <button type="button" class="btn-table btn-table-danger" data-op="confirm-toast" data-msg="确认删除该广告？" data-ok="已删除" data-remove-row="1">删除</button>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+  <div class="toast" id="toast"></div>
+  <script src="nav.js"></script>
+  <script src="ops.js"></script>
+  <script src="ads.js"></script>
+</body>
+</html>

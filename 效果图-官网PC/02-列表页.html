@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>短租设备 — 矮萝卜 · 企业 IT 租赁</title>
+  <link rel="stylesheet" href="assets/common.css">
+  <style>
+    .page-hero { padding: 48px 0 40px; position: relative; z-index: 1; }
+    .page-hero h1 { font-size: 36px; font-weight: 700; margin-bottom: 8px; }
+    .page-hero p { font-size: 16px; color: var(--ink-muted); }
+    .breadcrumb { font-size: 13px; color: var(--ink-light); margin-bottom: 16px; }
+    .breadcrumb a { color: var(--ink-light); }
+    .breadcrumb a:hover { color: var(--primary); }
+    .filter-bar {
+      display: flex; align-items: center; gap: 16px; padding: 20px 28px;
+      background: white; border-radius: var(--radius-lg); border: 1px solid var(--border);
+      margin-bottom: 32px; flex-wrap: wrap; position: relative; z-index: 1;
+    }
+    .filter-group { display: flex; align-items: center; gap: 8px; }
+    .filter-label { font-size: 13px; font-weight: 600; color: var(--ink-muted); white-space: nowrap; }
+    .filter-tags { display: flex; gap: 8px; flex-wrap: wrap; }
+    .filter-tag {
+      padding: 6px 14px; font-size: 13px; font-weight: 500; border-radius: 6px;
+      border: 1px solid var(--border); background: transparent; color: var(--ink-muted);
+      cursor: pointer; transition: background 0.15s, color 0.15s, transform 0.12s var(--ease); font-family: var(--font-cn);
+    }
+    .filter-tag:active { transform: scale(0.96); }
+    .filter-tag:hover { border-color: var(--line-strong); color: var(--ink); }
+    .filter-tag.active { background: var(--orange); color: white; border-color: var(--orange); }
+    .product-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; padding-bottom: 48px; position: relative; z-index: 1; align-items: stretch; }
+    .product-card {
+      display: flex; flex-direction: column; background: white; border-radius: var(--radius); border: 1px solid var(--border);
+      overflow: hidden; transition: border-color 0.2s, background 0.2s, transform 0.15s var(--ease); color: inherit; text-decoration: none;
+    }
+    .product-card:hover { border-color: var(--line-strong); background: #FAF9F7; }
+    .product-card:active { transform: scale(0.985); }
+    .product-img {
+      width: 100%; height: 168px; aspect-ratio: auto; padding: 0;
+      background: var(--surface-2); flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center; position: relative;
+      border-bottom: 1px solid var(--border);
+    }
+    .product-img .ico-box {
+      width: 56px; height: 42px; flex-shrink: 0; border-radius: 4px;
+      background: rgba(14, 75, 110, 0.06); border: 1.5px solid rgba(14, 75, 110, 0.28);
+    }
+    .product-body { padding: 20px 24px 24px; flex: 1; display: flex; flex-direction: column; }
+    .product-category { font-size: 12px; color: var(--ink-light); margin-bottom: 6px; }
+    .product-name { font-size: 16px; font-weight: 600; margin-bottom: 6px; line-height: 1.4; height: auto; }
+    .product-spec { font-size: 13px; color: var(--ink-muted); margin-bottom: 0; }
+    .product-more { margin-top: auto; padding-top: 10px; font-size: 13px; font-weight: 600; color: var(--orange); }
+    .result-count { font-size: 14px; color: var(--ink-muted); margin-bottom: 20px; position: relative; z-index: 1; }
+    .result-count strong { color: var(--ink); font-weight: 600; }
+    .search-empty {
+      padding: 48px 24px; text-align: center; font-size: 15px; color: var(--ink-muted);
+      background: white; border-radius: var(--radius-lg); border: 1px dashed var(--border);
+      margin-bottom: 48px; position: relative; z-index: 1;
+    }
+  </style>
+</head>
+<body class="page-bg">
+
+  <div class="site-topbar">
+    <div class="topbar-inner">
+      <span class="topbar-welcome">您好，欢迎来到<strong>矮萝卜</strong> · 企业 IT 设备租赁</span>
+      <div class="topbar-right">
+        <span>业务咨询：<a href="tel:4008886688">400-888-6688</a></span>
+        <span>售后服务：<a href="tel:4008886689">400-888-6689</a></span>
+      </div>
+    </div>
+  </div>
+
+<header class="site-header">
+    <div class="header-inner">
+      <a href="01-首页.html" class="logo">
+        <div class="logo-mark">矮</div>
+        <div><span>矮萝卜</span><span class="logo-sub">企业 IT 租赁</span></div>
+      </a>
+      <div class="header-search">
+        <input type="search" placeholder="搜索设备型号…" aria-label="搜索设备">
+        <button type="button">搜索</button>
+      </div>
+      <nav class="nav-main">
+        <a href="01-首页.html">首页</a>
+        <a href="02-列表页.html" class="active">短租设备</a>
+        <a href="04-单页面.html">关于矮萝卜</a>
+      </nav>
+      <div class="header-actions">
+        <div class="header-hotline">
+          <span>咨询热线</span>
+          <strong>400-888-6688</strong>
+        </div>
+        <a href="03-表单页.html" class="btn btn-primary">线上咨询</a>
+      </div>
+    </div>
+  </header>
+
+  <div class="container">
+    <div class="page-hero animate-fade-up">
+      <div class="breadcrumb"><a href="01-首页.html">首页</a> / 短租设备</div>
+      <h1>短租设备</h1>
+      <p>精选企业级 IT 设备展示，点击查看产品详情（官网纯展示，价格与租期请咨询商务）</p>
+    </div>
+
+    <div class="filter-bar animate-fade-up animate-fade-up-delay-1">
+      <div class="filter-group">
+        <span class="filter-label">分类</span>
+        <div class="filter-tags">
+          <button type="button" class="filter-tag active">全部</button>
+          <button type="button" class="filter-tag">笔记本</button>
+          <button type="button" class="filter-tag">台式机</button>
+          <button type="button" class="filter-tag">打印机</button>
+          <button type="button" class="filter-tag">平板</button>
+          <button type="button" class="filter-tag">服务器</button>
+        </div>
+      </div>
+    </div>
+
+    <p class="result-count">共 <strong>12</strong> 件产品</p>
+
+    <div class="product-grid">
+      <a href="05-产品详情.html?name=MacBook%20Pro%2014" class="product-card">
+        <div class="product-img"><div class="ico-box"></div></div>
+        <div class="product-body">
+          <div class="product-category">笔记本</div>
+          <h3 class="product-name">MacBook Pro 14″ M3 Pro</h3>
+          <p class="product-spec">18GB · 512GB · 深空灰</p>
+          <div class="product-more">查看详情 →</div>
+        </div>
+      </a>
+      <a href="05-产品详情.html?name=ThinkPad%20X1%20Carbon" class="product-card">
+        <div class="product-img"><div class="ico-box"></div></div>
+        <div class="product-body">
+          <div class="product-category">笔记本</div>
+          <h3 class="product-name">ThinkPad X1 Carbon Gen 11</h3>
+          <p class="product-spec">16GB · 512GB · 黑色</p>
+          <div class="product-more">查看详情 →</div>
+        </div>
+      </a>
+      <a href="05-产品详情.html?name=ThinkCentre%20M90t" class="product-card">
+        <div class="product-img"><div class="ico-box"></div></div>
+        <div class="product-body">
+          <div class="product-category">台式机</div>
+          <h3 class="product-name">ThinkCentre M90t</h3>
+          <p class="product-spec">i7 · 16GB · 512GB SSD</p>
+          <div class="product-more">查看详情 →</div>
+        </div>
+      </a>
+      <a href="05-产品详情.html?name=HP%20LaserJet%20Pro%20M428" class="product-card">
+        <div class="product-img"><div class="ico-box"></div></div>
+        <div class="product-body">
+          <div class="product-category">打印机</div>
+          <h3 class="product-name">HP LaserJet Pro M428</h3>
+          <p class="product-spec">激光 · 打印/复印/扫描</p>
+          <div class="product-more">查看详情 →</div>
+        </div>
+      </a>
+      <a href="05-产品详情.html?name=iPad%20Pro%2012.9" class="product-card">
+        <div class="product-img"><div class="ico-box"></div></div>
+        <div class="product-body">
+          <div class="product-category">平板</div>
+          <h3 class="product-name">iPad Pro 12.9" M2</h3>
+          <p class="product-spec">256GB · Wi-Fi · 深空灰</p>
+          <div class="product-more">查看详情 →</div>
+        </div>
+      </a>
+      <a href="05-产品详情.html?name=Dell%20Latitude%205540" class="product-card">
+        <div class="product-img"><div class="ico-box"></div></div>
+        <div class="product-body">
+          <div class="product-category">笔记本</div>
+          <h3 class="product-name">Dell Latitude 5540</h3>
+          <p class="product-spec">i5 · 16GB · 256GB SSD</p>
+          <div class="product-more">查看详情 →</div>
+        </div>
+      </a>
+      <a href="05-产品详情.html?name=iMac%2024" class="product-card">
+        <div class="product-img"><div class="ico-box"></div></div>
+        <div class="product-body">
+          <div class="product-category">台式机</div>
+          <h3 class="product-name">iMac 24" M3</h3>
+          <p class="product-spec">8GB · 256GB · 蓝色</p>
+          <div class="product-more">查看详情 →</div>
+        </div>
+      </a>
+      <a href="05-产品详情.html?name=Canon%20imageRUNNER%202625" class="product-card">
+        <div class="product-img"><div class="ico-box"></div></div>
+        <div class="product-body">
+          <div class="product-category">打印机</div>
+          <h3 class="product-name">Canon imageRUNNER 2625</h3>
+          <p class="product-spec">A3 · 复印/打印/扫描</p>
+          <div class="product-more">查看详情 →</div>
+        </div>
+      </a>
+      <a href="05-产品详情.html?name=MateBook%20X%20Pro" class="product-card">
+        <div class="product-img"><div class="ico-box"></div></div>
+        <div class="product-body">
+          <div class="product-category">笔记本</div>
+          <h3 class="product-name">华为 MateBook X Pro</h3>
+          <p class="product-spec">i7 · 16GB · 1TB SSD</p>
+          <div class="product-more">查看详情 →</div>
+        </div>
+      </a>
+      <a href="05-产品详情.html?name=Dell%20U2723QE" class="product-card">
+        <div class="product-img"><div class="ico-box"></div></div>
+        <div class="product-body">
+          <div class="product-category">显示器</div>
+          <h3 class="product-name">Dell U2723QE 27" 4K</h3>
+          <p class="product-spec">IPS · Type-C · 65W 供电</p>
+          <div class="product-more">查看详情 →</div>
+        </div>
+      </a>
+      <a href="05-产品详情.html?name=Surface%20Pro%209" class="product-card">
+        <div class="product-img"><div class="ico-box"></div></div>
+        <div class="product-body">
+          <div class="product-category">平板</div>
+          <h3 class="product-name">Surface Pro 9</h3>
+          <p class="product-spec">i5 · 8GB · 256GB · 键盘套装</p>
+          <div class="product-more">查看详情 →</div>
+        </div>
+      </a>
+      <a href="05-产品详情.html?name=Dell%20PowerEdge%20R750" class="product-card">
+        <div class="product-img"><div class="ico-box"></div></div>
+        <div class="product-body">
+          <div class="product-category">服务器</div>
+          <h3 class="product-name">Dell PowerEdge R750</h3>
+          <p class="product-spec">双路 · 64GB · 2TB SSD</p>
+          <div class="product-more">查看详情 →</div>
+        </div>
+      </a>
+    </div>
+  </div>
+
+  <div class="footer-consult-bar">
+    <div class="footer-consult-inner">
+      <div>
+        <h3>需要租赁方案？</h3>
+        <p>提交需求，商务顾问 2 小时内回电</p>
+      </div>
+      <a href="03-表单页.html" class="btn btn-primary btn-lg">线上咨询</a>
+    </div>
+  </div>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <div class="logo"><div class="logo-mark">矮</div><span>矮萝卜</span></div>
+          <p>专注企业 IT 设备租赁。官网纯展示，报价请线上咨询。</p>
+        </div>
+        <div class="footer-col"><h4>新手指南</h4><ul><li><a href="04-单页面.html">租赁流程</a></li><li><a href="04-单页面.html">常见问题</a></li></ul></div>
+        <div class="footer-col"><h4>售后服务</h4><ul><li><a href="04-单页面.html">设备维修</a></li><li><a href="04-单页面.html">退租流程</a></li></ul></div>
+        <div class="footer-col">
+          <h4>联系我们</h4>
+          <div class="footer-hotline-box">
+            <span class="footer-phone-label">品牌官方咨询电话</span>
+            <span class="footer-phone">400-888-6688</span>
+          </div>
+          <div class="qr-placeholder">扫码关注<br>矮萝卜小程序</div>
+        </div>
+      </div>
+      <div class="footer-bottom"><span>© 2026 矮萝卜科技</span><span>沪 ICP 备 XXXXXXXX 号</span></div>
+    </div>
+  </footer>
+  <script src="assets/site.js"></script>
+</body>
+</html>

@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>区域编辑 — 矮萝卜租赁后台</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="admin-layout">
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <div class="logo-row">
+          <div class="logo-mark"><svg viewBox="0 0 24 24"><path d="M12 2L4 6v6c0 5.25 3.5 10 8 12 4.5-2 8-6.75 8-12V6l-8-4z"/></svg></div>
+          <div class="logo-text">矮萝卜 AIBO</div>
+        </div>
+        <div class="logo-sub">租赁业务后台</div>
+      </div>
+      <nav class="sidebar-nav" id="admin-nav" data-active="regions.html"></nav>
+      <div class="sidebar-footer"><a href="login.html" style="color:#9AA8B8;text-decoration:none;">退出登录</a></div>
+    </aside>
+    <div class="main-wrapper">
+      <header class="topbar">
+        <div class="breadcrumb"><a href="index.html">首页</a> / <a href="regions.html">区域配置</a> / <span id="crumb">新增城市</span></div>
+        <div class="topbar-right"><div class="topbar-user"><div><div class="name">陈运营</div><div class="role">运营管理员</div></div><a href="login.html" class="topbar-avatar" title="退出登录" style="text-decoration:none;color:#fff;">CY</a></div></div>
+      </header>
+      <main class="main-content">
+        <div class="page-header">
+          <div>
+            <h1 id="pageTitle">新增城市</h1>
+            <p class="subtitle">配置城市可租机型映射</p>
+          </div>
+          <div class="page-header-actions">
+            <a href="regions.html" class="btn btn-outline">返回</a>
+            <button type="button" class="btn btn-primary" id="btnSave">保存</button>
+          </div>
+        </div>
+        <form class="form-panel" onsubmit="return false;">
+          <div class="form-grid">
+            <label>城市名称<input id="city" type="text" placeholder="如 中山市"></label>
+            <label>省份<select><option>广东省</option></select></label>
+            <label class="full">可租机型
+              <div class="check-row">
+                <label class="check"><input type="checkbox" checked> HP M404dn</label>
+                <label class="check"><input type="checkbox" checked> Canon 2625i</label>
+                <label class="check"><input type="checkbox"> Brother HL-L8360</label>
+                <label class="check"><input type="checkbox"> Epson WF-C5790</label>
+                <label class="check"><input type="checkbox"> 全选全部机型</label>
+              </div>
+            </label>
+          </div>
+        </form>
+      </main>
+    </div>
+  </div>
+  <div class="toast" id="toast"></div>
+  <script src="nav.js"></script>
+  <script src="ops.js"></script>
+  <script>
+    if (new URLSearchParams(location.search).get('mode') === 'batch') {
+      document.getElementById('pageTitle').textContent = '批量配置区域';
+      document.getElementById('crumb').textContent = '批量配置';
+    }
+    document.getElementById('btnSave').onclick = function () {
+      AiboOps.toast('区域配置已保存');
+      setTimeout(function () { location.href = 'regions.html'; }, 700);
+    };
+  </script>
+</body>
+</html>

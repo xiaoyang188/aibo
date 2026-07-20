@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>区域配置 — 矮萝卜租赁后台</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="admin-layout">
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <div class="logo-row">
+          <div class="logo-mark">
+            <svg viewBox="0 0 24 24"><path d="M12 2L4 6v6c0 5.25 3.5 10 8 12 4.5-2 8-6.75 8-12V6l-8-4z"/></svg>
+          </div>
+          <div class="logo-text">矮萝卜 AIBO</div>
+        </div>
+        <div class="logo-sub">租赁业务后台</div>
+      </div>
+      <nav class="sidebar-nav" id="admin-nav"></nav>
+      <div class="sidebar-footer"><a href="login.html" style="color:#9AA8B8;text-decoration:none;">退出登录</a></div>
+    </aside>
+
+    <div class="main-wrapper">
+      <header class="topbar">
+        <div class="breadcrumb"><a href="index.html">首页</a> / <span>区域配置</span></div>
+        <div class="topbar-right">
+          <div class="topbar-user">
+            <div>
+              <div class="name">陈运营</div>
+              <div class="role">运营管理员</div>
+            </div>
+            <a href="login.html" class="topbar-avatar" title="退出登录" style="text-decoration:none;color:#fff;">CY</a>
+          </div>
+        </div>
+      </header>
+
+      <main class="main-content">
+        <div class="page-header">
+          <div>
+            <h1>区域配置</h1>
+            <p class="subtitle">城市与可租机型的映射关系，控制小程序端可下单范围</p>
+          </div>
+          <div class="page-header-actions">
+            <a href="region-edit.html?mode=batch" class="btn btn-outline">批量配置</a>
+            <a href="region-edit.html?mode=new" class="btn btn-primary">新增城市</a>
+          </div>
+        </div>
+
+        <div class="tip-box">
+          <div><strong>配置说明：</strong>勾选表示该城市可租对应机型；标记「全国」的机型在所有城市均可租。修改后约 5 分钟同步至小程序。</div>
+        </div>
+
+        <div class="filter-bar">
+          <div class="filter-group">
+            <label>省份</label>
+            <select>
+              <option>广东省</option>
+              <option>全部省份</option>
+            </select>
+          </div>
+          <div class="filter-group">
+            <label>机型筛选</label>
+            <select>
+              <option>全部机型</option>
+              <option>HP LaserJet Pro M428fdw</option>
+              <option>佳能 iR2630</option>
+              <option>兄弟 MFC-L3770CDW</option>
+              <option>爱普生 L6460</option>
+            </select>
+          </div>
+          <div class="filter-actions">
+            <button class="btn btn-primary">应用筛选</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2>城市 × 机型可租矩阵</h2>
+            <a href="devices.html" class="card-action">管理设备</a>
+          </div>
+          <div class="card-body matrix-wrap">
+            <table class="matrix-table">
+              <thead>
+                <tr>
+                  <th>城市</th>
+                  <th>HP M428fdw</th>
+                  <th>佳能 iR2630</th>
+                  <th>兄弟 L3770CDW</th>
+                  <th>爱普生 L6460</th>
+                  <th>HP M507dn</th>
+                  <th>爱普生 WF-C5790</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th>深圳</th>
+                  <td><span class="cell-national">全国</span></td>
+                  <td><span class="cell-yes">可租</span></td>
+                  <td><span class="cell-yes">可租</span></td>
+                  <td><span class="cell-national">全国</span></td>
+                  <td><span class="cell-yes">可租</span></td>
+                  <td><span class="cell-yes">可租</span></td>
+                </tr>
+                <tr>
+                  <th>广州</th>
+                  <td><span class="cell-national">全国</span></td>
+                  <td><span class="cell-yes">可租</span></td>
+                  <td><span class="cell-yes">可租</span></td>
+                  <td><span class="cell-national">全国</span></td>
+                  <td><span class="cell-yes">可租</span></td>
+                  <td><span class="cell-no">—</span></td>
+                </tr>
+                <tr>
+                  <th>东莞</th>
+                  <td><span class="cell-national">全国</span></td>
+                  <td><span class="cell-yes">可租</span></td>
+                  <td><span class="cell-no">—</span></td>
+                  <td><span class="cell-national">全国</span></td>
+                  <td><span class="cell-no">—</span></td>
+                  <td><span class="cell-yes">可租</span></td>
+                </tr>
+                <tr>
+                  <th>佛山</th>
+                  <td><span class="cell-national">全国</span></td>
+                  <td><span class="cell-yes">可租</span></td>
+                  <td><span class="cell-no">—</span></td>
+                  <td><span class="cell-national">全国</span></td>
+                  <td><span class="cell-no">—</span></td>
+                  <td><span class="cell-no">—</span></td>
+                </tr>
+                <tr>
+                  <th>惠州</th>
+                  <td><span class="cell-national">全国</span></td>
+                  <td><span class="cell-no">—</span></td>
+                  <td><span class="cell-yes">可租</span></td>
+                  <td><span class="cell-national">全国</span></td>
+                  <td><span class="cell-yes">可租</span></td>
+                  <td><span class="cell-yes">可租</span></td>
+                </tr>
+                <tr>
+                  <th>珠海</th>
+                  <td><span class="cell-national">全国</span></td>
+                  <td><span class="cell-no">—</span></td>
+                  <td><span class="cell-no">—</span></td>
+                  <td><span class="cell-national">全国</span></td>
+                  <td><span class="cell-yes">可租</span></td>
+                  <td><span class="cell-no">—</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="grid-2" style="margin-top:14px;">
+          <div class="card">
+            <div class="card-header"><h2>已开通城市</h2></div>
+            <div class="card-body">
+              <ul class="trend-list">
+                <li><span class="label">深圳</span><span class="value">6 款可租</span></li>
+                <li><span class="label">广州</span><span class="value">5 款可租</span></li>
+                <li><span class="label">东莞</span><span class="value">4 款可租</span></li>
+                <li><span class="label">佛山</span><span class="value">3 款可租</span></li>
+                <li><span class="label">惠州</span><span class="value">5 款可租</span></li>
+                <li><span class="label">珠海</span><span class="value">3 款可租</span></li>
+              </ul>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header"><h2>全国可租机型</h2></div>
+            <div class="card-body">
+              <p style="font-size:13px;color:var(--text-secondary);margin-bottom:12px;">以下机型在所有已开通城市均可下单租赁：</p>
+              <span class="tag-pill national">HP LaserJet Pro M428fdw</span>
+              <span class="tag-pill national">爱普生 L6460</span>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+  <div class="toast" id="toast"></div>
+  <script src="nav.js"></script>
+  <script src="ops.js"></script>
+</body>
+</html>

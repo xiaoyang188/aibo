@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>站内信管理 — 矮萝卜租赁后台</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="admin-layout">
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <div class="logo-row">
+          <div class="logo-mark"><svg viewBox="0 0 24 24"><path d="M12 2L4 6v6c0 5.25 3.5 10 8 12 4.5-2 8-6.75 8-12V6l-8-4z"/></svg></div>
+          <div class="logo-text">矮萝卜 AIBO</div>
+        </div>
+        <div class="logo-sub">租赁业务后台</div>
+      </div>
+      <nav class="sidebar-nav" id="admin-nav" data-active="messages.html"></nav>
+      <div class="sidebar-footer"><a href="login.html" style="color:#9AA8B8;text-decoration:none;">退出登录</a></div>
+    </aside>
+    <div class="main-wrapper">
+      <header class="topbar">
+        <div class="breadcrumb"><a href="index.html">首页</a> / <span>站内信管理</span></div>
+        <div class="topbar-right"><div class="topbar-user"><div><div class="name">陈运营</div><div class="role">运营管理员</div></div><a href="login.html" class="topbar-avatar" title="退出登录" style="text-decoration:none;color:#fff;">CY</a></div></div>
+      </header>
+      <main class="main-content">
+        <div class="page-header">
+          <div>
+            <h1>站内信管理</h1>
+            <p class="subtitle">平台公告 · 系统消息 · 订单消息（订单类可由履约节点自动触发）</p>
+          </div>
+          <div class="page-header-actions">
+            <a href="message-edit.html?mode=new" class="btn btn-primary">新建推送</a>
+          </div>
+        </div>
+        <div class="filter-bar">
+          <select class="filter-select"><option>全部类型</option><option>平台公告</option><option>系统消息</option><option>订单消息</option></select>
+          <select class="filter-select"><option>全部状态</option><option>已发送</option><option>定时待发</option><option>草稿</option></select>
+          <button class="btn btn-primary btn-sm">查询</button>
+        </div>
+        <div class="table-card">
+          <table class="data-table">
+            <thead>
+              <tr><th>标题</th><th>类型</th><th>目标</th><th>发送时间</th><th>状态</th><th>操作</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>暑期企业短租活动开启</strong></td>
+                <td><span class="pill pill-info">平台公告</span></td>
+                <td>全部用户</td>
+                <td>2026-07-20 09:12</td>
+                <td><span class="pill pill-success">已发送</span></td>
+                <td class="actions"><a href="message-edit.html?mode=view&title=%E6%9A%91%E6%9C%9F%E4%BC%81%E4%B8%9A%E7%9F%AD%E7%A7%9F%E6%B4%BB%E5%8A%A8%E5%BC%80%E5%90%AF">查看</a><a href="#" data-op="confirm-toast" data-msg="确认撤回该消息？" data-ok="已撤回" data-remove-row="1">撤回</a></td>
+              </tr>
+              <tr>
+                <td><strong>服务覆盖城市更新</strong></td>
+                <td><span class="pill pill-info">平台公告</span></td>
+                <td>广东区域</td>
+                <td>2026-07-15 11:00</td>
+                <td><span class="pill pill-success">已发送</span></td>
+                <td class="actions"><a href="message-edit.html?mode=view&title=%E6%B6%88%E6%81%AF%E8%AF%A6%E6%83%85">查看</a></td>
+              </tr>
+              <tr>
+                <td><strong>账号安全提醒</strong></td>
+                <td><span class="pill pill-warn">系统消息</span></td>
+                <td>单用户 · UID 10023856</td>
+                <td>2026-07-10 18:22</td>
+                <td><span class="pill pill-success">已发送</span></td>
+                <td class="actions"><a href="message-edit.html?mode=view&title=%E6%B6%88%E6%81%AF%E8%AF%A6%E6%83%85">查看</a></td>
+              </tr>
+              <tr>
+                <td><strong>订单 DD20260718001 待装机</strong></td>
+                <td><span class="pill pill-success">订单消息</span></td>
+                <td>自动触发 · 签署合同后</td>
+                <td>2026-07-19 16:40</td>
+                <td><span class="pill pill-success">已发送</span></td>
+                <td class="actions"><a href="message-edit.html?mode=view&title=%E6%B6%88%E6%81%AF%E8%AF%A6%E6%83%85">查看</a></td>
+              </tr>
+              <tr>
+                <td><strong>中秋运维值班公告</strong></td>
+                <td><span class="pill pill-info">平台公告</span></td>
+                <td>全部用户</td>
+                <td>2026-09-15 10:00</td>
+                <td><span class="pill pill-muted">定时待发</span></td>
+                <td class="actions"><a href="message-edit.html?mode=edit&title=%E4%B8%AD%E7%A7%8B%E8%BF%90%E7%BB%B4%E5%80%BC%E7%8F%AD%E5%85%AC%E5%91%8A">编辑</a><a href="#" data-op="confirm-toast" data-msg="确认取消定时发送？" data-ok="已取消" data-remove-row="1">取消</a></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </main>
+    </div>
+  </div>
+  <div class="toast" id="toast"></div>
+  <script src="nav.js"></script>
+  <script src="ops.js"></script>
+</body>
+</html>

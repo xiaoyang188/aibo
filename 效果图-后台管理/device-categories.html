@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>设备分类 — 矮萝卜租赁后台</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="admin-layout">
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <div class="logo-row">
+          <div class="logo-mark"><svg viewBox="0 0 24 24"><path d="M12 2L4 6v6c0 5.25 3.5 10 8 12 4.5-2 8-6.75 8-12V6l-8-4z"/></svg></div>
+          <div class="logo-text">矮萝卜 AIBO</div>
+        </div>
+        <div class="logo-sub">租赁业务后台</div>
+      </div>
+      <nav class="sidebar-nav" id="admin-nav" data-active="device-categories.html"></nav>
+      <div class="sidebar-footer"><a href="login.html" style="color:#9AA8B8;text-decoration:none;">退出登录</a></div>
+    </aside>
+    <div class="main-wrapper">
+      <header class="topbar">
+        <div class="breadcrumb"><a href="index.html">首页</a> / <span>设备分类</span></div>
+        <div class="topbar-right"><div class="topbar-user"><div><div class="name">陈运营</div><div class="role">运营管理员</div></div><a href="login.html" class="topbar-avatar" title="退出登录" style="text-decoration:none;color:#fff;">CY</a></div></div>
+      </header>
+      <main class="main-content">
+        <div class="page-header">
+          <div>
+            <h1>设备分类</h1>
+            <p class="subtitle">维护设备品类，新增设备时需关联分类 · 用于小程序筛选与后台统计</p>
+          </div>
+          <div class="page-header-actions">
+            <a href="devices.html" class="btn btn-outline">设备列表</a>
+            <a href="device-category-edit.html?mode=new" class="btn btn-primary">新增分类</a>
+          </div>
+        </div>
+
+        <div class="filter-bar filter-bar-inline">
+          <div class="filter-group">
+            <label>分类名称</label>
+            <input class="filter-input" type="text" placeholder="请输入分类名称">
+          </div>
+          <div class="filter-actions">
+            <button type="button" class="btn btn-primary btn-sm" data-op="toast" data-msg="已筛选（演示）">搜索</button>
+            <button type="button" class="btn btn-outline btn-sm">重置</button>
+          </div>
+        </div>
+
+        <div class="table-toolbar">
+          <span class="table-toolbar-meta">总计：<strong>6</strong> 个分类</span>
+        </div>
+
+        <div class="table-card">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>分类名称</th>
+                <th>分类编码</th>
+                <th>关联设备数</th>
+                <th>排序</th>
+                <th>状态</th>
+                <th>创建时间</th>
+                <th>操作</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>激光黑白</strong></td>
+                <td class="td-mono">laser_mono</td>
+                <td>5</td>
+                <td><input class="table-inline-input table-inline-input-sort" type="number" value="1" min="0"></td>
+                <td><button type="button" class="toggle on" role="switch" aria-checked="true"></button></td>
+                <td class="td-mono">2026-03-01</td>
+                <td class="actions">
+                  <a href="device-category-edit.html" class="btn-table btn-table-primary">编辑</a>
+                  <button type="button" class="btn-table btn-table-danger" data-op="confirm-toast" data-msg="该分类下有关联设备，无法删除" data-ok="">删除</button>
+                </td>
+              </tr>
+              <tr>
+                <td><strong>激光彩色</strong></td>
+                <td class="td-mono">laser_color</td>
+                <td>2</td>
+                <td><input class="table-inline-input table-inline-input-sort" type="number" value="2" min="0"></td>
+                <td><button type="button" class="toggle on" role="switch" aria-checked="true"></button></td>
+                <td class="td-mono">2026-03-01</td>
+                <td class="actions">
+                  <a href="device-category-edit.html" class="btn-table btn-table-primary">编辑</a>
+                  <button type="button" class="btn-table btn-table-danger" data-op="confirm-toast" data-msg="该分类下有关联设备，无法删除" data-ok="">删除</button>
+                </td>
+              </tr>
+              <tr>
+                <td><strong>喷墨多功能</strong></td>
+                <td class="td-mono">inkjet_mfp</td>
+                <td>3</td>
+                <td><input class="table-inline-input table-inline-input-sort" type="number" value="3" min="0"></td>
+                <td><button type="button" class="toggle on" role="switch" aria-checked="true"></button></td>
+                <td class="td-mono">2026-03-01</td>
+                <td class="actions">
+                  <a href="device-category-edit.html" class="btn-table btn-table-primary">编辑</a>
+                  <button type="button" class="btn-table btn-table-danger" data-op="confirm-toast" data-msg="该分类下有关联设备，无法删除" data-ok="">删除</button>
+                </td>
+              </tr>
+              <tr>
+                <td><strong>复合机</strong></td>
+                <td class="td-mono">mfp_a3</td>
+                <td>2</td>
+                <td><input class="table-inline-input table-inline-input-sort" type="number" value="4" min="0"></td>
+                <td><button type="button" class="toggle on" role="switch" aria-checked="true"></button></td>
+                <td class="td-mono">2026-03-01</td>
+                <td class="actions">
+                  <a href="device-category-edit.html" class="btn-table btn-table-primary">编辑</a>
+                  <button type="button" class="btn-table btn-table-danger" data-op="confirm-toast" data-msg="该分类下有关联设备，无法删除" data-ok="">删除</button>
+                </td>
+              </tr>
+              <tr>
+                <td><strong>高速文印</strong></td>
+                <td class="td-mono">high_speed</td>
+                <td>1</td>
+                <td><input class="table-inline-input table-inline-input-sort" type="number" value="5" min="0"></td>
+                <td><button type="button" class="toggle on" role="switch" aria-checked="true"></button></td>
+                <td class="td-mono">2026-05-10</td>
+                <td class="actions">
+                  <a href="device-category-edit.html" class="btn-table btn-table-primary">编辑</a>
+                  <button type="button" class="btn-table btn-table-danger" data-op="confirm-toast" data-msg="该分类下有关联设备，无法删除" data-ok="">删除</button>
+                </td>
+              </tr>
+              <tr>
+                <td><strong>待启用分类</strong></td>
+                <td class="td-mono">pending_cat</td>
+                <td>0</td>
+                <td><input class="table-inline-input table-inline-input-sort" type="number" value="99" min="0"></td>
+                <td><button type="button" class="toggle" role="switch" aria-checked="false"></button></td>
+                <td class="td-mono">2026-07-01</td>
+                <td class="actions">
+                  <a href="device-category-edit.html" class="btn-table btn-table-primary">编辑</a>
+                  <button type="button" class="btn-table btn-table-danger" data-op="confirm-toast" data-msg="确认删除该分类？" data-ok="已删除" data-remove-row="1">删除</button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </main>
+    </div>
+  </div>
+  <div class="toast" id="toast"></div>
+  <script src="nav.js"></script>
+  <script src="ops.js"></script>
+</body>
+</html>

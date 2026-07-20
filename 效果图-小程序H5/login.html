@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>矮萝卜 · 登录</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="demo-canvas">
+    <div class="demo-label">矮萝卜 · 小程序</div>
+    <div class="phone-frame">
+      <div class="phone-notch"><div class="phone-notch-bar"></div></div>
+      <div class="phone-screen" id="loginScreen">
+        <div class="page-content no-tab login-page">
+          <div class="login-body">
+            <div class="login-brand">
+              <div class="login-logo">矮</div>
+              <h1>矮萝卜</h1>
+              <p>企业打印与 IT 设备租赁</p>
+            </div>
+            <div class="login-actions">
+              <button type="button" class="btn btn-primary login-btn" id="loginWxBtn">一键登录</button>
+              <p class="login-agree">登录即表示同意<a href="article-detail.html">《用户协议》</a>与<a href="article-detail.html">《隐私政策》</a></p>
+            </div>
+          </div>
+        </div>
+
+        <div class="wx-auth-mask" id="wxAuthMask" hidden>
+          <div class="wx-auth-sheet" role="dialog" aria-modal="true" aria-labelledby="wxAuthTitle">
+            <div class="wx-auth-head">
+              <div class="wx-auth-app-icon">矮</div>
+              <div class="wx-auth-app-name" id="wxAuthTitle">矮萝卜 申请</div>
+            </div>
+            <p class="wx-auth-label">获取你的手机号</p>
+            <div class="wx-auth-phone">
+              <div class="wx-auth-phone-num">138****8000</div>
+              <div class="wx-auth-phone-tag">微信绑定号码</div>
+            </div>
+            <p class="wx-auth-hint">授权后，矮萝卜将获取你的微信绑定手机号用于账号登录与订单通知。</p>
+            <div class="wx-auth-actions">
+              <button type="button" class="wx-auth-btn wx-auth-cancel" id="wxAuthCancel">拒绝</button>
+              <button type="button" class="wx-auth-btn wx-auth-allow" id="wxAuthAllow">允许</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script src="app.js"></script>
+  <script src="login.js"></script>
+</body>
+</html>

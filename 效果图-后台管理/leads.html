@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>留资线索 — 矮萝卜租赁后台</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="admin-layout">
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <div class="logo-row">
+          <div class="logo-mark">
+            <svg viewBox="0 0 24 24"><path d="M12 2L4 6v6c0 5.25 3.5 10 8 12 4.5-2 8-6.75 8-12V6l-8-4z"/></svg>
+          </div>
+          <div class="logo-text">矮萝卜 AIBO</div>
+        </div>
+        <div class="logo-sub">租赁业务后台</div>
+      </div>
+      <nav class="sidebar-nav" id="admin-nav"></nav>
+      <div class="sidebar-footer"><a href="login.html" style="color:#9AA8B8;text-decoration:none;">退出登录</a></div>
+    </aside>
+
+    <div class="main-wrapper">
+      <header class="topbar">
+        <div class="breadcrumb"><a href="index.html">首页</a> / <span>留资线索</span></div>
+        <div class="topbar-right">
+          <div class="topbar-user">
+            <div>
+              <div class="name">陈运营</div>
+              <div class="role">运营管理员</div>
+            </div>
+            <a href="login.html" class="topbar-avatar" title="退出登录" style="text-decoration:none;color:#fff;">CY</a>
+          </div>
+        </div>
+      </header>
+
+      <main class="main-content">
+        <div class="page-header">
+          <div>
+            <h1>留资线索</h1>
+            <p class="subtitle">来自小程序表单与官网合作的客户留资</p>
+          </div>
+          <div class="page-header-actions">
+            <button type="button" class="btn btn-outline" data-op="toast" data-msg="已导出线索（演示）">导出线索</button>
+          </div>
+        </div>
+
+        <div class="filter-bar">
+          <div class="filter-group">
+            <label>来源</label>
+            <select>
+              <option>全部来源</option>
+              <option>小程序表单</option>
+              <option>官网合作</option>
+            </select>
+          </div>
+          <div class="filter-group">
+            <label>跟进状态</label>
+            <select>
+              <option>全部状态</option>
+              <option>待跟进</option>
+              <option>跟进中</option>
+              <option>已转化</option>
+              <option>无效线索</option>
+            </select>
+          </div>
+          <div class="filter-group">
+            <label>关键词</label>
+            <input type="text" placeholder="公司 / 联系人 / 手机">
+          </div>
+          <div class="filter-actions">
+            <button class="btn btn-outline">重置</button>
+            <button class="btn btn-primary">查询</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>留资时间</th>
+                  <th>来源</th>
+                  <th>公司</th>
+                  <th>联系人</th>
+                  <th>手机</th>
+                  <th>意向区域</th>
+                  <th>跟进状态</th>
+                  <th>操作</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="td-mono">2026-07-20 10:15</td>
+                  <td><span class="badge badge-source">小程序表单</span></td>
+                  <td>深圳前海跨境电商有限公司</td>
+                  <td>林晓峰</td>
+                  <td class="td-mono">138-5566-7788</td>
+                  <td>深圳</td>
+                  <td><span class="badge badge-new">待跟进</span></td>
+                  <td><a class="btn-link" href="lead-follow.html">跟进</a></td>
+                </tr>
+                <tr>
+                  <td class="td-mono">2026-07-20 09:42</td>
+                  <td><span class="badge badge-source">官网合作</span></td>
+                  <td>广州番禺智能制造协会</td>
+                  <td>黄敏</td>
+                  <td class="td-mono">139-1122-3344</td>
+                  <td>广州</td>
+                  <td><span class="badge badge-follow">跟进中</span></td>
+                  <td><a class="btn-link" href="lead-follow.html">跟进</a></td>
+                </tr>
+                <tr>
+                  <td class="td-mono">2026-07-19 17:30</td>
+                  <td><span class="badge badge-source">小程序表单</span></td>
+                  <td>东莞松山湖科技园物业</td>
+                  <td>张伟</td>
+                  <td class="td-mono">137-9988-2211</td>
+                  <td>东莞</td>
+                  <td><span class="badge badge-done">已转化</span></td>
+                  <td><a href="orders.html" class="table-link">查看订单</a></td>
+                </tr>
+                <tr>
+                  <td class="td-mono">2026-07-19 14:08</td>
+                  <td><span class="badge badge-source">小程序表单</span></td>
+                  <td>佛山顺德工业设计中心</td>
+                  <td>陈丽</td>
+                  <td class="td-mono">136-4455-6677</td>
+                  <td>佛山</td>
+                  <td><span class="badge badge-follow">跟进中</span></td>
+                  <td><a class="btn-link" href="lead-follow.html">跟进</a></td>
+                </tr>
+                <tr>
+                  <td class="td-mono">2026-07-19 11:22</td>
+                  <td><span class="badge badge-source">官网合作</span></td>
+                  <td>惠州大亚湾石化区后勤部</td>
+                  <td>刘建国</td>
+                  <td class="td-mono">135-7788-9900</td>
+                  <td>惠州</td>
+                  <td><span class="badge badge-new">待跟进</span></td>
+                  <td><a class="btn-link" href="lead-follow.html">跟进</a></td>
+                </tr>
+                <tr>
+                  <td class="td-mono">2026-07-18 16:55</td>
+                  <td><span class="badge badge-source">小程序表单</span></td>
+                  <td>珠海香洲区政务服务中心</td>
+                  <td>王芳</td>
+                  <td class="td-mono">188-2233-4455</td>
+                  <td>珠海</td>
+                  <td><span class="badge badge-done">已转化</span></td>
+                  <td><a href="orders.html" class="table-link">查看订单</a></td>
+                </tr>
+                <tr>
+                  <td class="td-mono">2026-07-18 09:18</td>
+                  <td><span class="badge badge-source">官网合作</span></td>
+                  <td>深圳南山科技园孵化器</td>
+                  <td>赵鹏</td>
+                  <td class="td-mono">186-0099-8877</td>
+                  <td>深圳</td>
+                  <td><span class="badge badge-offline">无效线索</span></td>
+                  <td><a class="btn-link" href="lead-follow.html">备注</a></td>
+                </tr>
+                <tr>
+                  <td class="td-mono">2026-07-17 15:40</td>
+                  <td><span class="badge badge-source">小程序表单</span></td>
+                  <td>广州白云区物流仓储公司</td>
+                  <td>吴静</td>
+                  <td class="td-mono">133-6677-8899</td>
+                  <td>广州</td>
+                  <td><span class="badge badge-follow">跟进中</span></td>
+                  <td><a class="btn-link" href="lead-follow.html">跟进</a></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="pagination">
+            <span>共 86 条线索</span>
+            <div class="pagination-pages">
+              <span class="page-btn active">1</span>
+              <span class="page-btn">2</span>
+              <span class="page-btn">3</span>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+  <div class="toast" id="toast"></div>
+  <script src="nav.js"></script>
+  <script src="ops.js"></script>
+</body>
+</html>

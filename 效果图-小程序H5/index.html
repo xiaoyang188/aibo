@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>矮萝卜 · 首页</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="demo-canvas">
+    <div class="demo-label">矮萝卜 · 小程序 · 首页</div>
+    <div class="phone-frame">
+      <div class="phone-notch"><div class="phone-notch-bar"></div></div>
+      <div class="phone-screen">
+        <div class="page-content home-page">
+
+          <header class="home-header">
+            <div class="home-nav-row">
+              <p class="home-greet-sub">下午好</p>
+              <button type="button" class="home-loc" aria-label="切换城市"
+                data-confirm-title="切换城市"
+                data-confirm="切换城市将刷新当前可租设备列表，是否继续？"
+                data-confirm-ok="已切换至广州市"
+                data-confirm-ok-text="确认切换">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s7-4.5 7-11a7 7 0 1 0-14 0c0 6.5 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>
+                深圳
+              </button>
+            </div>
+            <h1 class="home-greet-title">发现合适设备</h1>
+          </header>
+
+          <div class="home-search-wrap">
+            <div class="search-bar home-search">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3-3"/></svg>
+              <input type="search" placeholder="搜索打印机、复印机型号">
+            </div>
+          </div>
+
+          <a href="articles.html" class="home-hero ad-slot">
+            <span class="ad-slot-badge">广告位</span>
+            <div class="home-hero-inner">
+              <p class="home-hero-tag">行业方案</p>
+              <h2 class="home-hero-title">教育 · 医疗 · 政务<br>一站式打印租赁</h2>
+              <span class="home-hero-link">查看方案 →</span>
+            </div>
+          </a>
+
+          <div class="home-quick">
+            <a href="devices.html" class="home-quick-item">
+              <span class="home-quick-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M8 6h8M8 10h8"/></svg></span>
+              <span>租设备</span>
+            </a>
+            <a href="cart.html" class="home-quick-item">
+              <span class="home-quick-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/></svg></span>
+              <span>我的清单</span>
+            </a>
+            <a href="orders.html" class="home-quick-item">
+              <span class="home-quick-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M16 13H8M16 17H8"/></svg></span>
+              <span>订单</span>
+            </a>
+            <a href="service.html" class="home-quick-item">
+              <span class="home-quick-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>
+              <span>客服</span>
+            </a>
+          </div>
+
+          <div class="section-header">
+            <div class="section-title">行业方案</div>
+            <a href="articles.html" class="section-more">全部</a>
+          </div>
+          <div class="solution-list home-solutions">
+            <a href="article-detail.html" class="solution-item">
+              <div class="solution-icon edu">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/></svg>
+              </div>
+              <div class="solution-info">
+                <div class="solution-name">教育行业</div>
+                <div class="solution-desc">校园文印集中管理 · 按量计费</div>
+              </div>
+              <svg class="solution-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg>
+            </a>
+            <a href="article-detail.html" class="solution-item">
+              <div class="solution-icon med">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+              </div>
+              <div class="solution-info">
+                <div class="solution-name">医疗行业</div>
+                <div class="solution-desc">病历高速打印 · 合规耗材</div>
+              </div>
+              <svg class="solution-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg>
+            </a>
+          </div>
+
+          <section class="home-recommend">
+            <div class="section-header">
+              <div class="section-title">推荐设备</div>
+              <a href="devices.html" class="section-more">更多</a>
+            </div>
+            <div class="home-device-scroll">
+            <a href="detail.html" class="device-card home-device-card">
+              <div class="device-img">
+                <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M8 6h8M8 10h8"/></svg>
+              </div>
+              <div class="device-body">
+                <div class="device-name">HP M404dn</div>
+                <div class="device-meta">激光 · A4 · 38页/分</div>
+                <div class="price price-sm">¥299<span class="price-unit">/月</span></div>
+              </div>
+            </a>
+            <a href="detail.html" class="device-card home-device-card">
+              <div class="device-img">
+                <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M6 8h12"/></svg>
+              </div>
+              <div class="device-body">
+                <div class="device-name">Canon 2625i</div>
+                <div class="device-meta">一体机 · A3</div>
+                <div class="price price-sm">¥580<span class="price-unit">/月</span></div>
+              </div>
+            </a>
+            <a href="detail.html" class="device-card home-device-card">
+              <div class="device-img">
+                <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="4" y="2" width="16" height="20" rx="2"/><circle cx="12" cy="17" r="2"/></svg>
+              </div>
+              <div class="device-body">
+                <div class="device-name">Epson WF-C5790</div>
+                <div class="device-meta">喷墨 · 彩色</div>
+                <div class="price price-sm">¥420<span class="price-unit">/月</span></div>
+              </div>
+            </a>
+          </div>
+          </section>
+
+        </div>
+
+        <nav class="tab-bar">
+          <a href="index.html" class="tab-item active">
+            <div class="tab-item-wrap">
+              <svg viewBox="0 0 24 24" fill="currentColor"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+              <span>首页</span>
+            </div>
+          </a>
+          <a href="devices.html" class="tab-item">
+            <div class="tab-item-wrap">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M8 6h8M8 10h8"/></svg>
+              <span>设备</span>
+            </div>
+          </a>
+          <a href="cart.html" class="tab-item">
+            <div class="tab-item-wrap">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/></svg>
+              <span>清单</span>
+            </div>
+          </a>
+          <a href="service.html" class="tab-item">
+            <div class="tab-item-wrap">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+              <span>客服</span>
+            </div>
+          </a>
+          <a href="mine.html" class="tab-item">
+            <div class="tab-item-wrap">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+              <span>我的</span>
+            </div>
+          </a>
+        </nav>
+      </div>
+    </div>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>

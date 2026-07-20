@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>产品详情 — 矮萝卜 · 企业 IT 租赁</title>
+  <link rel="stylesheet" href="assets/common.css">
+  <style>
+    .detail-wrap { padding: 48px 0 80px; position: relative; z-index: 1; }
+    .breadcrumb { font-size: 13px; color: var(--ink-light); margin-bottom: 24px; }
+    .breadcrumb a:hover { color: var(--primary); }
+    .detail-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: start; }
+    .detail-gallery {
+      height: 420px; border-radius: var(--radius-lg); border: 1px solid var(--border);
+      background: var(--paper-2);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .detail-gallery .box {
+      width: 96px; height: 72px; border-radius: 6px;
+      background: rgba(14,75,110,.06); border: 1.5px solid rgba(14,75,110,.28);
+    }
+    .detail-cat { font-size: 13px; color: var(--ink-light); margin-bottom: 8px; }
+    .detail-title { font-size: 32px; font-weight: 700; margin-bottom: 12px; line-height: 1.25; }
+    .detail-spec { font-size: 15px; color: var(--ink-muted); line-height: 1.7; margin-bottom: 28px; }
+    .detail-tip {
+      padding: 14px 16px; border-radius: 6px; background: var(--paper-2);
+      border: 1px solid var(--line); font-size: 13px; color: var(--ink-2); margin-bottom: 28px;
+    }
+    .detail-actions { display: flex; gap: 12px; }
+    .detail-section { margin-top: 56px; }
+    .detail-section h2 { font-size: 22px; margin-bottom: 16px; }
+    .detail-section p { font-size: 15px; color: var(--ink-muted); line-height: 1.85; margin-bottom: 12px; }
+    .param-table { width: 100%; border-collapse: collapse; background: #fff; border-radius: 6px; overflow: hidden; border: 1px solid var(--border); }
+    .param-table th, .param-table td { padding: 14px 18px; text-align: left; border-bottom: 1px solid var(--border); font-size: 14px; }
+    .param-table th { width: 160px; color: var(--ink-muted); font-weight: 500; background: var(--paper-2); }
+  </style>
+</head>
+<body class="page-bg">
+  <div class="site-topbar">
+    <div class="topbar-inner">
+      <span class="topbar-welcome">您好，欢迎来到<strong>矮萝卜</strong> · 企业 IT 设备租赁</span>
+      <div class="topbar-right">
+        <span>业务咨询：<a href="tel:4008886688">400-888-6688</a></span>
+        <span>售后服务：<a href="tel:4008886689">400-888-6689</a></span>
+      </div>
+    </div>
+  </div>
+
+<header class="site-header">
+    <div class="header-inner">
+      <a href="01-首页.html" class="logo">
+        <div class="logo-mark">矮</div>
+        <div><span>矮萝卜</span><span class="logo-sub">企业 IT 租赁</span></div>
+      </a>
+      <div class="header-search">
+        <input type="search" placeholder="搜索设备型号…" aria-label="搜索设备">
+        <button type="button">搜索</button>
+      </div>
+      <nav class="nav-main">
+        <a href="01-首页.html">首页</a>
+        <a href="02-列表页.html" class="active">短租设备</a>
+        <a href="04-单页面.html">关于矮萝卜</a>
+      </nav>
+      <div class="header-actions">
+        <div class="header-hotline">
+          <span>咨询热线</span>
+          <strong>400-888-6688</strong>
+        </div>
+        <a href="03-表单页.html" class="btn btn-primary">线上咨询</a>
+      </div>
+    </div>
+  </header>
+
+  <div class="container detail-wrap">
+    <div class="breadcrumb"><a href="01-首页.html">首页</a> / <a href="02-列表页.html">短租设备</a> / <span id="crumbName">产品详情</span></div>
+    <div class="detail-grid">
+      <div class="detail-gallery"><div class="box"></div></div>
+      <div>
+        <div class="detail-cat" id="cat">打印机</div>
+        <h1 class="detail-title" id="title">HP LaserJet Pro M428</h1>
+        <p class="detail-spec" id="spec">激光多功能一体机 · 打印 / 复印 / 扫描 · 适合中小团队日常文印与共享办公场景。</p>
+        <div class="detail-tip">官网为产品展示页，不展示价格与租期。如需报价与方案，请点击「线上咨询」，商务将与您联系。</div>
+        <div class="detail-actions">
+          <a href="03-表单页.html" class="btn btn-accent btn-lg">咨询该产品</a>
+          <a href="02-列表页.html" class="btn btn-outline btn-lg">返回列表</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="detail-section">
+      <h2>产品参数</h2>
+      <table class="param-table">
+        <tr><th>品牌型号</th><td id="pModel">HP LaserJet Pro M428</td></tr>
+        <tr><th>类型</th><td>激光多功能一体机</td></tr>
+        <tr><th>主要功能</th><td>打印 · 复印 · 扫描 · 网络共享</td></tr>
+        <tr><th>适用场景</th><td>企业办公 · 分支机构 · 教育行政</td></tr>
+        <tr><th>服务说明</th><td>支持上门部署与维保（具体以商务确认为准）</td></tr>
+      </table>
+    </div>
+
+    <div class="detail-section">
+      <h2>产品介绍</h2>
+      <p>矮萝卜为企业客户提供该型号设备的租赁展示与方案咨询。页面内容由后台维护，可配置参数表、介绍文案与配图。</p>
+      <p>提交咨询后，区域经理将在工作时间内与您联系，确认数量、交付区域与服务套餐。</p>
+    </div>
+  </div>
+
+  <div class="footer-consult-bar">
+    <div class="footer-consult-inner">
+      <div>
+        <h3>需要租赁方案？</h3>
+        <p>提交需求，商务顾问 2 小时内回电</p>
+      </div>
+      <a href="03-表单页.html" class="btn btn-primary btn-lg">线上咨询</a>
+    </div>
+  </div>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <div class="logo"><div class="logo-mark">矮</div><span>矮萝卜</span></div>
+          <p>专注企业 IT 设备租赁。官网纯展示，报价请线上咨询。</p>
+        </div>
+        <div class="footer-col"><h4>新手指南</h4><ul><li><a href="04-单页面.html">租赁流程</a></li><li><a href="04-单页面.html">常见问题</a></li></ul></div>
+        <div class="footer-col"><h4>售后服务</h4><ul><li><a href="04-单页面.html">设备维修</a></li><li><a href="04-单页面.html">退租流程</a></li></ul></div>
+        <div class="footer-col">
+          <h4>联系我们</h4>
+          <div class="footer-hotline-box">
+            <span class="footer-phone-label">品牌官方咨询电话</span>
+            <span class="footer-phone">400-888-6688</span>
+          </div>
+          <div class="qr-placeholder">扫码关注<br>矮萝卜小程序</div>
+        </div>
+      </div>
+      <div class="footer-bottom"><span>© 2026 矮萝卜科技</span><span>沪 ICP 备 XXXXXXXX 号</span></div>
+    </div>
+  </footer>
+  <script>
+    (function () {
+      var name = new URLSearchParams(location.search).get('name');
+      if (name) {
+        name = decodeURIComponent(name);
+        document.getElementById('title').textContent = name;
+        document.getElementById('crumbName').textContent = name;
+        document.getElementById('pModel').textContent = name;
+        document.title = name + ' — 矮萝卜';
+      }
+    })();
+  </script>
+  <script src="assets/site.js"></script>
+</body>
+</html>

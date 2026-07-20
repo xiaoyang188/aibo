@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>接口文档 — 矮萝卜租赁后台</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="admin-layout">
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <div class="logo-row">
+          <div class="logo-mark"><svg viewBox="0 0 24 24"><path d="M12 2L4 6v6c0 5.25 3.5 10 8 12 4.5-2 8-6.75 8-12V6l-8-4z"/></svg></div>
+          <div class="logo-text">矮萝卜 AIBO</div>
+        </div>
+        <div class="logo-sub">租赁业务后台</div>
+      </div>
+      <nav class="sidebar-nav" id="admin-nav" data-active="api-docs.html"></nav>
+      <div class="sidebar-footer"><a href="login.html" style="color:#9AA8B8;text-decoration:none;">退出登录</a></div>
+    </aside>
+    <div class="main-wrapper">
+      <header class="topbar">
+        <div class="breadcrumb"><a href="index.html">首页</a> / <span>接口文档</span></div>
+        <div class="topbar-right"><div class="topbar-user"><div><div class="name">陈运营</div><div class="role">运营管理员</div></div><a href="login.html" class="topbar-avatar" style="text-decoration:none;color:#fff;">CY</a></div></div>
+      </header>
+      <main class="main-content">
+        <div class="page-header">
+          <div>
+            <h1>接口文档</h1>
+            <p class="subtitle">App / 小程序 / 官网 请求 API 映射 · 供前后端联调与验收对照</p>
+          </div>
+        </div>
+
+        <div class="api-overview">
+          <div class="api-overview-card">
+            <span class="label">生产环境</span>
+            <code>https://api.aibo.com/v1</code>
+          </div>
+          <div class="api-overview-card">
+            <span class="label">测试环境</span>
+            <code>https://api-test.aibo.com/v1</code>
+          </div>
+          <div class="api-overview-card">
+            <span class="label">鉴权方式</span>
+            <span>Header <code>Authorization: Bearer {token}</code></span>
+          </div>
+        </div>
+
+        <div class="page-header page-header-compact">
+          <div class="page-tabs" role="tablist">
+            <button type="button" class="page-tab active" data-api-tab="mp" role="tab">小程序接口</button>
+            <button type="button" class="page-tab" data-api-tab="app" role="tab">App / H5 接口</button>
+            <button type="button" class="page-tab" data-api-tab="web" role="tab">官网 PC 接口</button>
+            <button type="button" class="page-tab" data-api-tab="common" role="tab">公共接口</button>
+          </div>
+        </div>
+
+        <!-- 小程序 -->
+        <section class="api-panel" data-api-panel="mp">
+          <h2 class="api-module-title">用户与登录</h2>
+          <div class="table-card">
+            <table class="data-table api-table">
+              <thead><tr><th>接口名称</th><th>方法</th><th>路径</th><th>说明</th><th>后台映射</th></tr></thead>
+              <tbody>
+                <tr>
+                  <td>微信登录</td><td><span class="api-method post">POST</span></td><td class="td-mono">/mp/auth/wx-login</td>
+                  <td>code 换 token，首次自动注册</td><td>—</td>
+                </tr>
+                <tr>
+                  <td>获取用户信息</td><td><span class="api-method get">GET</span></td><td class="td-mono">/mp/user/profile</td>
+                  <td>昵称、手机号、企业信息</td><td>客户列表</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h2 class="api-module-title">设备与分类</h2>
+          <div class="table-card">
+            <table class="data-table api-table">
+              <thead><tr><th>接口名称</th><th>方法</th><th>路径</th><th>说明</th><th>后台映射</th></tr></thead>
+              <tbody>
+                <tr>
+                  <td>设备分类列表</td><td><span class="api-method get">GET</span></td><td class="td-mono">/mp/device-categories</td>
+                  <td>首页筛选 Tab、分类页</td><td>设备分类</td>
+                </tr>
+                <tr>
+                  <td>设备列表</td><td><span class="api-method get">GET</span></td><td class="td-mono">/mp/devices</td>
+                  <td>支持 category、region、keyword</td><td>设备管理</td>
+                </tr>
+                <tr>
+                  <td>设备详情</td><td><span class="api-method get">GET</span></td><td class="td-mono">/mp/devices/{id}</td>
+                  <td>规格、月租、详情富文本</td><td>设备管理</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h2 class="api-module-title">租赁清单与订单</h2>
+          <div class="table-card">
+            <table class="data-table api-table">
+              <thead><tr><th>接口名称</th><th>方法</th><th>路径</th><th>说明</th><th>后台映射</th></tr></thead>
+              <tbody>
+                <tr>
+                  <td>租赁清单</td><td><span class="api-method get">GET</span></td><td class="td-mono">/mp/cart</td>
+                  <td>我的清单列表</td><td>—</td>
+                </tr>
+                <tr>
+                  <td>加入清单</td><td><span class="api-method post">POST</span></td><td class="td-mono">/mp/cart/items</td>
+                  <td>deviceId、quantity</td><td>—</td>
+                </tr>
+                <tr>
+                  <td>提交租赁申请</td><td><span class="api-method post">POST</span></td><td class="td-mono">/mp/orders</td>
+                  <td>清单转订单，关联商务可选</td><td>订单管理</td>
+                </tr>
+                <tr>
+                  <td>我的订单</td><td><span class="api-method get">GET</span></td><td class="td-mono">/mp/orders</td>
+                  <td>分页、状态筛选</td><td>订单管理</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h2 class="api-module-title">内容与运营</h2>
+          <div class="table-card">
+            <table class="data-table api-table">
+              <thead><tr><th>接口名称</th><th>方法</th><th>路径</th><th>说明</th><th>后台映射</th></tr></thead>
+              <tbody>
+                <tr>
+                  <td>广告位素材</td><td><span class="api-method get">GET</span></td><td class="td-mono">/mp/ads?slot={code}</td>
+                  <td>按广告位编码拉取图片</td><td>广告管理</td>
+                </tr>
+                <tr>
+                  <td>文章列表</td><td><span class="api-method get">GET</span></td><td class="td-mono">/mp/articles</td>
+                  <td>行业方案等分类文章</td><td>文章管理</td>
+                </tr>
+                <tr>
+                  <td>提交留资</td><td><span class="api-method post">POST</span></td><td class="td-mono">/mp/leads</td>
+                  <td>咨询表单、预约回电</td><td>留资线索</td>
+                </tr>
+                <tr>
+                  <td>区域列表</td><td><span class="api-method get">GET</span></td><td class="td-mono">/mp/regions</td>
+                  <td>城市切换、可租区域</td><td>区域配置</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- App / H5 -->
+        <section class="api-panel" data-api-panel="app" hidden>
+          <h2 class="api-module-title">App / H5 端</h2>
+          <div class="table-card">
+            <table class="data-table api-table">
+              <thead><tr><th>接口名称</th><th>方法</th><th>路径</th><th>说明</th><th>后台映射</th></tr></thead>
+              <tbody>
+                <tr>
+                  <td>手机号登录</td><td><span class="api-method post">POST</span></td><td class="td-mono">/app/auth/sms-login</td>
+                  <td>短信验证码登录</td><td>—</td>
+                </tr>
+                <tr>
+                  <td>设备列表</td><td><span class="api-method get">GET</span></td><td class="td-mono">/app/devices</td>
+                  <td>与小程序共用数据模型</td><td>设备管理</td>
+                </tr>
+                <tr>
+                  <td>设备详情</td><td><span class="api-method get">GET</span></td><td class="td-mono">/app/devices/{id}</td>
+                  <td>—</td><td>设备管理</td>
+                </tr>
+                <tr>
+                  <td>租赁清单</td><td><span class="api-method get">GET</span></td><td class="td-mono">/app/cart</td>
+                  <td>—</td><td>—</td>
+                </tr>
+                <tr>
+                  <td>提交订单</td><td><span class="api-method post">POST</span></td><td class="td-mono">/app/orders</td>
+                  <td>—</td><td>订单管理</td>
+                </tr>
+                <tr>
+                  <td>广告素材</td><td><span class="api-method get">GET</span></td><td class="td-mono">/app/ads</td>
+                  <td>首页 Banner、瓷片区</td><td>广告管理</td>
+                </tr>
+                <tr>
+                  <td>在线客服配置</td><td><span class="api-method get">GET</span></td><td class="td-mono">/app/cs/config</td>
+                  <td>客服入口、工作时间</td><td>站内信管理</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- 官网 PC -->
+        <section class="api-panel" data-api-panel="web" hidden>
+          <h2 class="api-module-title">官网 PC 端（纯展示 + 咨询）</h2>
+          <div class="table-card">
+            <table class="data-table api-table">
+              <thead><tr><th>接口名称</th><th>方法</th><th>路径</th><th>说明</th><th>后台映射</th></tr></thead>
+              <tbody>
+                <tr>
+                  <td>设备列表</td><td><span class="api-method get">GET</span></td><td class="td-mono">/web/devices</td>
+                  <td>无价格展示，仅型号与参数</td><td>设备管理</td>
+                </tr>
+                <tr>
+                  <td>设备详情</td><td><span class="api-method get">GET</span></td><td class="td-mono">/web/devices/{id}</td>
+                  <td>—</td><td>设备管理</td>
+                </tr>
+                <tr>
+                  <td>设备搜索</td><td><span class="api-method get">GET</span></td><td class="td-mono">/web/devices/search</td>
+                  <td>关键词 q</td><td>设备管理</td>
+                </tr>
+                <tr>
+                  <td>提交咨询</td><td><span class="api-method post">POST</span></td><td class="td-mono">/web/consult</td>
+                  <td>官网咨询表单，不入清单</td><td>留资线索</td>
+                </tr>
+                <tr>
+                  <td>文章详情</td><td><span class="api-method get">GET</span></td><td class="td-mono">/web/articles/{id}</td>
+                  <td>行业方案页</td><td>文章管理</td>
+                </tr>
+                <tr>
+                  <td>Hero 广告</td><td><span class="api-method get">GET</span></td><td class="td-mono">/web/ads/pc_hero</td>
+                  <td>首页主视觉</td><td>广告管理</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- 公共 -->
+        <section class="api-panel" data-api-panel="common" hidden>
+          <h2 class="api-module-title">公共 / 回调</h2>
+          <div class="table-card">
+            <table class="data-table api-table">
+              <thead><tr><th>接口名称</th><th>方法</th><th>路径</th><th>说明</th><th>后台映射</th></tr></thead>
+              <tbody>
+                <tr>
+                  <td>发送短信验证码</td><td><span class="api-method post">POST</span></td><td class="td-mono">/common/sms/send</td>
+                  <td>登录、找回密码</td><td>—</td>
+                </tr>
+                <tr>
+                  <td>文件上传</td><td><span class="api-method post">POST</span></td><td class="td-mono">/common/upload</td>
+                  <td>图片 OSS 直传凭证</td><td>—</td>
+                </tr>
+                <tr>
+                  <td>健康检查</td><td><span class="api-method get">GET</span></td><td class="td-mono">/common/health</td>
+                  <td>运维探活</td><td>—</td>
+                </tr>
+                <tr>
+                  <td>微信消息回调</td><td><span class="api-method post">POST</span></td><td class="td-mono">/callback/wechat</td>
+                  <td>支付 / 订阅消息</td><td>订单管理</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="api-note card">
+            <h3>路径规范说明</h3>
+            <ul>
+              <li><code>/mp/*</code> — 微信小程序端专用，走微信登录态</li>
+              <li><code>/app/*</code> — 原生 App 与 H5 壳共用，走手机号 / Token 登录</li>
+              <li><code>/web/*</code> — 官网 PC 只读 + 咨询，无下单能力</li>
+              <li>各端设备、订单等核心实体 ID 全局统一，后台配置变更后接口实时生效</li>
+            </ul>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+  <div class="toast" id="toast"></div>
+  <script src="nav.js"></script>
+  <script src="ops.js"></script>
+  <script src="api-docs.js"></script>
+</body>
+</html>

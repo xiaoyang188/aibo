@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>矮萝卜 · 站内信</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="demo-canvas">
+    <div class="demo-label">矮萝卜 · 小程序</div>
+    <div class="phone-frame">
+      <div class="phone-notch"><div class="phone-notch-bar"></div></div>
+      <div class="phone-screen" id="msgScreen">
+        <header class="top-bar">
+          <a href="mine.html" class="top-bar-back" id="msgBack">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg>
+          </a>
+          <div class="top-bar-title">消息中心</div>
+          <div class="top-bar-right" id="msgHeaderActions">
+            <button type="button" class="top-bar-text" id="msgEdit">管理</button>
+          </div>
+          <button type="button" class="top-bar-text top-bar-done" id="msgDone" hidden>完成</button>
+        </header>
+        <div class="page-content no-tab msg-page" id="msgPage">
+          <div class="msg-tabs-wrap">
+            <div class="msg-tabs" id="msgTabs">
+              <button type="button" class="msg-tab active" data-tab="platform">平台公告<span class="dot" data-dot="platform"></span></button>
+              <button type="button" class="msg-tab" data-tab="system">系统消息<span class="dot" data-dot="system" hidden></span></button>
+              <button type="button" class="msg-tab" data-tab="order">订单消息<span class="dot" data-dot="order"></span></button>
+            </div>
+            <button type="button" class="msg-read-all-btn" id="msgReadAll">全部已读</button>
+          </div>
+          <div class="msg-list" id="msgList">
+            <div class="msg-swipe-wrap" data-id="m1" data-category="platform" data-unread="1">
+              <div class="msg-swipe-actions"><button type="button" class="msg-swipe-delete">删除</button></div>
+              <div class="msg-swipe-inner">
+                <div class="msg-check cart-check" aria-hidden="true"></div>
+                <a href="message-detail.html" class="msg-item unread">
+                  <div class="msg-icon platform">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+                  </div>
+                  <div class="msg-body">
+                    <div class="msg-title-row">
+                      <div class="msg-title">暑期企业短租活动开启</div>
+                      <div class="msg-time">今天 09:12</div>
+                    </div>
+                    <div class="msg-preview">平台公告：即日起至 8 月 31 日，指定机型享 9 折月租，广东区域可申请加急装机。</div>
+                  </div>
+                </a>
+              </div>
+            </div>
+            <div class="msg-swipe-wrap" data-id="m2" data-category="platform">
+              <div class="msg-swipe-actions"><button type="button" class="msg-swipe-delete">删除</button></div>
+              <div class="msg-swipe-inner">
+                <div class="msg-check cart-check" aria-hidden="true"></div>
+                <a href="message-detail.html" class="msg-item">
+                  <div class="msg-icon platform">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+                  </div>
+                  <div class="msg-body">
+                    <div class="msg-title-row">
+                      <div class="msg-title">服务覆盖城市更新</div>
+                      <div class="msg-time">07-15</div>
+                    </div>
+                    <div class="msg-preview">新增中山、江门可租区域，详情见帮助中心「服务覆盖区域」。</div>
+                  </div>
+                </a>
+              </div>
+            </div>
+            <div class="msg-swipe-wrap" data-id="m3" data-category="system">
+              <div class="msg-swipe-actions"><button type="button" class="msg-swipe-delete">删除</button></div>
+              <div class="msg-swipe-inner">
+                <div class="msg-check cart-check" aria-hidden="true"></div>
+                <a href="message-detail.html" class="msg-item">
+                  <div class="msg-icon system">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+                  </div>
+                  <div class="msg-body">
+                    <div class="msg-title-row">
+                      <div class="msg-title">账号安全提醒</div>
+                      <div class="msg-time">07-10</div>
+                    </div>
+                    <div class="msg-preview">系统消息：您的企业认证资料已通过审核，可正常提交租赁申请。</div>
+                  </div>
+                </a>
+              </div>
+            </div>
+            <div class="msg-swipe-wrap" data-id="m4" data-category="order" data-unread="1">
+              <div class="msg-swipe-actions"><button type="button" class="msg-swipe-delete">删除</button></div>
+              <div class="msg-swipe-inner">
+                <div class="msg-check cart-check" aria-hidden="true"></div>
+                <a href="message-detail.html" class="msg-item unread">
+                  <div class="msg-icon order">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                  </div>
+                  <div class="msg-body">
+                    <div class="msg-title-row">
+                      <div class="msg-title">订单 DD20260718001 待装机</div>
+                      <div class="msg-time">昨天 16:40</div>
+                    </div>
+                    <div class="msg-preview">订单消息：合同已签署，商务将于 48 小时内联系确认装机时间与地址。</div>
+                  </div>
+                </a>
+              </div>
+            </div>
+            <div class="msg-swipe-wrap" data-id="m5" data-category="order">
+              <div class="msg-swipe-actions"><button type="button" class="msg-swipe-delete">删除</button></div>
+              <div class="msg-swipe-inner">
+                <div class="msg-check cart-check" aria-hidden="true"></div>
+                <a href="message-detail.html" class="msg-item">
+                  <div class="msg-icon order">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                  </div>
+                  <div class="msg-body">
+                    <div class="msg-title-row">
+                      <div class="msg-title">订单 DD20260610003 已装机</div>
+                      <div class="msg-time">06-22</div>
+                    </div>
+                    <div class="msg-preview">装机完成，可在「我的订单」查看装机凭证与商务联系电话。</div>
+                  </div>
+                </a>
+              </div>
+            </div>
+          </div>
+          <div class="empty-state msg-empty" id="msgEmpty" hidden>
+            <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+            <p>暂无消息</p>
+          </div>
+        </div>
+        <div class="msg-batch-bar" id="msgBatchBar" hidden>
+          <div class="select-all" id="msgSelectAll">
+            <div class="cart-check msg-batch-check" id="msgSelectAllCheck"></div>
+            全选
+          </div>
+          <button type="button" class="btn btn-ghost btn-sm" id="msgBatchRead">标记已读</button>
+          <button type="button" class="btn btn-danger btn-sm" id="msgBatchDelete">删除</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script src="app.js"></script>
+  <script src="messages.js"></script>
+</body>
+</html>

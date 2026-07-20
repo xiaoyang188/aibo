@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>文章管理 — 矮萝卜租赁后台</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="admin-layout">
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <div class="logo-row">
+          <div class="logo-mark"><svg viewBox="0 0 24 24"><path d="M12 2L4 6v6c0 5.25 3.5 10 8 12 4.5-2 8-6.75 8-12V6l-8-4z"/></svg></div>
+          <div class="logo-text">矮萝卜 AIBO</div>
+        </div>
+        <div class="logo-sub">租赁业务后台</div>
+      </div>
+      <nav class="sidebar-nav" id="admin-nav" data-active="articles.html"></nav>
+      <div class="sidebar-footer"><a href="login.html" style="color:#9AA8B8;text-decoration:none;">退出登录</a></div>
+    </aside>
+    <div class="main-wrapper">
+      <header class="topbar">
+        <div class="breadcrumb"><a href="index.html">首页</a> / <span>文章管理</span></div>
+        <div class="topbar-right"><div class="topbar-user"><div><div class="name">陈运营</div><div class="role">运营管理员</div></div><a href="login.html" class="topbar-avatar" title="退出登录" style="text-decoration:none;color:#fff;">CY</a></div></div>
+      </header>
+      <main class="main-content">
+        <div class="page-header">
+          <div>
+            <h1>文章管理</h1>
+            <p class="subtitle">行业方案 / 帮助中心 / 关于我们 · 支持标题、简介、富文本与配图上传</p>
+          </div>
+          <div class="page-header-actions">
+            <a href="article-categories.html" class="btn btn-outline">分类管理</a>
+            <a href="article-edit.html?mode=new" class="btn btn-primary">新建文章</a>
+          </div>
+        </div>
+        <div class="filter-bar">
+          <select class="filter-select"><option>全部分类</option><option>行业方案</option><option>帮助中心</option><option>关于我们</option></select>
+          <select class="filter-select"><option>全部状态</option><option>已发布</option><option>草稿</option></select>
+          <input class="filter-input" placeholder="搜索标题关键词">
+          <button class="btn btn-primary btn-sm">查询</button>
+        </div>
+        <div class="table-card">
+          <table class="data-table">
+            <thead>
+              <tr><th>标题</th><th>分类</th><th>发布时间</th><th>状态</th><th>阅读</th><th>操作</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>教育行业打印解决方案</strong><div class="cell-sub">简介：校园云打印与机房短租…</div></td>
+                <td><span class="pill pill-info">行业方案</span></td>
+                <td>2026-07-12 10:30</td>
+                <td><span class="pill pill-success">已发布</span></td>
+                <td>1,286</td>
+                <td class="actions"><a href="article-edit.html">编辑</a><a href="#" data-op="confirm-toast" data-msg="确认下架该文章？" data-ok="已下架" data-remove-row="1">下架</a></td>
+              </tr>
+              <tr>
+                <td><strong>医疗行业打印解决方案</strong><div class="cell-sub">简介：病历处方高频打印…</div></td>
+                <td><span class="pill pill-info">行业方案</span></td>
+                <td>2026-07-08 14:00</td>
+                <td><span class="pill pill-success">已发布</span></td>
+                <td>864</td>
+                <td class="actions"><a href="article-edit.html">编辑</a><a href="#" data-op="confirm-toast" data-msg="确认下架该文章？" data-ok="已下架" data-remove-row="1">下架</a></td>
+              </tr>
+              <tr>
+                <td><strong>租赁流程说明</strong><div class="cell-sub">简介：选型→申请→签约→装机…</div></td>
+                <td><span class="pill pill-warn">帮助中心</span></td>
+                <td>2026-06-28 09:00</td>
+                <td><span class="pill pill-success">已发布</span></td>
+                <td>2,401</td>
+                <td class="actions"><a href="article-edit.html">编辑</a><a href="#" data-op="confirm-toast" data-msg="确认下架该文章？" data-ok="已下架" data-remove-row="1">下架</a></td>
+              </tr>
+              <tr>
+                <td><strong>合同与发票</strong><div class="cell-sub">简介：对公合同与开票资料…</div></td>
+                <td><span class="pill pill-warn">帮助中心</span></td>
+                <td>2026-06-20 11:20</td>
+                <td><span class="pill pill-success">已发布</span></td>
+                <td>1,102</td>
+                <td class="actions"><a href="article-edit.html">编辑</a><a href="#" data-op="confirm-toast" data-msg="确认下架该文章？" data-ok="已下架" data-remove-row="1">下架</a></td>
+              </tr>
+              <tr>
+                <td><strong>关于矮萝卜</strong><div class="cell-sub">简介：企业打印与 IT 租赁…</div></td>
+                <td><span class="pill">关于我们</span></td>
+                <td>—</td>
+                <td><span class="pill pill-muted">草稿</span></td>
+                <td>—</td>
+                <td class="actions"><a href="article-edit.html">编辑</a><a href="#" data-op="toast" data-msg="已发布">发布</a></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </main>
+    </div>
+  </div>
+  <div class="toast" id="toast"></div>
+  <script src="nav.js"></script>
+  <script src="ops.js"></script>
+</body>
+</html>

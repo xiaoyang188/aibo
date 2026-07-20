@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>订单详情 — 矮萝卜租赁后台</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="admin-layout">
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <div class="logo-row">
+          <div class="logo-mark"><svg viewBox="0 0 24 24"><path d="M12 2L4 6v6c0 5.25 3.5 10 8 12 4.5-2 8-6.75 8-12V6l-8-4z"/></svg></div>
+          <div class="logo-text">矮萝卜 AIBO</div>
+        </div>
+        <div class="logo-sub">租赁业务后台</div>
+      </div>
+      <nav class="sidebar-nav" id="admin-nav" data-active="orders.html"></nav>
+      <div class="sidebar-footer"><a href="login.html" style="color:#9AA8B8;text-decoration:none;">退出登录</a></div>
+    </aside>
+    <div class="main-wrapper">
+      <header class="topbar">
+        <div class="breadcrumb"><a href="index.html">首页</a> / <a href="orders.html">订单管理</a> / <span>订单详情</span></div>
+        <div class="topbar-right"><div class="topbar-user"><div><div class="name">陈运营</div><div class="role">运营管理员</div></div><a href="login.html" class="topbar-avatar" title="退出登录" style="text-decoration:none;color:#fff;">CY</a></div></div>
+      </header>
+      <main class="main-content">
+        <div class="page-header">
+          <div>
+            <h1>订单 <span class="font-en" id="orderNo">DD20260718001</span></h1>
+            <p class="subtitle">状态：<span class="pill pill-warn" id="orderStatus">待装机</span></p>
+          </div>
+          <div class="page-header-actions">
+            <a href="orders.html" class="btn btn-outline">返回列表</a>
+          </div>
+        </div>
+        <div class="detail-cards">
+          <div class="form-panel">
+            <h3 class="panel-title">客户与设备</h3>
+            <div class="kv-grid">
+              <div><span>客户公司</span><strong>深圳某某科技有限公司</strong></div>
+              <div><span>联系人</span><strong>王经理 · 138****8001</strong></div>
+              <div><span>机型</span><strong>HP LaserJet Pro M404dn × 2</strong></div>
+              <div><span>租赁区域</span><strong>深圳市</strong></div>
+            </div>
+          </div>
+          <div class="form-panel" id="panelBiz">
+            <h3 class="panel-title">关联商务</h3>
+            <p style="font-size:13px;color:var(--text-muted);margin-bottom:14px;">商务人员已在 <a href="sales.html" class="btn-link">商务列表</a> 中手动录入，此处从列表选择关联到本订单；如需新增商务，请先到商务列表录入。</p>
+            <div class="form-grid">
+              <label>选择商务
+                <select id="bizSelect">
+                  <option value="">请选择商务人员</option>
+                  <option value="SW-001" selected>李商务 · 138-0013-8820 · 深圳</option>
+                  <option value="SW-002">王商务 · 137-8890-5521 · 广州</option>
+                  <option value="SW-003">张商务 · 136-7788-9033 · 东莞/惠州</option>
+                  <option value="SW-004">陈商务 · 135-6622-1180 · 佛山</option>
+                  <option value="SW-005">刘商务 · 188-0099-3344 · 珠海</option>
+                  <option value="SW-006">赵商务 · 139-2234-6610 · 广州</option>
+                  <option value="SW-007">周商务 · 020-3888-6621 · 广州/深圳</option>
+                </select>
+              </label>
+            </div>
+            <div class="kv-grid" id="bizPreview" style="margin-top:12px;">
+              <div><span>工号</span><strong id="bizId">SW-001</strong></div>
+              <div><span>姓名</span><strong id="bizName">李商务</strong></div>
+              <div><span>联系电话</span><strong class="td-mono" id="bizPhone">138-0013-8820</strong></div>
+              <div><span>负责区域</span><strong id="bizRegion">深圳</strong></div>
+            </div>
+            <div class="form-actions">
+              <button type="button" class="btn btn-primary" id="btnBiz">确认关联商务</button>
+            </div>
+          </div>
+          <div class="form-panel" id="panelProof">
+            <h3 class="panel-title">上传装机凭证</h3>
+            <div class="upload-box">
+              <input type="file" accept="image/*,.pdf" id="proofFile">
+              <div class="upload-hint">支持图片 / PDF · 上传后客户可在「我的订单」查看</div>
+            </div>
+            <div class="form-grid" style="margin-top:14px;">
+              <label>装机数量<input type="number" value="2"></label>
+              <label>装机日期<input type="date" value="2026-07-20"></label>
+            </div>
+            <div class="form-actions">
+              <button type="button" class="btn btn-primary" id="btnProof">提交凭证并标记已装机</button>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+  <div class="toast" id="toast"></div>
+  <script src="nav.js"></script>
+  <script src="ops.js"></script>
+  <script>
+    (function () {
+      var bizMap = {
+        'SW-001': { id: 'SW-001', name: '李商务', phone: '138-0013-8820', region: '深圳' },
+        'SW-002': { id: 'SW-002', name: '王商务', phone: '137-8890-5521', region: '广州' },
+        'SW-003': { id: 'SW-003', name: '张商务', phone: '136-7788-9033', region: '东莞 · 惠州' },
+        'SW-004': { id: 'SW-004', name: '陈商务', phone: '135-6622-1180', region: '佛山' },
+        'SW-005': { id: 'SW-005', name: '刘商务', phone: '188-0099-3344', region: '珠海' },
+        'SW-006': { id: 'SW-006', name: '赵商务', phone: '139-2234-6610', region: '广州' },
+        'SW-007': { id: 'SW-007', name: '周商务', phone: '020-3888-6621', region: '广州 · 深圳' }
+      };
+
+      function updateBizPreview(id) {
+        var info = bizMap[id];
+        var preview = document.getElementById('bizPreview');
+        if (!info) {
+          preview.style.opacity = '0.45';
+          document.getElementById('bizId').textContent = '—';
+          document.getElementById('bizName').textContent = '—';
+          document.getElementById('bizPhone').textContent = '—';
+          document.getElementById('bizRegion').textContent = '—';
+          return;
+        }
+        preview.style.opacity = '1';
+        document.getElementById('bizId').textContent = info.id;
+        document.getElementById('bizName').textContent = info.name;
+        document.getElementById('bizPhone').textContent = info.phone;
+        document.getElementById('bizRegion').textContent = info.region;
+      }
+
+      var p = new URLSearchParams(location.search);
+      if (p.get('no')) document.getElementById('orderNo').textContent = p.get('no');
+      var action = p.get('action') || 'all';
+      if (action === 'biz') document.getElementById('panelProof').style.opacity = '0.45';
+      if (action === 'proof') document.getElementById('panelBiz').style.opacity = '0.45';
+
+      var bizSelect = document.getElementById('bizSelect');
+      bizSelect.addEventListener('change', function () {
+        updateBizPreview(bizSelect.value);
+      });
+      updateBizPreview(bizSelect.value);
+
+      document.getElementById('btnBiz').onclick = function () {
+        if (!bizSelect.value) {
+          AiboOps.toast('请从商务列表中选择商务人员');
+          return;
+        }
+        AiboOps.toast('商务已关联：' + bizMap[bizSelect.value].name);
+        setTimeout(function () { location.href = 'orders.html'; }, 900);
+      };
+      document.getElementById('btnProof').onclick = function () {
+        AiboOps.toast('凭证已上传，订单改为已装机');
+        document.getElementById('orderStatus').textContent = '已装机';
+        document.getElementById('orderStatus').className = 'pill pill-success';
+        setTimeout(function () { location.href = 'orders.html'; }, 900);
+      };
+    })();
+  </script>
+</body>
+</html>

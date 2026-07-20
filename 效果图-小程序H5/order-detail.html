@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>矮萝卜 · 订单详情</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="demo-canvas">
+    <div class="demo-label">矮萝卜 · 小程序</div>
+    <div class="phone-frame">
+      <div class="phone-notch"><div class="phone-notch-bar"></div></div>
+      <div class="phone-screen">
+        <header class="top-bar">
+          <a href="orders.html" class="top-bar-back">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg>
+          </a>
+          <div class="top-bar-title">订单详情</div>
+        </header>
+        <div class="page-content no-tab">
+          <div class="od-status-banner">
+            <div class="od-status-title" id="stTitle">待装机</div>
+            <div class="od-status-desc" id="stDesc">合同已签署，商务将联系确认装机时间</div>
+          </div>
+
+          <div class="od-card">
+            <div class="od-card-title">设备信息</div>
+            <div class="order-device" style="margin:0;">
+              <div class="order-device-img">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#0E4B6E" stroke-width="1.5"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M8 6h8M8 10h8"/></svg>
+              </div>
+              <div>
+                <div class="order-device-name" id="devName">HP LaserJet Pro M404dn</div>
+                <div class="order-device-qty">× 2 台 · ¥299/月/台</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="od-card">
+            <div class="od-card-title">订单信息</div>
+            <div class="od-kv"><span>订单号</span><strong class="font-en" id="odNo">ORD20250718001</strong></div>
+            <div class="od-kv"><span>提交时间</span><strong>2025-07-18 14:32</strong></div>
+            <div class="od-kv"><span>服务区域</span><strong>深圳市南山区</strong></div>
+            <div class="od-kv"><span>装机地址</span><strong>科技园南路 XX 号</strong></div>
+          </div>
+
+          <div class="od-card">
+            <div class="od-card-title">商务联系人</div>
+            <div class="od-kv"><span>商务经理</span><strong>张经理</strong></div>
+            <div class="od-kv"><span>联系电话</span><strong><a href="tel:13800138000" style="color:var(--primary);">138-0013-8000</a></strong></div>
+          </div>
+
+          <div class="od-card" id="proofCard">
+            <div class="od-card-title">装机凭证</div>
+            <div class="od-proof">
+              <div class="od-proof-img">凭证图占位</div>
+              <div class="od-kv"><span>装机数量</span><strong>2 台</strong></div>
+              <div class="od-kv"><span>装机时间</span><strong>2025-07-22 10:30</strong></div>
+            </div>
+            <p class="text-muted" style="font-size:12px;margin-top:8px;" id="proofTip">待装机状态暂无凭证，装机完成后可在此查看。</p>
+          </div>
+
+          <div class="od-actions">
+            <a href="service.html" class="btn btn-ghost" style="flex:1;">联系客服</a>
+            <a href="messages.html" class="btn btn-primary" style="flex:1;">相关消息</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script>
+    (function () {
+      var p = new URLSearchParams(location.search);
+      var st = p.get('status') || 'pending';
+      var no = p.get('no');
+      if (no) document.getElementById('odNo').textContent = no;
+      var map = {
+        signed: ['已下单 · 待签署合同', '请尽快与商务确认并签署合同'],
+        pending: ['待装机', '合同已签署，商务将联系确认装机时间'],
+        done: ['已装机', '设备已交付，可查看装机凭证']
+      };
+      var m = map[st] || map.pending;
+      document.getElementById('stTitle').textContent = m[0];
+      document.getElementById('stDesc').textContent = m[1];
+      if (st !== 'done') {
+        document.querySelector('.od-proof').style.display = 'none';
+      } else {
+        document.getElementById('proofTip').style.display = 'none';
+      }
+    })();
+  </script>
+  <script src="app.js"></script>
+</body>
+</html>

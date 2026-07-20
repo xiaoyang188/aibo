@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>编辑设备分类 — 矮萝卜租赁后台</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="admin-layout">
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <div class="logo-row">
+          <div class="logo-mark"><svg viewBox="0 0 24 24"><path d="M12 2L4 6v6c0 5.25 3.5 10 8 12 4.5-2 8-6.75 8-12V6l-8-4z"/></svg></div>
+          <div class="logo-text">矮萝卜 AIBO</div>
+        </div>
+        <div class="logo-sub">租赁业务后台</div>
+      </div>
+      <nav class="sidebar-nav" id="admin-nav" data-active="device-categories.html"></nav>
+      <div class="sidebar-footer"><a href="login.html" style="color:#9AA8B8;text-decoration:none;">退出登录</a></div>
+    </aside>
+    <div class="main-wrapper">
+      <header class="topbar">
+        <div class="breadcrumb"><a href="index.html">首页</a> / <a href="device-categories.html">设备分类</a> / <span id="crumbTitle">编辑分类</span></div>
+        <div class="topbar-right"><div class="topbar-user"><div><div class="name">陈运营</div><div class="role">运营管理员</div></div><a href="login.html" class="topbar-avatar" style="text-decoration:none;color:#fff;">CY</a></div></div>
+      </header>
+      <main class="main-content">
+        <div class="page-header">
+          <div>
+            <h1 id="pageTitle">编辑分类</h1>
+            <p class="subtitle">分类启用后可在「新增设备」时关联选择</p>
+          </div>
+        </div>
+
+        <form class="form-panel ad-form-panel" id="categoryForm" onsubmit="return false;">
+          <label class="ad-form-item">
+            <span class="ad-form-label">分类名称</span>
+            <input type="text" id="catName" placeholder="如：激光黑白" value="激光黑白" required>
+          </label>
+
+          <label class="ad-form-item">
+            <span class="ad-form-label">分类编码</span>
+            <input type="text" id="catCode" placeholder="英文标识，如 laser_mono" value="laser_mono" required>
+            <p class="form-field-hint">用于接口与小程序筛选，创建后不建议修改</p>
+          </label>
+
+          <label class="ad-form-item ad-form-item-narrow">
+            <span class="ad-form-label">排序</span>
+            <input type="number" id="catSort" value="1" min="0">
+          </label>
+
+          <div class="ad-form-item">
+            <span class="ad-form-label">启用状态</span>
+            <div class="ad-radio-group">
+              <label><input type="radio" name="enabled" value="0"> 停用</label>
+              <label><input type="radio" name="enabled" value="1" checked> 启用</label>
+            </div>
+          </div>
+
+          <label class="ad-form-item">
+            <span class="ad-form-label">备注</span>
+            <textarea rows="3" placeholder="选填">适用于办公室日常黑白文印</textarea>
+          </label>
+
+          <div class="ad-form-actions">
+            <button type="submit" class="btn btn-primary">提交</button>
+            <a href="device-categories.html" class="btn btn-outline">关闭</a>
+          </div>
+        </form>
+      </main>
+    </div>
+  </div>
+  <div class="toast" id="toast"></div>
+  <script src="nav.js"></script>
+  <script src="ops.js"></script>
+  <script>
+    (function () {
+      if (new URLSearchParams(location.search).get('mode') === 'new') {
+        document.getElementById('pageTitle').textContent = '新增分类';
+        document.getElementById('crumbTitle').textContent = '新增分类';
+        document.getElementById('catName').value = '';
+        document.getElementById('catCode').value = '';
+        document.getElementById('catSort').value = '0';
+      }
+      document.getElementById('categoryForm').addEventListener('submit', function () {
+        AiboOps.toast('分类已保存');
+        setTimeout(function () { location.href = 'device-categories.html'; }, 600);
+      });
+    })();
+  </script>
+</body>
+</html>

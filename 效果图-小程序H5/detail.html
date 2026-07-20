@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>矮萝卜 · 设备详情</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="demo-canvas">
+    <div class="demo-label">矮萝卜 · 小程序</div>
+    <div class="phone-frame">
+      <div class="phone-notch"><div class="phone-notch-bar"></div></div>
+      <div class="phone-screen">
+        <header class="top-bar">
+          <a href="devices.html" class="top-bar-back">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg>
+          </a>
+          <div class="top-bar-title">设备详情</div>
+        </header>
+        <div class="page-content has-bottom-bar">
+          <div class="detail-hero">
+            <svg width="120" height="120" viewBox="0 0 24 24" fill="none" stroke="#0E4B6E" stroke-width="1"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M8 6h8M8 10h8M8 14h5"/></svg>
+          </div>
+          <div class="detail-info">
+            <div class="detail-model">HP LaserJet Pro M404dn</div>
+            <div class="detail-price-row">
+              <span class="price price-lg">¥299</span>
+              <span class="price-unit">/月（含维保）</span>
+            </div>
+            <div class="flex gap-8">
+              <span class="tag">激光</span>
+              <span class="tag tag-muted">A4</span>
+              <span class="tag tag-success">现货可租</span>
+            </div>
+          </div>
+
+          <div class="section-header" style="padding-bottom:8px;">
+            <div class="section-title">设备参数</div>
+          </div>
+          <div class="param-table">
+            <div class="param-row"><span class="param-label">品牌</span><span class="param-value">HP 惠普</span></div>
+            <div class="param-row"><span class="param-label">类型</span><span class="param-value">黑白激光打印机</span></div>
+            <div class="param-row"><span class="param-label">打印速度</span><span class="param-value">38 页/分钟</span></div>
+            <div class="param-row"><span class="param-label">纸张规格</span><span class="param-value">A4 / A5 / B5</span></div>
+            <div class="param-row"><span class="param-label">功能</span><span class="param-value">打印 · 双面 · 网络共享</span></div>
+            <div class="param-row"><span class="param-label">月印量</span><span class="param-value">建议 3000–8000 页</span></div>
+            <div class="param-row"><span class="param-label">租赁周期</span><span class="param-value">12 / 24 / 36 个月</span></div>
+          </div>
+
+          <div class="section-header" style="padding-bottom:8px;">
+            <div class="section-title">可租赁区域</div>
+          </div>
+          <div class="region-tags">
+            <span class="tag">深圳市</span>
+            <span class="tag">广州市</span>
+            <span class="tag">东莞市</span>
+            <span class="tag">佛山市</span>
+            <span class="tag">惠州市</span>
+          </div>
+
+          <div class="detail-desc-block">
+            <h4>商品详情说明（富文本 · 后台维护）</h4>
+            适合中小型办公室日常文印，含基础维保与首次上门安装。支持 12 / 24 / 36 个月租期，耗材可按套餐另购。详细参数与图片均可在后台「设备管理」中上传更新。
+          </div>
+        </div>
+
+        <div class="bottom-action-bar">
+          <a href="service.html" class="action-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+            客服
+          </a>
+          <button type="button" class="btn btn-ghost btn-sm" style="flex:1;"
+            data-confirm-title="加入清单"
+            data-confirm="确认将「HP LaserJet Pro M404dn」加入待租赁清单？"
+            data-confirm-ok="已加入清单"
+            data-href="cart.html">加入清单</button>
+          <button type="button" class="btn btn-primary btn-sm" style="flex:1.2;"
+            data-confirm-title="立即租赁"
+            data-confirm="确认提交该设备的租赁需求？"
+            data-confirm-ok-text="确认提交"
+            data-href="form.html">立即租赁</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>站内信编辑 — 矮萝卜租赁后台</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="admin-layout">
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <div class="logo-row">
+          <div class="logo-mark"><svg viewBox="0 0 24 24"><path d="M12 2L4 6v6c0 5.25 3.5 10 8 12 4.5-2 8-6.75 8-12V6l-8-4z"/></svg></div>
+          <div class="logo-text">矮萝卜 AIBO</div>
+        </div>
+        <div class="logo-sub">租赁业务后台</div>
+      </div>
+      <nav class="sidebar-nav" id="admin-nav" data-active="messages.html"></nav>
+      <div class="sidebar-footer"><a href="login.html" style="color:#9AA8B8;text-decoration:none;">退出登录</a></div>
+    </aside>
+    <div class="main-wrapper">
+      <header class="topbar">
+        <div class="breadcrumb"><a href="index.html">首页</a> / <a href="messages.html">站内信管理</a> / <span id="crumb">新建推送</span></div>
+        <div class="topbar-right"><div class="topbar-user"><div><div class="name">陈运营</div><div class="role">运营管理员</div></div><a href="login.html" class="topbar-avatar" title="退出登录" style="text-decoration:none;color:#fff;">CY</a></div></div>
+      </header>
+      <main class="main-content">
+        <div class="page-header">
+          <div>
+            <h1 id="pageTitle">新建推送</h1>
+            <p class="subtitle">平台公告 / 系统消息 / 订单消息</p>
+          </div>
+          <div class="page-header-actions">
+            <a href="messages.html" class="btn btn-outline">返回</a>
+            <button type="button" class="btn btn-outline" id="btnDraft">存草稿</button>
+            <button type="button" class="btn btn-primary" id="btnSend">立即发送</button>
+          </div>
+        </div>
+        <form class="form-panel" onsubmit="return false;">
+          <div class="form-grid">
+            <label>消息类型
+              <select id="msgType">
+                <option>平台公告</option>
+                <option>系统消息</option>
+                <option>订单消息</option>
+              </select>
+            </label>
+            <label>目标人群
+              <select>
+                <option>全部用户</option>
+                <option>广东区域</option>
+                <option>单用户（填 UID）</option>
+              </select>
+            </label>
+            <label class="full">标题
+              <input id="msgTitle" type="text" placeholder="消息标题" value="">
+            </label>
+            <label class="full">正文
+              <textarea id="msgBody" rows="6" placeholder="消息内容"></textarea>
+            </label>
+            <label>定时发送
+              <input type="datetime-local" value="2026-07-20T10:00">
+            </label>
+            <label>关联订单号（订单消息可选）
+              <input type="text" placeholder="如 DD20260718001">
+            </label>
+          </div>
+        </form>
+      </main>
+    </div>
+  </div>
+  <div class="toast" id="toast"></div>
+  <script src="nav.js"></script>
+  <script src="ops.js"></script>
+  <script>
+    (function () {
+      var p = new URLSearchParams(location.search);
+      var mode = p.get('mode') || 'new';
+      var title = p.get('title');
+      if (mode === 'view') {
+        document.getElementById('pageTitle').textContent = '查看消息';
+        document.getElementById('crumb').textContent = '查看消息';
+        document.getElementById('btnSend').textContent = '返回列表';
+        document.getElementById('btnSend').onclick = function () { location.href = 'messages.html'; };
+        document.getElementById('btnDraft').style.display = 'none';
+      }
+      if (title) document.getElementById('msgTitle').value = decodeURIComponent(title);
+      if (mode === 'edit' && title) {
+        document.getElementById('pageTitle').textContent = '编辑推送';
+        document.getElementById('crumb').textContent = '编辑推送';
+      }
+      if (mode !== 'view') {
+        document.getElementById('btnDraft').onclick = function () {
+          AiboOps.toast('已存草稿');
+          setTimeout(function () { location.href = 'messages.html'; }, 700);
+        };
+        document.getElementById('btnSend').onclick = function () {
+          if (!document.getElementById('msgTitle').value.trim()) {
+            AiboOps.toast('请填写标题'); return;
+          }
+          AiboOps.toast('发送成功');
+          setTimeout(function () { location.href = 'messages.html'; }, 700);
+        };
+      }
+    })();
+  </script>
+</body>
+</html>

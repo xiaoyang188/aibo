@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>矮萝卜 · 效果图入口</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,500;9..40,600;9..40,700&family=Noto+Sans+SC:wght@400;500;600;700&display=swap"
+    rel="stylesheet">
+  <style>
+    :root {
+      --ink: #12141A;
+      --ink-2: #5C616B;
+      --ink-3: #9CA3AF;
+      --paper: #F4F2EE;
+      --paper-2: #E8E5DF;
+      --surface: #FFFFFF;
+      --accent: #C94C1A;
+      --accent-hover: #A83D14;
+      --brand: #0E4B6E;
+      --border: rgba(18, 20, 26, 0.1);
+      --shadow: 0 1px 2px rgba(18, 20, 26, 0.04), 0 8px 24px rgba(18, 20, 26, 0.06);
+      --font-en: 'DM Sans', sans-serif;
+      --font-cn: 'Noto Sans SC', sans-serif;
+      --ease: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      height: 100%;
+    }
+
+    body {
+      min-height: 100%;
+      font-family: var(--font-cn);
+      color: var(--ink);
+      background:
+        radial-gradient(ellipse 80% 50% at 50% -10%, rgba(201, 76, 26, 0.08), transparent 55%),
+        radial-gradient(ellipse 60% 40% at 100% 100%, rgba(14, 75, 110, 0.06), transparent 50%),
+        linear-gradient(180deg, #F7F5F1 0%, var(--paper) 45%, var(--paper-2) 100%);
+      -webkit-font-smoothing: antialiased;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 48px 24px;
+    }
+
+    .shell {
+      width: 100%;
+      max-width: 720px;
+    }
+
+    .brand {
+      text-align: center;
+      margin-bottom: 48px;
+      animation: rise 0.6s var(--ease) both;
+    }
+
+    .brand-mark {
+      width: 48px;
+      height: 48px;
+      margin: 0 auto 18px;
+      border-radius: 8px;
+      background: var(--accent);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-en);
+      font-weight: 700;
+      font-size: 22px;
+      letter-spacing: -0.03em;
+    }
+
+    .brand h1 {
+      font-family: var(--font-en);
+      font-size: clamp(32px, 5vw, 40px);
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1.15;
+      margin-bottom: 10px;
+    }
+
+    .brand h1 span {
+      position: relative;
+      display: inline-block;
+    }
+
+    .brand h1 span::after {
+      content: '';
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 2px;
+      height: 3px;
+      background: var(--accent);
+      border-radius: 1px;
+      opacity: 0.85;
+      transform: skewX(-8deg);
+    }
+
+    .brand p {
+      font-size: 15px;
+      color: var(--ink-2);
+      line-height: 1.5;
+    }
+
+    .nav-grid {
+      display: grid;
+      gap: 12px;
+      list-style: none;
+    }
+
+    .nav-card {
+      display: grid;
+      grid-template-columns: 52px 1fr auto;
+      align-items: center;
+      gap: 16px;
+      padding: 20px 22px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      box-shadow: var(--shadow);
+      text-decoration: none;
+      color: inherit;
+      transition:
+        transform 0.28s var(--ease),
+        border-color 0.28s var(--ease),
+        box-shadow 0.28s var(--ease);
+      animation: rise 0.55s var(--ease) both;
+    }
+
+    .nav-card:nth-child(1) {
+      animation-delay: 0.08s;
+    }
+
+    .nav-card:nth-child(2) {
+      animation-delay: 0.16s;
+    }
+
+    .nav-card:nth-child(3) {
+      animation-delay: 0.24s;
+    }
+
+    .nav-card:hover {
+      transform: translateY(-2px);
+      border-color: rgba(201, 76, 26, 0.35);
+      box-shadow: 0 2px 4px rgba(18, 20, 26, 0.04), 0 14px 32px rgba(18, 20, 26, 0.1);
+    }
+
+    .nav-card:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 3px;
+    }
+
+    .nav-icon {
+      width: 52px;
+      height: 52px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .nav-icon svg {
+      width: 24px;
+      height: 24px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.75;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .nav-icon--web {
+      background: #E8F1F5;
+      color: var(--brand);
+    }
+
+    .nav-icon--mini {
+      background: #FDF3EE;
+      color: var(--accent);
+    }
+
+    .nav-icon--admin {
+      background: #12141A;
+      color: #F4F2EE;
+    }
+
+    .nav-copy h2 {
+      font-size: 17px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      margin-bottom: 4px;
+    }
+
+    .nav-copy p {
+      font-size: 13px;
+      color: var(--ink-2);
+      line-height: 1.4;
+    }
+
+    .nav-arrow {
+      width: 36px;
+      height: 36px;
+      border-radius: 6px;
+      background: var(--paper);
+      color: var(--ink-3);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.25s var(--ease), color 0.25s var(--ease);
+    }
+
+    .nav-card:hover .nav-arrow {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .nav-arrow svg {
+      width: 16px;
+      height: 16px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .foot {
+      margin-top: 36px;
+      text-align: center;
+      font-size: 12px;
+      color: var(--ink-3);
+      animation: rise 0.55s var(--ease) 0.32s both;
+    }
+
+    @keyframes rise {
+      from {
+        opacity: 0;
+        transform: translateY(12px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+
+      *,
+      *::before,
+      *::after {
+        animation: none !important;
+        transition: none !important;
+      }
+    }
+
+    @media (max-width: 520px) {
+      body {
+        padding: 32px 16px;
+      }
+
+      .brand {
+        margin-bottom: 32px;
+      }
+
+      .nav-card {
+        grid-template-columns: 44px 1fr auto;
+        gap: 12px;
+        padding: 16px;
+      }
+
+      .nav-icon {
+        width: 44px;
+        height: 44px;
+        border-radius: 6px;
+      }
+
+      .nav-icon svg {
+        width: 20px;
+        height: 20px;
+      }
+
+      .nav-copy h2 {
+        font-size: 16px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <main class="shell">
+    <header class="brand">
+      <div class="brand-mark" aria-hidden="true">矮</div>
+      <h1><span>矮萝卜</span> 效果图</h1>
+      <p>企业 IT 设备租赁 · 三端高保真原型入口</p>
+    </header>
+
+    <nav aria-label="效果图导航">
+      <ul class="nav-grid">
+        <li>
+          <a class="nav-card" href="效果图-官网PC/index.html">
+            <div class="nav-icon nav-icon--web" aria-hidden="true">
+              <svg viewBox="0 0 24 24">
+                <rect x="2" y="3" width="20" height="14" rx="2" />
+                <path d="M8 21h8M12 17v4" />
+              </svg>
+            </div>
+            <div class="nav-copy">
+              <h2>官网效果图</h2>
+              <p>PC 端展示站 · 进入首页</p>
+            </div>
+            <span class="nav-arrow" aria-hidden="true">
+              <svg viewBox="0 0 24 24">
+                <path d="M5 12h14M13 6l6 6-6 6" />
+              </svg>
+            </span>
+          </a>
+        </li>
+        <li>
+          <a class="nav-card" href="效果图-小程序H5/index.html">
+            <div class="nav-icon nav-icon--mini" aria-hidden="true">
+              <svg viewBox="0 0 24 24">
+                <rect x="7" y="2" width="10" height="20" rx="2" />
+                <path d="M11 18h2" />
+              </svg>
+            </div>
+            <div class="nav-copy">
+              <h2>小程序效果图</h2>
+              <p>微信小程序 H5 · 进入首页</p>
+            </div>
+            <span class="nav-arrow" aria-hidden="true">
+              <svg viewBox="0 0 24 24">
+                <path d="M5 12h14M13 6l6 6-6 6" />
+              </svg>
+            </span>
+          </a>
+        </li>
+        <li>
+          <a class="nav-card" href="效果图-后台管理/login.html">
+            <div class="nav-icon nav-icon--admin" aria-hidden="true">
+              <svg viewBox="0 0 24 24">
+                <path d="M12 3l8 4v5c0 5-3.5 8.5-8 9-4.5-.5-8-4-8-9V7l8-4z" />
+                <path d="M9 12l2 2 4-4" />
+              </svg>
+            </div>
+            <div class="nav-copy">
+              <h2>后台效果图</h2>
+              <p>运营管理后台 · 进入登录页</p>
+            </div>
+            <span class="nav-arrow" aria-hidden="true">
+              <svg viewBox="0 0 24 24">
+                <path d="M5 12h14M13 6l6 6-6 6" />
+              </svg>
+            </span>
+          </a>
+        </li>
+      </ul>
+    </nav>
+
+    <p class="foot">矮萝卜 · 企业 IT 租赁原型</p>
+  </main>
+</body>
+
+</html>

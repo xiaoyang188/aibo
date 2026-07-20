@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>商务列表 — 矮萝卜租赁后台</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="admin-layout">
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <div class="logo-row">
+          <div class="logo-mark">
+            <svg viewBox="0 0 24 24"><path d="M12 2L4 6v6c0 5.25 3.5 10 8 12 4.5-2 8-6.75 8-12V6l-8-4z"/></svg>
+          </div>
+          <div class="logo-text">矮萝卜 AIBO</div>
+        </div>
+        <div class="logo-sub">租赁业务后台</div>
+      </div>
+      <nav class="sidebar-nav" id="admin-nav" data-active="sales.html"></nav>
+      <div class="sidebar-footer"><a href="login.html" style="color:#9AA8B8;text-decoration:none;">退出登录</a></div>
+    </aside>
+
+    <div class="main-wrapper">
+      <header class="topbar">
+        <div class="breadcrumb"><a href="index.html">首页</a> / <span>商务列表</span></div>
+        <div class="topbar-right">
+          <div class="topbar-user">
+            <div>
+              <div class="name">陈运营</div>
+              <div class="role">运营管理员</div>
+            </div>
+            <a href="login.html" class="topbar-avatar" title="退出登录" style="text-decoration:none;color:#fff;">CY</a>
+          </div>
+        </div>
+      </header>
+
+      <main class="main-content">
+        <div class="page-header">
+          <div>
+            <h1>商务列表</h1>
+            <p class="subtitle">商务人员增删改查：手动录入维护，支持启用/停用；订单从此列表选择关联</p>
+          </div>
+          <div class="page-header-actions">
+            <a href="sales-edit.html" class="btn btn-primary">+ 新增商务</a>
+          </div>
+        </div>
+
+        <div class="stat-grid" style="grid-template-columns: repeat(3, 1fr);">
+          <div class="stat-card accent">
+            <div class="stat-label">商务人员</div>
+            <div class="stat-value">8<span class="unit">人</span></div>
+          </div>
+          <div class="stat-card success">
+            <div class="stat-label">在岗</div>
+            <div class="stat-value">7<span class="unit">人</span></div>
+          </div>
+          <div class="stat-card neutral">
+            <div class="stat-label">已关联订单</div>
+            <div class="stat-value">91<span class="unit">单</span></div>
+          </div>
+        </div>
+
+        <div class="filter-bar">
+          <div class="filter-group">
+            <label>负责区域</label>
+            <select>
+              <option>全部区域</option>
+              <option>深圳</option>
+              <option>广州</option>
+              <option>东莞</option>
+              <option>佛山</option>
+              <option>惠州</option>
+              <option>珠海</option>
+            </select>
+          </div>
+          <div class="filter-group">
+            <label>状态</label>
+            <select>
+              <option>全部</option>
+              <option>在岗</option>
+              <option>已停用</option>
+            </select>
+          </div>
+          <div class="filter-group">
+            <label>搜索</label>
+            <input type="text" placeholder="姓名 / 手机号">
+          </div>
+          <div class="filter-actions">
+            <button type="button" class="btn btn-outline" data-op="toast" data-msg="筛选条件已重置">重置</button>
+            <button type="button" class="btn btn-primary" data-op="toast" data-msg="查询完成（演示）">查询</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>工号</th>
+                  <th>姓名</th>
+                  <th>联系电话</th>
+                  <th>负责区域</th>
+                  <th>录入时间</th>
+                  <th>关联订单</th>
+                  <th>状态</th>
+                  <th>操作</th>
+                </tr>
+              </thead>
+              <tbody id="salesTableBody">
+                <tr data-id="SW-001">
+                  <td class="td-mono">SW-001</td>
+                  <td><strong>李商务</strong></td>
+                  <td class="td-mono">138-0013-8820</td>
+                  <td>深圳</td>
+                  <td class="td-mono">2026-06-12</td>
+                  <td>23 单</td>
+                  <td>
+                    <div class="status-cell">
+                      <span class="toggle on" role="switch" aria-checked="true" title="切换在岗/停用"></span>
+                      <span class="badge badge-installed status-label">在岗</span>
+                    </div>
+                  </td>
+                  <td class="td-actions">
+                    <a href="sales-edit.html?id=SW-001" class="btn-link">编辑</a>
+                    <a href="orders.html?biz=SW-001" class="btn-link">查看订单</a>
+                    <button type="button" class="btn-link danger" data-op="confirm-delete" data-orders="23" data-msg="确认删除商务「李商务」？删除后不可恢复。" data-ok="已删除">删除</button>
+                  </td>
+                </tr>
+                <tr data-id="SW-002">
+                  <td class="td-mono">SW-002</td>
+                  <td><strong>王商务</strong></td>
+                  <td class="td-mono">137-8890-5521</td>
+                  <td>广州</td>
+                  <td class="td-mono">2026-06-12</td>
+                  <td>18 单</td>
+                  <td>
+                    <div class="status-cell">
+                      <span class="toggle on" role="switch" aria-checked="true" title="切换在岗/停用"></span>
+                      <span class="badge badge-installed status-label">在岗</span>
+                    </div>
+                  </td>
+                  <td class="td-actions">
+                    <a href="sales-edit.html?id=SW-002" class="btn-link">编辑</a>
+                    <a href="orders.html?biz=SW-002" class="btn-link">查看订单</a>
+                    <button type="button" class="btn-link danger" data-op="confirm-delete" data-orders="18" data-msg="确认删除商务「王商务」？删除后不可恢复。" data-ok="已删除">删除</button>
+                  </td>
+                </tr>
+                <tr data-id="SW-003">
+                  <td class="td-mono">SW-003</td>
+                  <td><strong>张商务</strong></td>
+                  <td class="td-mono">136-7788-9033</td>
+                  <td>东莞 · 惠州</td>
+                  <td class="td-mono">2026-06-15</td>
+                  <td>15 单</td>
+                  <td>
+                    <div class="status-cell">
+                      <span class="toggle on" role="switch" aria-checked="true" title="切换在岗/停用"></span>
+                      <span class="badge badge-installed status-label">在岗</span>
+                    </div>
+                  </td>
+                  <td class="td-actions">
+                    <a href="sales-edit.html?id=SW-003" class="btn-link">编辑</a>
+                    <a href="orders.html?biz=SW-003" class="btn-link">查看订单</a>
+                    <button type="button" class="btn-link danger" data-op="confirm-delete" data-orders="15" data-msg="确认删除商务「张商务」？删除后不可恢复。" data-ok="已删除">删除</button>
+                  </td>
+                </tr>
+                <tr data-id="SW-004">
+                  <td class="td-mono">SW-004</td>
+                  <td><strong>陈商务</strong></td>
+                  <td class="td-mono">135-6622-1180</td>
+                  <td>佛山</td>
+                  <td class="td-mono">2026-06-18</td>
+                  <td>12 单</td>
+                  <td>
+                    <div class="status-cell">
+                      <span class="toggle on" role="switch" aria-checked="true" title="切换在岗/停用"></span>
+                      <span class="badge badge-installed status-label">在岗</span>
+                    </div>
+                  </td>
+                  <td class="td-actions">
+                    <a href="sales-edit.html?id=SW-004" class="btn-link">编辑</a>
+                    <a href="orders.html?biz=SW-004" class="btn-link">查看订单</a>
+                    <button type="button" class="btn-link danger" data-op="confirm-delete" data-orders="12" data-msg="确认删除商务「陈商务」？删除后不可恢复。" data-ok="已删除">删除</button>
+                  </td>
+                </tr>
+                <tr data-id="SW-005">
+                  <td class="td-mono">SW-005</td>
+                  <td><strong>刘商务</strong></td>
+                  <td class="td-mono">188-0099-3344</td>
+                  <td>珠海</td>
+                  <td class="td-mono">2026-06-20</td>
+                  <td>9 单</td>
+                  <td>
+                    <div class="status-cell">
+                      <span class="toggle on" role="switch" aria-checked="true" title="切换在岗/停用"></span>
+                      <span class="badge badge-installed status-label">在岗</span>
+                    </div>
+                  </td>
+                  <td class="td-actions">
+                    <a href="sales-edit.html?id=SW-005" class="btn-link">编辑</a>
+                    <a href="orders.html?biz=SW-005" class="btn-link">查看订单</a>
+                    <button type="button" class="btn-link danger" data-op="confirm-delete" data-orders="9" data-msg="确认删除商务「刘商务」？删除后不可恢复。" data-ok="已删除">删除</button>
+                  </td>
+                </tr>
+                <tr data-id="SW-006">
+                  <td class="td-mono">SW-006</td>
+                  <td><strong>赵商务</strong></td>
+                  <td class="td-mono">139-2234-6610</td>
+                  <td>广州</td>
+                  <td class="td-mono">2026-07-01</td>
+                  <td>8 单</td>
+                  <td>
+                    <div class="status-cell">
+                      <span class="toggle on" role="switch" aria-checked="true" title="切换在岗/停用"></span>
+                      <span class="badge badge-installed status-label">在岗</span>
+                    </div>
+                  </td>
+                  <td class="td-actions">
+                    <a href="sales-edit.html?id=SW-006" class="btn-link">编辑</a>
+                    <a href="orders.html?biz=SW-006" class="btn-link">查看订单</a>
+                    <button type="button" class="btn-link danger" data-op="confirm-delete" data-orders="8" data-msg="确认删除商务「赵商务」？删除后不可恢复。" data-ok="已删除">删除</button>
+                  </td>
+                </tr>
+                <tr data-id="SW-007">
+                  <td class="td-mono">SW-007</td>
+                  <td><strong>周商务</strong></td>
+                  <td class="td-mono">020-3888-6621</td>
+                  <td>广州 · 深圳</td>
+                  <td class="td-mono">2026-07-05</td>
+                  <td>6 单</td>
+                  <td>
+                    <div class="status-cell">
+                      <span class="toggle on" role="switch" aria-checked="true" title="切换在岗/停用"></span>
+                      <span class="badge badge-installed status-label">在岗</span>
+                    </div>
+                  </td>
+                  <td class="td-actions">
+                    <a href="sales-edit.html?id=SW-007" class="btn-link">编辑</a>
+                    <a href="orders.html?biz=SW-007" class="btn-link">查看订单</a>
+                    <button type="button" class="btn-link danger" data-op="confirm-delete" data-orders="6" data-msg="确认删除商务「周商务」？删除后不可恢复。" data-ok="已删除">删除</button>
+                  </td>
+                </tr>
+                <tr data-id="SW-008">
+                  <td class="td-mono">SW-008</td>
+                  <td><strong>吴商务</strong></td>
+                  <td class="td-mono">137-5500-8899</td>
+                  <td>东莞</td>
+                  <td class="td-mono">2026-07-10</td>
+                  <td>0 单</td>
+                  <td>
+                    <div class="status-cell">
+                      <span class="toggle" role="switch" aria-checked="false" title="切换在岗/停用"></span>
+                      <span class="badge badge-signed status-label">已停用</span>
+                    </div>
+                  </td>
+                  <td class="td-actions">
+                    <a href="sales-edit.html?id=SW-008" class="btn-link">编辑</a>
+                    <a href="orders.html?biz=SW-008" class="btn-link">查看订单</a>
+                    <button type="button" class="btn-link danger" data-op="confirm-delete" data-orders="0" data-msg="确认删除商务「吴商务」？删除后不可恢复。" data-ok="已删除">删除</button>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+  <div class="toast" id="toast"></div>
+  <script src="nav.js"></script>
+  <script src="ops.js"></script>
+</body>
+</html>

@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>编辑广告位 — 矮萝卜租赁后台</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="admin-layout">
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <div class="logo-row">
+          <div class="logo-mark"><svg viewBox="0 0 24 24"><path d="M12 2L4 6v6c0 5.25 3.5 10 8 12 4.5-2 8-6.75 8-12V6l-8-4z"/></svg></div>
+          <div class="logo-text">矮萝卜 AIBO</div>
+        </div>
+        <div class="logo-sub">租赁业务后台</div>
+      </div>
+      <nav class="sidebar-nav" id="admin-nav" data-active="ads.html"></nav>
+      <div class="sidebar-footer"><a href="login.html" style="color:#9AA8B8;text-decoration:none;">退出登录</a></div>
+    </aside>
+    <div class="main-wrapper">
+      <header class="topbar">
+        <div class="breadcrumb"><a href="index.html">首页</a> / <a href="ads.html">广告管理</a> / <span id="crumbTitle">编辑广告位</span></div>
+        <div class="topbar-right"><div class="topbar-user"><div><div class="name">陈运营</div><div class="role">运营管理员</div></div><a href="login.html" class="topbar-avatar" style="text-decoration:none;color:#fff;">CY</a></div></div>
+      </header>
+      <main class="main-content">
+        <div class="page-header">
+          <div>
+            <h1 id="pageTitle">编辑广告位</h1>
+          </div>
+        </div>
+
+        <form class="form-panel ad-form-panel" id="slotForm" onsubmit="return false;">
+          <label class="ad-form-item">
+            <span class="ad-form-label">名称</span>
+            <input type="text" id="slotName" placeholder="请输入广告位名称" value="首页轮播图片广告位" required>
+          </label>
+
+          <div class="ad-form-item">
+            <span class="ad-form-label">示例图片</span>
+            <label class="ad-upload-box">
+              <input type="file" accept="image/*" hidden>
+              <span class="ad-upload-plus">+</span>
+            </label>
+            <p class="ad-form-hint">用于后台识别广告位展示位置，建议与前端实际尺寸一致</p>
+          </div>
+
+          <div class="ad-form-row">
+            <label class="ad-form-item ad-form-item-narrow">
+              <span class="ad-form-label">宽度（px）</span>
+              <input type="number" id="slotWidth" value="750" min="0" required>
+            </label>
+            <label class="ad-form-item ad-form-item-narrow">
+              <span class="ad-form-label">高度（px）</span>
+              <input type="number" id="slotHeight" value="300" min="0" required>
+            </label>
+          </div>
+
+          <label class="ad-form-item">
+            <span class="ad-form-label">备注</span>
+            <textarea rows="3" placeholder="选填，如展示端说明">小程序首页顶部轮播，最多 5 帧</textarea>
+          </label>
+
+          <div class="ad-form-actions">
+            <button type="submit" class="btn btn-primary">提交</button>
+            <a href="ads.html" class="btn btn-outline">关闭</a>
+          </div>
+        </form>
+      </main>
+    </div>
+  </div>
+  <div class="toast" id="toast"></div>
+  <script src="nav.js"></script>
+  <script src="ops.js"></script>
+  <script>
+    (function () {
+      if (new URLSearchParams(location.search).get('mode') === 'new') {
+        document.getElementById('pageTitle').textContent = '新增广告位';
+        document.getElementById('crumbTitle').textContent = '新增广告位';
+        document.getElementById('slotName').value = '';
+        document.getElementById('slotWidth').value = '0';
+        document.getElementById('slotHeight').value = '0';
+      }
+      document.getElementById('slotForm').addEventListener('submit', function () {
+        AiboOps.toast('已保存广告位');
+        setTimeout(function () { location.href = 'ads.html'; }, 600);
+      });
+    })();
+  </script>
+</body>
+</html>
