@@ -32,7 +32,7 @@
               </div>
               <div>
                 <div class="order-device-name" id="devName">HP LaserJet Pro M404dn</div>
-                <div class="order-device-qty">× 2 台 · ¥299/月/台</div>
+                <div class="order-device-qty" id="devQty">× 2 台 · ¥299/月/台</div>
               </div>
             </div>
           </div>
@@ -40,15 +40,45 @@
           <div class="od-card">
             <div class="od-card-title">订单信息</div>
             <div class="od-kv"><span>订单号</span><strong class="font-en" id="odNo">ORD20250718001</strong></div>
-            <div class="od-kv"><span>提交时间</span><strong>2025-07-18 14:32</strong></div>
+            <div class="od-kv"><span>创建时间</span><strong id="odTime">2025-07-18 14:32</strong></div>
             <div class="od-kv"><span>服务区域</span><strong>深圳市南山区</strong></div>
             <div class="od-kv"><span>装机地址</span><strong>科技园南路 XX 号</strong></div>
           </div>
 
-          <div class="od-card">
-            <div class="od-card-title">商务联系人</div>
-            <div class="od-kv"><span>商务经理</span><strong>张经理</strong></div>
-            <div class="od-kv"><span>联系电话</span><strong><a href="tel:13800138000" style="color:var(--primary);">138-0013-8000</a></strong></div>
+          <!-- 合同附件 -->
+          <div class="od-card" id="contractCard">
+            <div class="od-card-title">合同附件</div>
+            <div class="od-file" id="contractFile">
+              <div class="od-file-icon">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+              </div>
+              <div class="od-file-body">
+                <div class="od-file-name" id="contractName">租赁合同.pdf</div>
+                <div class="od-file-meta" id="contractMeta">已签署 · 1.2MB</div>
+              </div>
+              <button type="button" class="od-file-dl" id="contractDl"
+                data-confirm-title="下载合同"
+                data-confirm="确认下载「租赁合同.pdf」？"
+                data-confirm-ok="合同已开始下载"
+                data-confirm-ok-text="确认下载">下载</button>
+            </div>
+            <p class="od-empty-tip" id="contractEmpty" hidden>合同待签署，签署完成后可在此下载。</p>
+          </div>
+
+          <!-- 对账联系人 -->
+          <div class="od-card" id="contactCard">
+            <div class="od-card-title">对账联系人</div>
+            <div class="od-contact" id="contactRow">
+              <div class="od-contact-avatar" aria-hidden="true">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+              </div>
+              <div class="od-contact-info">
+                <div class="od-contact-name" id="contactName">张经理</div>
+                <div class="od-contact-phone font-en" id="contactPhone">138-8888-8888</div>
+              </div>
+              <a class="btn btn-primary btn-sm od-contact-call" id="contactCall" href="tel:13888888888">拨打</a>
+            </div>
+            <p class="od-empty-tip" id="contactEmpty" hidden>暂未分配对账联系人，签署合同后将自动回显。</p>
           </div>
 
           <div class="od-card" id="proofCard">
@@ -58,7 +88,7 @@
               <div class="od-kv"><span>装机数量</span><strong>2 台</strong></div>
               <div class="od-kv"><span>装机时间</span><strong>2025-07-22 10:30</strong></div>
             </div>
-            <p class="text-muted" style="font-size:12px;margin-top:8px;" id="proofTip">待装机状态暂无凭证，装机完成后可在此查看。</p>
+            <p class="od-empty-tip" id="proofTip">待装机状态暂无凭证，装机完成后可在此查看。</p>
           </div>
 
           <div class="od-actions">
@@ -75,18 +105,93 @@
       var st = p.get('status') || 'pending';
       var no = p.get('no');
       if (no) document.getElementById('odNo').textContent = no;
+
       var map = {
-        signed: ['已下单 · 待签署合同', '请尽快与商务确认并签署合同'],
-        pending: ['待装机', '合同已签署，商务将联系确认装机时间'],
-        done: ['已装机', '设备已交付，可查看装机凭证']
+        signed: {
+          title: '待装机',
+          desc: '合同已签署，商务将联系确认装机时间',
+          time: '2025-07-18 14:32',
+          name: 'HP LaserJet Pro M404dn',
+          qty: '× 2 台 · ¥299/月/台',
+          contract: true,
+          contact: {
+            name: '李商务',
+            phone: '138-0013-8820',
+            tel: '13800138820'
+          },
+          proof: false
+        },
+        pending: {
+          title: '待装机',
+          desc: '合同已签署，对账联系人可拨打确认装机时间',
+          time: '2025-07-10 09:20',
+          name: 'Canon imageRUNNER 2625i',
+          qty: '× 1 台 · ¥580/月/台',
+          contract: true,
+          contact: {
+            name: '张经理',
+            phone: '138-8888-8888',
+            tel: '13888888888'
+          },
+          proof: false
+        },
+        done: {
+          title: '已装机',
+          desc: '设备已交付，可查看装机凭证与合同附件',
+          time: '2025-06-28 16:05',
+          name: 'Epson WF-C5790 商用喷墨',
+          qty: '× 3 台 · ¥420/月/台',
+          contract: true,
+          contact: {
+            name: '李商务',
+            phone: '138-0013-8820',
+            tel: '13800138820'
+          },
+          proof: true
+        }
       };
+
       var m = map[st] || map.pending;
-      document.getElementById('stTitle').textContent = m[0];
-      document.getElementById('stDesc').textContent = m[1];
-      if (st !== 'done') {
-        document.querySelector('.od-proof').style.display = 'none';
+      document.getElementById('stTitle').textContent = m.title;
+      document.getElementById('stDesc').textContent = m.desc;
+      document.getElementById('odTime').textContent = m.time;
+      document.getElementById('devName').textContent = m.name;
+      document.getElementById('devQty').textContent = m.qty;
+
+      /* 合同附件回显 */
+      var fileEl = document.getElementById('contractFile');
+      var fileEmpty = document.getElementById('contractEmpty');
+      if (m.contract) {
+        fileEl.hidden = false;
+        fileEmpty.hidden = true;
+        document.getElementById('contractName').textContent = '租赁合同-' + (no || 'ORD') + '.pdf';
+        document.getElementById('contractMeta').textContent = '已签署 · 1.2MB · 点击下载';
       } else {
-        document.getElementById('proofTip').style.display = 'none';
+        fileEl.hidden = true;
+        fileEmpty.hidden = false;
+      }
+
+      /* 对账联系人回显 */
+      var contactRow = document.getElementById('contactRow');
+      var contactEmpty = document.getElementById('contactEmpty');
+      if (m.contact) {
+        contactRow.hidden = false;
+        contactEmpty.hidden = true;
+        document.getElementById('contactName').textContent = m.contact.name;
+        document.getElementById('contactPhone').textContent = m.contact.phone;
+        document.getElementById('contactCall').href = 'tel:' + m.contact.tel;
+      } else {
+        contactRow.hidden = true;
+        contactEmpty.hidden = false;
+      }
+
+      /* 装机凭证 */
+      if (m.proof) {
+        document.querySelector('.od-proof').hidden = false;
+        document.getElementById('proofTip').hidden = true;
+      } else {
+        document.querySelector('.od-proof').hidden = true;
+        document.getElementById('proofTip').hidden = false;
       }
     })();
   </script>

@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8">
@@ -40,8 +40,8 @@
 
           <label class="ad-form-item">
             <span class="ad-form-label">分类编码</span>
-            <input type="text" id="catCode" placeholder="英文标识，如 laser_mono" value="laser_mono" required>
-            <p class="form-field-hint">用于接口与小程序筛选，创建后不建议修改</p>
+            <input type="text" id="catCode" class="field-auto-code font-en" readonly placeholder="保存后自动生成" value="laser_mono">
+            <p class="form-field-hint">系统自动生成，用于接口与小程序筛选</p>
           </label>
 
           <label class="ad-form-item ad-form-item-narrow">
@@ -81,8 +81,15 @@
         document.getElementById('catName').value = '';
         document.getElementById('catCode').value = '';
         document.getElementById('catSort').value = '0';
+      } else {
+        AiboOps.bindAutoCode(document.getElementById('catCode'));
       }
       document.getElementById('categoryForm').addEventListener('submit', function () {
+        if (!document.getElementById('catCode').value) {
+          AiboOps.bindAutoCode(document.getElementById('catCode'), function () {
+            return 'CAT-' + Date.now().toString(36);
+          });
+        }
         AiboOps.toast('分类已保存');
         setTimeout(function () { location.href = 'device-categories.html'; }, 600);
       });

@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8">
@@ -40,26 +40,38 @@
         <div class="page-header">
           <div>
             <h1>客户列表</h1>
-            <p class="subtitle">已签约租赁客户及商务联系人信息</p>
+            <p class="subtitle">签约企业与小程序注册用户统一在此管理，用「客户类型」区分即可</p>
           </div>
         </div>
 
-        <div class="stat-grid" style="grid-template-columns: repeat(3, 1fr);">
+        <div class="stat-grid" style="grid-template-columns: repeat(4, minmax(0, 1fr));">
           <div class="stat-card accent">
             <div class="stat-label">累计客户</div>
-            <div class="stat-value">156</div>
+            <div class="stat-value">3,003</div>
           </div>
           <div class="stat-card success">
-            <div class="stat-label">在租客户</div>
-            <div class="stat-value">98</div>
+            <div class="stat-label">签约客户</div>
+            <div class="stat-value">156</div>
+          </div>
+          <div class="stat-card warning">
+            <div class="stat-label">小程序用户</div>
+            <div class="stat-value">2,847</div>
           </div>
           <div class="stat-card neutral">
-            <div class="stat-label">本月新增</div>
-            <div class="stat-value">12</div>
+            <div class="stat-label">有在租订单</div>
+            <div class="stat-value">98</div>
           </div>
         </div>
 
         <div class="filter-bar">
+          <div class="filter-group">
+            <label>客户类型</label>
+            <select id="filterType">
+              <option value="">全部</option>
+              <option value="signed">签约客户</option>
+              <option value="mp">小程序用户</option>
+            </select>
+          </div>
           <div class="filter-group">
             <label>所在城市</label>
             <select>
@@ -77,14 +89,18 @@
             <select>
               <option>全部</option>
               <option>在租</option>
+              <option>签约中</option>
               <option>已退租</option>
+              <option>仅浏览</option>
+              <option>有提交意向</option>
             </select>
           </div>
           <div class="filter-group">
             <label>搜索</label>
-            <input type="text" placeholder="公司名称 / 联系人">
+            <input type="text" placeholder="公司名 / 联系人 / 手机号 / 微信昵称">
           </div>
           <div class="filter-actions">
+            <button class="btn btn-outline">重置</button>
             <button class="btn btn-primary">查询</button>
           </div>
         </div>
@@ -95,91 +111,132 @@
               <thead>
                 <tr>
                   <th>客户编号</th>
+                  <th>客户类型</th>
                   <th>公司名称</th>
+                  <th>联系人</th>
+                  <th>手机号</th>
                   <th>所在城市</th>
-                  <th>商务联系人</th>
-                  <th>商务电话</th>
-                  <th>在租台数</th>
+                  <th>业务概况</th>
                   <th>客户状态</th>
                   <th>操作</th>
                 </tr>
               </thead>
               <tbody>
-                <tr>
+                <tr data-type="signed">
                   <td class="td-mono">CUS-20260108</td>
+                  <td><span class="pill pill-success">签约客户</span></td>
                   <td>深圳智印科技有限公司</td>
-                  <td>深圳</td>
                   <td>李经理</td>
                   <td class="td-mono">138-0013-8820</td>
-                  <td class="td-mono">5</td>
+                  <td>深圳</td>
+                  <td class="td-mono">在租 5 台</td>
                   <td><span class="badge badge-installed">在租</span></td>
-                  <td><a href="orders.html" class="table-link">查看订单</a></td>
+                  <td><a href="customer-detail.html" class="table-link">详情</a> <a href="orders.html" class="table-link">订单</a></td>
                 </tr>
-                <tr>
+                <tr data-type="signed">
                   <td class="td-mono">CUS-20260215</td>
+                  <td><span class="pill pill-success">签约客户</span></td>
                   <td>广州汇文办公设备商行</td>
-                  <td>广州</td>
                   <td>周总</td>
                   <td class="td-mono">139-2234-6610</td>
-                  <td class="td-mono">3</td>
+                  <td>广州</td>
+                  <td class="td-mono">在租 3 台</td>
                   <td><span class="badge badge-installed">在租</span></td>
-                  <td><a href="orders.html" class="table-link">查看订单</a></td>
+                  <td><a href="customer-detail.html" class="table-link">详情</a> <a href="orders.html" class="table-link">订单</a></td>
                 </tr>
-                <tr>
+                <tr data-type="mp">
+                  <td class="td-mono">MP-20260720</td>
+                  <td><span class="pill pill-warn">小程序</span></td>
+                  <td>深圳某某科技有限公司</td>
+                  <td>王经理</td>
+                  <td class="td-mono">138-0013-8001</td>
+                  <td>深圳</td>
+                  <td><span class="pill pill-warn">1 提交</span> <span class="pill pill-success">1 订单</span></td>
+                  <td><span class="badge badge-installed">有订单</span></td>
+                  <td class="actions"><a href="leads.html">提交</a> <a href="orders.html">订单</a></td>
+                </tr>
+                <tr data-type="mp">
+                  <td class="td-mono">MP-20260719</td>
+                  <td><span class="pill pill-warn">小程序</span></td>
+                  <td>深圳前海跨境电商有限公司</td>
+                  <td>林晓峰</td>
+                  <td class="td-mono">138-5566-7788</td>
+                  <td>深圳</td>
+                  <td><span class="pill pill-warn">1 提交</span></td>
+                  <td><span class="badge badge-pending">有提交</span></td>
+                  <td class="actions"><a href="leads.html">提交</a></td>
+                </tr>
+                <tr data-type="signed">
                   <td class="td-mono">CUS-20260322</td>
+                  <td><span class="pill pill-success">签约客户</span></td>
                   <td>东莞创达制造有限公司</td>
-                  <td>东莞</td>
                   <td>王工</td>
                   <td class="td-mono">137-8890-5521</td>
-                  <td class="td-mono">8</td>
+                  <td>东莞</td>
+                  <td class="td-mono">在租 8 台</td>
                   <td><span class="badge badge-installed">在租</span></td>
-                  <td><a href="orders.html" class="table-link">查看订单</a></td>
+                  <td><a href="customer-detail.html" class="table-link">详情</a> <a href="orders.html" class="table-link">订单</a></td>
                 </tr>
-                <tr>
+                <tr data-type="mp">
+                  <td class="td-mono">MP-20260718</td>
+                  <td><span class="pill pill-warn">小程序</span></td>
+                  <td>东莞松山湖科技园物业</td>
+                  <td>张伟</td>
+                  <td class="td-mono">137-9988-2211</td>
+                  <td>东莞</td>
+                  <td><span class="pill pill-success">2 订单</span></td>
+                  <td><span class="badge badge-installed">有订单</span></td>
+                  <td class="actions"><a href="orders.html">订单</a></td>
+                </tr>
+                <tr data-type="signed">
                   <td class="td-mono">CUS-20260405</td>
+                  <td><span class="pill pill-success">签约客户</span></td>
                   <td>佛山南海图文快印中心</td>
-                  <td>佛山</td>
                   <td>陈店长</td>
                   <td class="td-mono">136-5566-7788</td>
-                  <td class="td-mono">2</td>
+                  <td>佛山</td>
+                  <td class="td-mono">在租 2 台</td>
                   <td><span class="badge badge-installed">在租</span></td>
-                  <td><a href="orders.html" class="table-link">查看订单</a></td>
+                  <td><a href="customer-detail.html" class="table-link">详情</a> <a href="orders.html" class="table-link">订单</a></td>
                 </tr>
-                <tr>
+                <tr data-type="signed">
                   <td class="td-mono">CUS-20260518</td>
+                  <td><span class="pill pill-success">签约客户</span></td>
                   <td>惠州博罗县政采服务中心</td>
-                  <td>惠州</td>
                   <td>刘主任</td>
                   <td class="td-mono">136-7788-9033</td>
-                  <td class="td-mono">4</td>
+                  <td>惠州</td>
+                  <td class="td-mono">在租 4 台</td>
                   <td><span class="badge badge-pending">签约中</span></td>
-                  <td><a href="orders.html" class="table-link">查看订单</a></td>
+                  <td><a href="customer-detail.html" class="table-link">详情</a> <a href="orders.html" class="table-link">订单</a></td>
                 </tr>
-                <tr>
+                <tr data-type="signed">
                   <td class="td-mono">CUS-20260602</td>
+                  <td><span class="pill pill-success">签约客户</span></td>
                   <td>珠海横琴文创产业园</td>
-                  <td>珠海</td>
                   <td>张秘书</td>
                   <td class="td-mono">135-6622-1180</td>
-                  <td class="td-mono">0</td>
+                  <td>珠海</td>
+                  <td class="td-mono">—</td>
                   <td><span class="badge badge-offline">已退租</span></td>
-                  <td><a class="btn-link" href="customer-detail.html">历史记录</a></td>
+                  <td><a href="customer-detail.html" class="table-link">历史</a></td>
                 </tr>
-                <tr>
+                <tr data-type="signed">
                   <td class="td-mono">CUS-20260628</td>
+                  <td><span class="pill pill-success">签约客户</span></td>
                   <td>深圳福田律所联盟</td>
-                  <td>深圳</td>
                   <td>赵律师</td>
                   <td class="td-mono">188-0099-3344</td>
-                  <td class="td-mono">6</td>
+                  <td>深圳</td>
+                  <td class="td-mono">在租 6 台</td>
                   <td><span class="badge badge-installed">在租</span></td>
-                  <td><a href="orders.html" class="table-link">查看订单</a></td>
+                  <td><a href="customer-detail.html" class="table-link">详情</a> <a href="orders.html" class="table-link">订单</a></td>
                 </tr>
               </tbody>
             </table>
           </div>
           <div class="pagination">
-            <span>共 156 位客户</span>
+            <span>共 3,003 位客户</span>
             <div class="pagination-pages">
               <span class="page-btn active">1</span>
               <span class="page-btn">2</span>
@@ -192,6 +249,20 @@
   </div>
   <div class="toast" id="toast"></div>
   <script src="nav.js"></script>
+  <script src="layout.js"></script>
   <script src="ops.js"></script>
+  <script>
+    (function () {
+      var params = new URLSearchParams(location.search);
+      var type = params.get('type') || '';
+      var sel = document.getElementById('filterType');
+      if (sel && type) {
+        sel.value = type;
+        document.querySelectorAll('tbody tr[data-type]').forEach(function (row) {
+          row.style.display = row.getAttribute('data-type') === type ? '' : 'none';
+        });
+      }
+    })();
+  </script>
 </body>
 </html>

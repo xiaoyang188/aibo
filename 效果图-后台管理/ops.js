@@ -16,6 +16,22 @@ window.AiboOps = {
   },
   confirmOp: function (msg, onOk) {
     if (window.confirm(msg)) onOk();
+  },
+  autoNo: function (prefix) {
+    var d = new Date();
+    var date = d.getFullYear() +
+      String(d.getMonth() + 1).padStart(2, "0") +
+      String(d.getDate()).padStart(2, "0");
+    var seq = String(Math.floor(Math.random() * 900) + 1).padStart(3, "0");
+    return prefix + "-" + date + "-" + seq;
+  },
+  bindAutoCode: function (input, valueOrFn) {
+    if (!input) return;
+    input.readOnly = true;
+    input.classList.add("field-auto-code");
+    if (!input.value) {
+      input.value = typeof valueOrFn === "function" ? valueOrFn() : (valueOrFn || "");
+    }
   }
 };
 
@@ -33,7 +49,9 @@ document.addEventListener("click", function (e) {
     }
     var text = cell && cell.querySelector(".status-text");
     if (text) text.textContent = on ? "在岗（可关联新订单）" : "已停用（不可关联新订单）";
-    AiboOps.toast(on ? "已启用" : "已停用");
+    var toastOn = toggle.getAttribute("data-toast-on");
+    var toastOff = toggle.getAttribute("data-toast-off");
+    AiboOps.toast(on ? (toastOn || "已启用") : (toastOff || "已停用"));
     return;
   }
 

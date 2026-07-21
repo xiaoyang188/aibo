@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>方案详情 — 矮萝卜 · 企业 IT 租赁</title>
+  <link rel="stylesheet" href="assets/common.css">
+</head>
+<body class="page-bg">
+
+  <div class="site-topbar">
+    <div class="topbar-inner">
+      <span class="topbar-welcome">您好，欢迎来到<strong>矮萝卜</strong> · 企业 IT 设备租赁</span>
+      <div class="topbar-right">
+        <span>业务咨询：<a href="tel:4008886688">400-888-6688</a></span>
+        <span>售后服务：<a href="tel:4008886689">400-888-6689</a></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- 主导航（仅首页、关于矮萝卜两项，全部）；方案详情页无对应栏目，不设 active -->
+  <header class="site-header">
+    <div class="header-inner header-inner--clean">
+      <a href="01-首页.html" class="logo">
+        <div class="logo-mark">矮</div>
+        <div><span>矮萝卜</span><span class="logo-sub">企业 IT 租赁</span></div>
+      </a>
+      <nav class="nav-main" aria-label="主导航">
+        <a href="01-首页.html">首页</a>
+        <a href="04-单页面.html">关于矮萝卜</a>
+      </nav>
+      <div class="header-actions">
+        <a href="03-表单页.html" class="btn btn-primary btn-consult">在线咨询</a>
+      </div>
+    </div>
+  </header>
+
+  <div class="container solution-detail-wrap">
+    <div class="breadcrumb">
+      <a href="01-首页.html">首页</a> /
+      <a href="06-方案列表页.html">行业方案</a> /
+      <span id="crumbName">方案详情</span>
+    </div>
+
+    <div class="solution-detail-hero">
+      <div class="solution-detail-hero-content">
+        <div class="cat" id="heroCat">行业方案</div>
+        <h1 id="heroTitle">企业 IT 全场景租赁方案</h1>
+        <p id="heroSummary">按需配置设备，匹配业务周期，降低固定资产投入。</p>
+      </div>
+      <div class="solution-scene" id="heroScene" data-scene-size="lg" aria-hidden="true"></div>
+    </div>
+
+    <div class="solution-detail-body">
+      <!-- 富文本正文：对接后台 content 字段（方案详情与文章详情通用） -->
+      <div class="rich-text" id="articleContent"></div>
+      <div class="solution-detail-actions">
+        <a href="03-表单页.html" class="btn btn-primary btn-lg">咨询该方案</a>
+        <a href="06-方案列表页.html" class="btn btn-outline btn-lg" id="backList">返回方案列表</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer-consult-bar">
+    <div class="footer-consult-inner">
+      <div>
+        <h3>需要租赁方案？</h3>
+        <p>提交需求，商务顾问 2 小时内回电（工作日 9:00–18:00）</p>
+      </div>
+      <a href="03-表单页.html" class="btn btn-primary btn-lg">线上咨询</a>
+    </div>
+  </div>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid footer-grid--ref">
+        <div class="footer-col">
+          <h4>热门板块</h4>
+          <ul>
+            <li><a href="01-首页.html">首页</a></li>
+            <li><a href="06-方案列表页.html">行业方案</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>售后服务</h4>
+          <ul>
+            <li><a href="04-单页面.html">设备维修</a></li>
+            <li><a href="04-单页面.html">换机政策</a></li>
+            <li><a href="04-单页面.html">退租流程</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>关于我们</h4>
+          <ul>
+            <li><a href="04-单页面.html">公司介绍</a></li>
+            <li><a href="04-单页面.html">租赁流程</a></li>
+            <li><a href="04-单页面.html">常见问题</a></li>
+          </ul>
+        </div>
+        <div class="footer-brand footer-brand--center">
+          <div class="logo"><div class="logo-mark">矮</div><span>矮萝卜</span></div>
+          <p>专注企业 IT 设备租赁。官网为品牌展示，不含在线交易；报价与方案请通过线上咨询或电话沟通。</p>
+        </div>
+        <div class="footer-col footer-contact">
+          <h4>联系我们</h4>
+          <div class="footer-hotline-box">
+            <span class="footer-phone-label">品牌官方咨询电话</span>
+            <span class="footer-phone">400-888-6688</span>
+            <span class="footer-phone-label">业务咨询 9:00–18:00</span>
+          </div>
+          <div class="qr-placeholder">扫码关注<br>矮萝卜小程序</div>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© 2026 矮萝卜科技 · 企业 IT 租赁服务平台</span>
+        <span>沪 ICP 备 XXXXXXXX 号 · 仅面向企业客户</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="assets/solution-scenes.js"></script>
+  <script src="assets/site.js"></script>
+  <script>
+    (function () {
+      function buildRichContent(item) {
+        var scenes = (item.scenes || []).map(function (s) { return '<li>' + s + '</li>'; }).join('');
+        var services = (item.services || []).map(function (s) { return '<li>' + s + '</li>'; }).join('');
+        return (
+          '<h2>方案概述</h2>' +
+          '<p>' + item.overview + '</p>' +
+          '<h2>适用场景</h2>' +
+          '<ul>' + scenes + '</ul>' +
+          '<h2>服务内容</h2>' +
+          '<ul>' + services + '</ul>' +
+          '<h2>合作流程</h2>' +
+          '<p>提交需求 → 商务顾问对接 → 方案确认与签约 → 设备配送部署 → 租期内运维支持 → 到期续租或退租回收。</p>'
+        );
+      }
+
+      var SOLUTIONS = {
+        '智慧教育': {
+          category: '智慧教育',
+          title: '智慧教育 IT 租赁方案',
+          summary: '机房批量短租、校园云打印与结业回收，匹配学期与项目周期。',
+          overview: '针对院校与教育机构，提供机房实训设备短租、多媒体教室终端配置，以及学期结束后的设备回收与数据清理服务，帮助学校控制 IT 投入成本。',
+          scenes: ['高校机房实训与考试', '中小学信息化教室', '培训机构短期集训', '校园行政办公文印'],
+          services: ['批量设备配送与上架', '校园云打印按印量结算', '学期末设备回收与换机', '7×12 工作日运维响应']
+        },
+        '校园云打印': {
+          category: '智慧教育',
+          title: '校园云打印解决方案',
+          summary: '按印量结算，含耗材配送与上门维护，分支机构统一管控。',
+          overview: '为教育集团与院校提供复印机、激光一体机租赁，按实际印量计费，耗材统一配送，财务一张月结单，便于多校区统一管理。',
+          scenes: ['教务处文印中心', '图书馆自助打印', '多校区分支机构', '考试季集中文印'],
+          services: ['设备选型与上门部署', '耗材配送与余量监控', '故障上门维修', '印量报表与费用对账']
+        },
+        '企业办公': {
+          category: '企业办公',
+          title: '企业办公弹性增配方案',
+          summary: '笔记本、台式与一体机按需租用，支持批量扩容与退租换机。',
+          overview: '面向成长型企业与项目团队，提供办公电脑、显示器、打印设备租赁，随人员变动灵活增减，避免大量固定资产沉淀。',
+          scenes: ['新员工入职批量配机', '项目团队临时扩编', '办公室搬迁过渡', '远程办公设备补充'],
+          services: ['48 小时快速配货', '预装系统与基础软件', '租期内免费换机（非人为损坏）', '退租上门回收与数据擦除']
+        },
+        '分支机构部署': {
+          category: '企业办公',
+          title: '分支机构快速部署',
+          summary: '新店开业、项目扩编 48 小时到位，全国多仓配货。',
+          overview: '针对连锁企业与多分支机构，提供标准化设备包与统一采购流程，新开网点可快速复制 IT 配置，缩短开业准备周期。',
+          scenes: ['新分公司/办事处开业', '连锁门店 IT 标准化', '展会与快闪活动', '异地项目组驻场'],
+          services: ['全国仓储就近发货', '标准设备包一键下单', '现场部署与网络调试', '总部统一账单与资产管理']
+        },
+        '医疗健康': {
+          category: '医疗健康',
+          title: '医疗科室终端租赁',
+          summary: '科室终端与打印设备统一运维，满足合规与稳定性要求。',
+          overview: '为医院、诊所及医疗健康机构提供科室工作站、自助终端与文印设备租赁，强调设备稳定性、响应时效与合规管理。',
+          scenes: ['门诊科室工作站', '护士站与导诊终端', '检验科报告打印', '行政与后勤办公'],
+          services: ['高可用设备选型', '4 小时故障响应（市区）', '定期巡检与耗材补充', '合规采购与合同备案支持']
+        },
+        '生产制造': {
+          category: '生产制造',
+          title: '产线终端快速部署',
+          summary: '产线工位、质检终端按需配置，匹配产能波动。',
+          overview: '为制造企业提供产线工控终端、质检工位电脑及办公文印设备租赁，随订单峰谷灵活调整设备数量。',
+          scenes: ['产线数据采集工位', '质检与包装终端', '仓库管理与条码打印', '厂区行政办公'],
+          services: ['工业场景设备适配', '批量快速到位', '产线旁上门维护', '淡季退租减配']
+        },
+        '政务机关': {
+          category: '政务机关',
+          title: '政务机关 IT 租赁',
+          summary: '合规采购流程、专属售后响应与统一维保管理。',
+          overview: '面向政府机关与事业单位，提供符合采购规范的租赁服务方案，支持框架协议、分期结算与资产台账管理。',
+          scenes: ['政务大厅窗口终端', '内部办公信息化', '会议与培训临时扩编', '下属单位统一配机'],
+          services: ['合规资质与合同模板', '专属客户经理', '统一维保与备机服务', '资产编号与台账导出']
+        },
+        '连锁零售': {
+          category: '连锁零售',
+          title: '连锁门店开业设备包',
+          summary: '收银、终端、打印一体化配置，支持快速换机与扩店。',
+          overview: '为连锁零售品牌提供门店收银、后台管理与文印设备一站式租赁，新店开业标准包可快速复制，老店升级换机无缝衔接。',
+          scenes: ['新店开业 IT 标配', '收银系统配套终端', '总部与门店办公', '大促期间临时增配'],
+          services: ['门店标准设备包', '开业前集中配送', '全国门店运维网络', '老店退租与新店调配']
+        }
+      };
+
+      var params = new URLSearchParams(location.search);
+      var name = params.get('name') || '企业办公';
+      var data = SOLUTIONS[name] || SOLUTIONS['企业办公'];
+
+      document.title = data.title + ' — 矮萝卜 · 企业 IT 租赁';
+      document.getElementById('crumbName').textContent = data.title;
+      document.getElementById('heroCat').textContent = data.category;
+      document.getElementById('heroTitle').textContent = data.title;
+      document.getElementById('heroSummary').textContent = data.summary;
+      document.getElementById('articleContent').innerHTML = data.content || buildRichContent(data);
+
+      var heroScene = document.getElementById('heroScene');
+      if (heroScene && window.SolutionScenes) {
+        heroScene.setAttribute('data-solution-scene', data.category);
+        window.SolutionScenes.render(heroScene);
+      }
+
+      var back = document.getElementById('backList');
+      if (back) back.href = '06-方案列表页.html?cat=' + encodeURIComponent(data.category);
+    })();
+  </script>
+</body>
+</html>

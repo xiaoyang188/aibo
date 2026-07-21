@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>编辑单页 — 矮萝卜租赁后台</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="admin-layout">
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <div class="logo-row">
+          <div class="logo-mark"><svg viewBox="0 0 24 24"><path d="M12 2L4 6v6c0 5.25 3.5 10 8 12 4.5-2 8-6.75 8-12V6l-8-4z"/></svg></div>
+          <div class="logo-text">矮萝卜 AIBO</div>
+        </div>
+        <div class="logo-sub">租赁业务后台</div>
+      </div>
+      <nav class="sidebar-nav" id="admin-nav" data-active="pages.html"></nav>
+      <div class="sidebar-footer"><a href="login.html">退出登录</a></div>
+    </aside>
+    <div class="main-wrapper">
+      <header class="topbar">
+        <div class="breadcrumb"><a href="index.html">首页</a> / <a href="pages.html">单页管理</a> / <span>编辑</span></div>
+        <div class="topbar-right"><div class="topbar-user"><div><div class="name">陈运营</div><div class="role">运营管理员</div></div><a href="login.html" class="topbar-avatar" title="退出登录" style="text-decoration:none;color:#fff;">CY</a></div></div>
+      </header>
+      <main class="main-content">
+
+        <div class="page-header">
+          <div><h1 id="pageTitle">编辑单页</h1><p class="subtitle">富文本内容同步至官网单页与小程序对应入口</p></div>
+          <div class="page-header-actions">
+            <a href="pages.html" class="btn btn-outline">返回</a>
+            <button type="button" class="btn btn-primary" id="btnSave">发布</button>
+          </div>
+        </div>
+        <form class="form-panel" onsubmit="return false;">
+          <div class="form-grid">
+            <label>页面标题<input type="text" value="关于矮萝卜"></label>
+            <label>路径标识<input type="text" id="pageSlug" class="field-auto-code font-en" readonly placeholder="发布时自动生成" value="about"></label>
+            <label>展示端<select><option>官网 + 小程序</option><option>仅官网</option><option>仅小程序</option></select></label>
+            <label class="full">页面内容<textarea rows="12" placeholder="富文本编辑器区域">矮萝卜专注企业 IT 设备租赁，提供打印机、复印机、电脑等设备的按月租赁服务……</textarea></label>
+          </div>
+        </form>
+
+      </main>
+    </div>
+  </div>
+  <div class="toast" id="toast"></div>
+  <script src="nav.js"></script>
+  <script src="layout.js"></script>
+  <script src="ops.js"></script>
+
+  <script>
+    AiboOps.bindAutoCode(document.getElementById('pageSlug'));
+    document.getElementById('btnSave') && document.getElementById('btnSave').addEventListener('click', function () {
+      AiboOps.toast('配置已保存（演示）');
+    });
+  </script>
+
+</body>
+</html>

@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>首页推荐 — 矮萝卜租赁后台</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="admin-layout">
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <div class="logo-row">
+          <div class="logo-mark"><svg viewBox="0 0 24 24"><path d="M12 2L4 6v6c0 5.25 3.5 10 8 12 4.5-2 8-6.75 8-12V6l-8-4z"/></svg></div>
+          <div class="logo-text">矮萝卜 AIBO</div>
+        </div>
+        <div class="logo-sub">租赁业务后台</div>
+      </div>
+      <nav class="sidebar-nav" id="admin-nav" data-active="home-config.html"></nav>
+      <div class="sidebar-footer"><a href="login.html">退出登录</a></div>
+    </aside>
+    <div class="main-wrapper">
+      <header class="topbar">
+        <div class="breadcrumb"><a href="index.html">首页</a> / <span>首页推荐</span></div>
+        <div class="topbar-right"><div class="topbar-user"><div><div class="name">陈运营</div><div class="role">运营管理员</div></div><a href="login.html" class="topbar-avatar" title="退出登录" style="text-decoration:none;color:#fff;">CY</a></div></div>
+      </header>
+      <main class="main-content">
+
+        <div class="page-header">
+          <div>
+            <h1>首页推荐</h1>
+            <p class="subtitle">配置小程序首页「推荐设备」与官网首页「服务优势」展示内容</p>
+          </div>
+          <div class="page-header-actions"><button type="button" class="btn btn-primary" id="btnSave">保存配置</button></div>
+        </div>
+        <form class="form-panel" onsubmit="return false;">
+          <h3 class="panel-title">小程序 · 推荐设备</h3>
+          <p style="font-size:13px;color:var(--text-muted);margin-bottom:14px;">对应小程序首页「推荐设备」横向滚动区，从已上架设备中选择</p>
+          <div class="form-grid">
+            <label>推荐位 1<select><option selected>HP LaserJet Pro M404dn</option><option>Canon imageRUNNER 2625i</option></select></label>
+            <label>推荐位 2<select><option>HP LaserJet Pro M404dn</option><option selected>Canon imageRUNNER 2625i</option></select></label>
+            <label>推荐位 3<select><option selected>Brother HL-L2375DW</option></select></label>
+            <label>推荐位 4<select><option selected>EPSON L6290</option></select></label>
+          </div>
+        </form>
+        <form class="form-panel" onsubmit="return false;">
+          <h3 class="panel-title">官网 · 服务优势四卡</h3>
+          <p style="font-size:13px;color:var(--text-muted);margin-bottom:14px;">对应官网首页 Hero 下方四张优势卡片文案</p>
+          <div class="form-grid">
+            <label>卡片 1 标题<input type="text" value="免押租赁"></label>
+            <label>卡片 1 说明<input type="text" value="企业认证后可申请免押金"></label>
+            <label>卡片 2 标题<input type="text" value="一台起租"></label>
+            <label>卡片 2 说明<input type="text" value="灵活配置，按需增减"></label>
+            <label>卡片 3 标题<input type="text" value="租期灵活"></label>
+            <label>卡片 3 说明<input type="text" value="按月续租，随时退租换机"></label>
+            <label>卡片 4 标题<input type="text" value="无忧保修"></label>
+            <label>卡片 4 说明<input type="text" value="4 小时上门，专业技术支持"></label>
+          </div>
+        </form>
+
+      </main>
+    </div>
+  </div>
+  <div class="toast" id="toast"></div>
+  <script src="nav.js"></script>
+  <script src="layout.js"></script>
+  <script src="ops.js"></script>
+
+  <script>
+    document.getElementById('btnSave') && document.getElementById('btnSave').addEventListener('click', function () {
+      AiboOps.toast('配置已保存（演示）');
+    });
+  </script>
+
+</body>
+</html>

@@ -36,26 +36,18 @@
   </div>
 
   <header class="site-header">
-    <div class="header-inner">
+    <div class="header-inner header-inner--clean">
       <a href="01-首页.html" class="logo">
         <div class="logo-mark">矮</div>
         <div><span>矮萝卜</span><span class="logo-sub">企业 IT 租赁</span></div>
       </a>
-      <div class="header-search">
-        <input type="search" placeholder="搜索设备型号…" aria-label="搜索设备">
-        <button type="button">搜索</button>
-      </div>
-      <nav class="nav-main">
+      <!-- 主导航（仅首页、关于矮萝卜两项）：当前页「关于矮萝卜」加 active -->
+      <nav class="nav-main" aria-label="主导航">
         <a href="01-首页.html">首页</a>
-        <a href="02-列表页.html">短租设备</a>
         <a href="04-单页面.html" class="active">关于矮萝卜</a>
       </nav>
       <div class="header-actions">
-        <div class="header-hotline">
-          <span>咨询热线</span>
-          <strong>400-888-6688</strong>
-        </div>
-        <a href="03-表单页.html" class="btn btn-primary">线上咨询</a>
+        <a href="03-表单页.html" class="btn btn-primary btn-consult">在线咨询</a>
       </div>
     </div>
   </header>
@@ -75,16 +67,30 @@
       <div class="about-stat"><strong>4h</strong><span>上门响应</span></div>
     </div>
 
-    <div class="about-block">
-      <h2>我们的服务</h2>
-      <p>短租设备：按月租赁，灵活续租、退租与换配，覆盖主流办公设备。</p>
-      <p>打印租赁：复印机、激光一体机按印量计费，含耗材与上门维护。</p>
-      <p>运维托管：远程支持 + 上门响应，设备故障有人管。</p>
+    <div class="about-block article-detail-body">
+      <div class="rich-text">
+        <h2>我们的服务</h2>
+        <p>按月租赁，灵活续租、退租与换配，覆盖主流办公设备。具体方案请线上咨询。</p>
+        <p>打印租赁：复印机、激光一体机按印量计费，含耗材与上门维护。</p>
+        <p>运维托管：远程支持 + 上门响应，设备故障有人管。</p>
+        <h2>合作方式</h2>
+        <p>官网提供产品与方案展示，不含在线交易与价格公示。您可通过「线上咨询」或拨打 400-888-6688，由商务顾问一对一沟通需求、出具方案与报价。</p>
+      </div>
     </div>
 
-    <div class="about-block">
-      <h2>合作方式</h2>
-      <p>官网提供产品与方案展示，不含在线交易与价格公示。您可通过「线上咨询」或拨打 400-888-6688，由商务顾问一对一沟通需求、出具方案与报价。</p>
+    <div class="about-contact">
+      <div class="miniapp-contact-row">
+        <div class="miniapp-phone-block">
+          <span>品牌官方咨询热线</span>
+          <strong>400-888-6688</strong>
+        </div>
+        <div class="miniapp-qr-block">
+          <div class="miniapp-qr-box" aria-hidden="true">
+            <img src="assets/miniapp-qr.svg" alt="" width="80" height="80">
+          </div>
+          <span>扫码打开<br>矮萝卜小程序</span>
+        </div>
+      </div>
     </div>
 
     <div class="about-cta">

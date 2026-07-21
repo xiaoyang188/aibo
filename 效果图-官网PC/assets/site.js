@@ -1,10 +1,70 @@
 /**
- * 矮萝卜官网 · 全局交互（搜索 / 轮播 / Logo 墙跑马灯）
+ * 矮萝卜官网 · 全局交互（搜索 / 轮播 / 无产品隐藏 / Logo 墙）
  */
 (function () {
   'use strict';
 
   var LIST_PAGE = '02-列表页.html';
+  /* 官网纯展示模式：不展示设备列表与产品详情 */
+  var OFFICIAL_SITE_ONLY = true;
+
+  function hide(el) {
+    if (el) el.classList.add('is-hidden');
+  }
+
+  function initOfficialSiteMode() {
+    if (!OFFICIAL_SITE_ONLY) return;
+
+    document.documentElement.classList.add('official-site-only');
+
+    document.querySelectorAll(
+      '[data-nav-products], [data-products-root], [data-product-section], [data-list-page], .header-search'
+    ).forEach(hide);
+
+    var path = (location.pathname || '').split('/').pop() || '';
+    if (path === '02-列表页.html' || path === '05-产品详情.html' || path === 'list.html') {
+      location.replace('01-首页.html');
+    }
+  }
+
+  /* —— 无产品：隐藏分类区块；全部为空则隐藏导航与相关入口 —— */
+  function initProductVisibility() {
+    var sections = document.querySelectorAll('[data-product-section]');
+    var root = document.querySelector('[data-products-root]');
+    var listGrid = document.querySelector('[data-list-products]');
+    var canJudge = sections.length > 0 || !!root || !!listGrid;
+    if (!canJudge) return;
+
+    var totalVisible = 0;
+
+    sections.forEach(function (section) {
+      var cards = section.querySelectorAll('.product-card');
+      if (cards.length === 0) {
+        hide(section);
+      } else {
+        totalVisible += cards.length;
+      }
+    });
+
+    if (root && totalVisible === 0) {
+      hide(root);
+    }
+
+    if (listGrid) {
+      var listCards = listGrid.querySelectorAll('.product-card');
+      if (listCards.length === 0) {
+        var listMain = document.querySelector('[data-list-page]');
+        hide(listMain || listGrid);
+        totalVisible = 0;
+      } else {
+        totalVisible = Math.max(totalVisible, listCards.length);
+      }
+    }
+
+    if (totalVisible === 0) {
+      document.querySelectorAll('[data-nav-products]').forEach(hide);
+    }
+  }
 
   /* —— 页头搜索 —— */
   function initHeaderSearch() {
@@ -70,18 +130,65 @@
     }
   }
 
+  initOfficialSiteMode();
+  initProductVisibility();
   initHeaderSearch();
   initListSearchFilter();
 
-  /* —— 轮播 —— */
-  var carousel = document.getElementById('heroCarousel');
-  if (carousel) {
-    var slides = carousel.querySelectorAll('.carousel-slide');
-    var dotsWrap = document.getElementById('carouselDots');
+  function initPeekCarousel(root) {
+    var viewport = root.querySelector('.ad-banner-viewport');
+    var track = root.querySelector('.ad-banner-track');
+    if (!viewport || !track) return;
+
+    var slides = track.querySelectorAll('[data-ad-slide]');
+    if (slides.length < 1) return;
+
+    var prevBtn = root.querySelector('.ad-banner-arrow--prev');
+    var nextBtn = root.querySelector('.ad-banner-arrow--next');
+    var index = 0;
+
+    function updateArrows() {
+      if (prevBtn) prevBtn.classList.toggle('is-hidden', index === 0);
+      if (nextBtn) nextBtn.classList.toggle('is-hidden', index >= slides.length - 1);
+    }
+
+    function goTo(i) {
+      index = Math.max(0, Math.min(i, slides.length - 1));
+      var offset = slides[index].offsetLeft;
+      var maxOffset = Math.max(0, track.scrollWidth - viewport.clientWidth);
+      if (index === slides.length - 1) offset = Math.min(offset, maxOffset);
+
+      track.style.transform = 'translateX(-' + offset + 'px)';
+      updateArrows();
+    }
+
+    function next() { goTo(index + 1); }
+    function prev() { goTo(index - 1); }
+
+    if (prevBtn) prevBtn.addEventListener('click', prev);
+    if (nextBtn) nextBtn.addEventListener('click', next);
+
+    window.addEventListener('resize', function () { goTo(index); });
+    goTo(0);
+  }
+
+  function initCarousel(root, slideSelector, dotSelector, delay) {
+    if (!root) return;
+    var slides = root.querySelectorAll(slideSelector);
+    if (slides.length < 1) return;
+
+    var dotsWrap = null;
+    if (dotSelector) {
+      dotsWrap = dotSelector.charAt(0) === '#'
+        ? document.querySelector(dotSelector)
+        : root.querySelector(dotSelector);
+    }
     var dots = dotsWrap ? dotsWrap.querySelectorAll('.carousel-dot') : [];
+    var prevBtn = root.querySelector('.ad-banner-arrow--prev');
+    var nextBtn = root.querySelector('.ad-banner-arrow--next');
     var index = 0;
     var timer = null;
-    var delay = 5000;
+    var interval = delay || 5000;
 
     function goTo(i) {
       index = (i + slides.length) % slides.length;
@@ -94,10 +201,11 @@
     }
 
     function next() { goTo(index + 1); }
+    function prev() { goTo(index - 1); }
 
     function start() {
       stop();
-      timer = setInterval(next, delay);
+      timer = setInterval(next, interval);
     }
 
     function stop() {
@@ -111,16 +219,32 @@
       });
     });
 
-    carousel.addEventListener('mouseenter', stop);
-    carousel.addEventListener('mouseleave', start);
+    if (prevBtn) prevBtn.addEventListener('click', function () { prev(); start(); });
+    if (nextBtn) nextBtn.addEventListener('click', function () { next(); start(); });
 
-    if (slides.length > 1) {
-      goTo(0);
-      start();
-    }
+    root.addEventListener('mouseenter', stop);
+    root.addEventListener('mouseleave', start);
+
+    goTo(0);
+    start();
   }
 
-  /* —— Logo 墙：悬停暂停已在 CSS，触摸设备轻触暂停 —— */
+  /* —— 首页 Banner 轮播 —— */
+  initCarousel(
+    document.getElementById('heroCarousel'),
+    '.hero-slide, .carousel-slide',
+    '#carouselDots',
+    5000
+  );
+
+  /* —— 横向广告位：peek 轮播（首张全显 + 次张露 1/3） —— */
+  document.querySelectorAll('[data-ad-peek]').forEach(initPeekCarousel);
+
+  /* —— 横向广告位：淡入轮播 —— */
+  document.querySelectorAll('[data-ad-carousel]:not([data-ad-peek])').forEach(function (el) {
+    initCarousel(el, '[data-ad-slide]', '.ad-banner-dots', 6000);
+  });
+
   document.querySelectorAll('.trust-marquee-row').forEach(function (row) {
     row.addEventListener('touchstart', function () {
       row.classList.add('is-paused');
@@ -129,4 +253,8 @@
       setTimeout(function () { row.classList.remove('is-paused'); }, 2000);
     });
   });
+
+  if (window.SolutionScenes) {
+    window.SolutionScenes.init();
+  }
 })();

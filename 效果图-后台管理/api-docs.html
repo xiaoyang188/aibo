@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8">
@@ -53,6 +53,7 @@
             <button type="button" class="page-tab" data-api-tab="app" role="tab">App / H5 接口</button>
             <button type="button" class="page-tab" data-api-tab="web" role="tab">官网 PC 接口</button>
             <button type="button" class="page-tab" data-api-tab="common" role="tab">公共接口</button>
+            <button type="button" class="page-tab" data-api-tab="admin" role="tab">后台接口</button>
           </div>
         </div>
 
@@ -96,7 +97,7 @@
             </table>
           </div>
 
-          <h2 class="api-module-title">租赁清单与订单</h2>
+          <h2 class="api-module-title">租赁清单与意向</h2>
           <div class="table-card">
             <table class="data-table api-table">
               <thead><tr><th>接口名称</th><th>方法</th><th>路径</th><th>说明</th><th>后台映射</th></tr></thead>
@@ -110,12 +111,16 @@
                   <td>deviceId、quantity</td><td>—</td>
                 </tr>
                 <tr>
-                  <td>提交租赁申请</td><td><span class="api-method post">POST</span></td><td class="td-mono">/mp/orders</td>
-                  <td>清单转订单，关联商务可选</td><td>订单管理</td>
+                  <td>提交租赁意向</td><td><span class="api-method post">POST</span></td><td class="td-mono">/mp/leads/inquiry</td>
+                  <td>清单/单设备咨询提交，含 cartItems、企业信息 · 不创建正式订单</td><td>留资线索</td>
+                </tr>
+                <tr>
+                  <td>我的提交</td><td><span class="api-method get">GET</span></td><td class="td-mono">/mp/leads/inquiry</td>
+                  <td>仅两态：待跟进 / 已签合同（后台「跟进中」对用户仍显示待跟进）</td><td>留资线索</td>
                 </tr>
                 <tr>
                   <td>我的订单</td><td><span class="api-method get">GET</span></td><td class="td-mono">/mp/orders</td>
-                  <td>分页、状态筛选</td><td>订单管理</td>
+                  <td>仅两态：待装机 / 已装机 · 合同签约后才出现</td><td>订单管理</td>
                 </tr>
               </tbody>
             </table>
@@ -136,7 +141,7 @@
                 </tr>
                 <tr>
                   <td>提交留资</td><td><span class="api-method post">POST</span></td><td class="td-mono">/mp/leads</td>
-                  <td>咨询表单、预约回电</td><td>留资线索</td>
+                  <td>通用咨询表单、预约回电（不含清单设备）</td><td>留资线索</td>
                 </tr>
                 <tr>
                   <td>区域列表</td><td><span class="api-method get">GET</span></td><td class="td-mono">/mp/regions</td>
@@ -171,8 +176,12 @@
                   <td>—</td><td>—</td>
                 </tr>
                 <tr>
-                  <td>提交订单</td><td><span class="api-method post">POST</span></td><td class="td-mono">/app/orders</td>
-                  <td>—</td><td>订单管理</td>
+                  <td>提交租赁意向</td><td><span class="api-method post">POST</span></td><td class="td-mono">/app/leads/inquiry</td>
+                  <td>同小程序，提交清单/咨询意向</td><td>留资线索</td>
+                </tr>
+                <tr>
+                  <td>我的订单</td><td><span class="api-method get">GET</span></td><td class="td-mono">/app/orders</td>
+                  <td>后台已创建并关联用户的正式订单</td><td>订单管理</td>
                 </tr>
                 <tr>
                   <td>广告素材</td><td><span class="api-method get">GET</span></td><td class="td-mono">/app/ads</td>
@@ -256,8 +265,104 @@
               <li><code>/mp/*</code> — 微信小程序端专用，走微信登录态</li>
               <li><code>/app/*</code> — 原生 App 与 H5 壳共用，走手机号 / Token 登录</li>
               <li><code>/web/*</code> — 官网 PC 只读 + 咨询，无下单能力</li>
+              <li><code>/admin/*</code> — 后台运营专用，订单创建与履约</li>
               <li>各端设备、订单等核心实体 ID 全局统一，后台配置变更后接口实时生效</li>
             </ul>
+          </div>
+        </section>
+
+        <!-- 后台 -->
+        <section class="api-panel" data-api-panel="admin" hidden>
+          <h2 class="api-module-title">线索与订单（后台专用）</h2>
+          <div class="table-card">
+            <table class="data-table api-table">
+              <thead><tr><th>接口名称</th><th>方法</th><th>路径</th><th>说明</th><th>后台映射</th></tr></thead>
+              <tbody>
+                <tr>
+                  <td>线索列表</td><td><span class="api-method get">GET</span></td><td class="td-mono">/admin/leads</td>
+                  <td>分页、来源/状态筛选</td><td>留资线索</td>
+                </tr>
+                <tr>
+                  <td>线索跟进</td><td><span class="api-method put">PUT</span></td><td class="td-mono">/admin/leads/{id}</td>
+                  <td>更新跟进状态、备注、关联商务</td><td>留资线索</td>
+                </tr>
+                <tr>
+                  <td>上传合同转订单</td><td><span class="api-method post">POST</span></td><td class="td-mono">/admin/leads/{id}/contract</td>
+                  <td>上传合同后线索→已签合同，自动生成订单（待装机）</td><td>留资线索 / 订单管理</td>
+                </tr>
+                <tr>
+                  <td>手工建单</td><td><span class="api-method post">POST</span></td><td class="td-mono">/admin/orders</td>
+                  <td>少数场景手工录入，关联 userId、商务、设备</td><td>订单管理</td>
+                </tr>
+                <tr>
+                  <td>订单列表</td><td><span class="api-method get">GET</span></td><td class="td-mono">/admin/orders</td>
+                  <td>分页、状态/商务/创建方式筛选</td><td>订单管理</td>
+                </tr>
+                <tr>
+                  <td>关联商务</td><td><span class="api-method put">PUT</span></td><td class="td-mono">/admin/orders/{id}/sales</td>
+                  <td>绑定或更换商务人员</td><td>订单管理</td>
+                </tr>
+                <tr>
+                  <td>上传装机凭证</td><td><span class="api-method post">POST</span></td><td class="td-mono">/admin/orders/{id}/proof</td>
+                  <td>标记已装机，用户端可见凭证</td><td>订单管理</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="api-note card">
+            <h3>订单创建规则</h3>
+            <ul>
+              <li>主路径：留资线索 → 关联商务 → 跟进 → <strong>上传合同</strong> → 自动生成订单（待装机）</li>
+              <li>用户端「我的提交」仅两态：<code>待跟进</code>（含后台跟进中）/ <code>已签合同</code></li>
+              <li>用户端「我的订单」仅两态：<code>待装机</code> / <code>已装机</code>（上传装机凭证后）</li>
+              <li>正式订单须关联小程序客户，用户才能在「我的订单」中看到</li>
+            </ul>
+          </div>
+
+          <h2 class="api-module-title" style="margin-top:28px;">内容与站点</h2>
+          <div class="table-card">
+            <table class="data-table api-table">
+              <thead><tr><th>接口名称</th><th>方法</th><th>路径</th><th>说明</th><th>后台映射</th></tr></thead>
+              <tbody>
+                <tr>
+                  <td>客户列表</td><td><span class="api-method get">GET</span></td><td class="td-mono">/admin/customers</td>
+                  <td>分页；<code>type</code> 筛选签约客户 / 小程序用户；按手机号、公司名搜索</td><td>客户列表</td>
+                </tr>
+                <tr>
+                  <td>单页列表</td><td><span class="api-method get">GET</span></td><td class="td-mono">/admin/pages</td>
+                  <td>官网关于/政策页、小程序固定单页</td><td>单页管理</td>
+                </tr>
+                <tr>
+                  <td>首页推荐</td><td><span class="api-method put">PUT</span></td><td class="td-mono">/admin/home-config</td>
+                  <td>小程序推荐设备、官网服务优势文案</td><td>首页推荐</td>
+                </tr>
+                <tr>
+                  <td>站点配置</td><td><span class="api-method put">PUT</span></td><td class="td-mono">/admin/site-config</td>
+                  <td>热线、服务时间、客服二维码</td><td>客服与站点</td>
+                </tr>
+                <tr>
+                  <td>意见反馈</td><td><span class="api-method get">GET</span></td><td class="td-mono">/admin/feedback</td>
+                  <td>列表、标记已回复</td><td>意见反馈</td>
+                </tr>
+                <tr>
+                  <td>行业分类</td><td><span class="api-method get">GET</span></td><td class="td-mono">/admin/solution-categories</td>
+                  <td>官网 / 小程序行业筛选</td><td>行业分类</td>
+                </tr>
+                <tr>
+                  <td>方案列表</td><td><span class="api-method get">GET</span></td><td class="td-mono">/admin/solutions</td>
+                  <td>分页、按行业筛选</td><td>方案列表</td>
+                </tr>
+                <tr>
+                  <td>方案详情</td><td><span class="api-method get">GET</span></td><td class="td-mono">/admin/solutions/{id}</td>
+                  <td>含摘要、场景图、富文本正文</td><td>方案详情</td>
+                </tr>
+                <tr>
+                  <td>发布方案</td><td><span class="api-method post">POST</span></td><td class="td-mono">/admin/solutions</td>
+                  <td>新建或更新，同步官网与小程序</td><td>方案列表</td>
+                </tr>
+              </tbody>
+            </table>
           </div>
         </section>
       </main>

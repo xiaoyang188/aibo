@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>矮萝卜 · 意见反馈</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="demo-canvas">
+    <div class="demo-label">矮萝卜 · 小程序</div>
+    <div class="phone-frame">
+      <div class="phone-notch"><div class="phone-notch-bar"></div></div>
+      <div class="phone-screen">
+        <header class="top-bar">
+          <a href="mine.html" class="top-bar-back">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg>
+          </a>
+          <div class="top-bar-title">意见反馈</div>
+        </header>
+
+        <div class="page-content no-tab" id="feedbackFormView">
+          <div class="form-page">
+            <p class="text-muted" style="font-size:13px;margin-bottom:16px;">您的反馈将帮助我们改进产品与服务，一般会在 1–3 个工作日内回复。</p>
+
+            <div class="form-group">
+              <label class="form-label">反馈类型<span class="required">*</span></label>
+              <div class="feedback-types" id="feedbackTypes">
+                <button type="button" class="feedback-type active" data-type="feature">功能建议</button>
+                <button type="button" class="feedback-type" data-type="experience">体验问题</button>
+                <button type="button" class="feedback-type" data-type="other">其他</button>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="feedbackContent">反馈内容<span class="required">*</span></label>
+              <textarea class="form-textarea" id="feedbackContent" rows="5" maxlength="500" placeholder="请描述您遇到的问题或建议，越详细越有助于我们处理"></textarea>
+              <div class="form-tip form-tip-right"><span id="feedbackCount">0</span>/500</div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="feedbackContact">联系方式</label>
+              <input class="form-input" type="tel" id="feedbackContact" placeholder="手机号或微信号，便于我们回复您">
+              <div class="form-tip">选填，仅用于反馈跟进，不会用于营销</div>
+            </div>
+          </div>
+
+          <div class="form-submit">
+            <button type="button" class="btn btn-primary btn-block btn-lg" id="feedbackSubmit">提交反馈</button>
+          </div>
+        </div>
+
+        <div class="page-content no-tab hidden" id="feedbackSuccessView">
+          <div class="success-state">
+            <div class="success-icon">
+              <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+            </div>
+            <div class="success-title">提交成功</div>
+            <div class="success-desc">感谢您的反馈，我们会尽快处理并通过站内信或电话与您联系。</div>
+            <a href="mine.html" class="btn btn-primary btn-block">返回我的</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script src="app.js"></script>
+  <script src="feedback.js"></script>
+</body>
+</html>

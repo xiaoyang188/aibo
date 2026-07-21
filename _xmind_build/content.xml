@@ -1,0 +1,403 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<xmap-content xmlns="urn:xmind:xmap:xmlns:content:2.0" xmlns:fo="http://www.w3.org/1999/XSL/Format" xmlns:svg="http://www.w3.org/2000/svg" xmlns:xhtml="http://www.w3.org/1999/xhtml" xmlns:xlink="http://www.w3.org/1999/xlink" version="2.0">
+  <sheet id="sheet-aibo" timestamp="1721520960000">
+    <topic id="root" structure-class="org.xmind.ui.map.unbalanced" timestamp="1721520960000">
+      <title>矮萝卜 · 企业 IT 设备租赁</title>
+      <children>
+        <topics type="attached">
+
+          <topic id="t-boundary" timestamp="1721520960001">
+            <title>业务边界</title>
+            <children>
+              <topics type="attached">
+                <topic id="t-b1"><title>企业 IT / 打印设备租赁</title></topic>
+                <topic id="t-b2"><title>官网纯展示（无价格、无租期、无促销）</title></topic>
+                <topic id="t-b3"><title>小程序提交意向（不直接下单）</title></topic>
+                <topic id="t-b4"><title>正式订单仅后台创建</title></topic>
+                <topic id="t-b5"><title>履约：线下装机交付（无快递物流对接）</title></topic>
+              </topics>
+            </children>
+          </topic>
+
+          <topic id="t-auth" timestamp="1721520960002">
+            <title>注册登录</title>
+            <children>
+              <topics type="attached">
+                <topic id="t-auth-mini">
+                  <title>小程序登录</title>
+                  <children>
+                    <topics type="attached">
+                      <topic id="t-auth-m1"><title>微信一键登录</title></topic>
+                      <topic id="t-auth-m2"><title>授权获取绑定手机号</title></topic>
+                    </topics>
+                  </children>
+                </topic>
+                <topic id="t-auth-agree"><title>用户协议</title></topic>
+                <topic id="t-auth-privacy"><title>隐私政策</title></topic>
+                <topic id="t-auth-admin">
+                  <title>后台登录</title>
+                  <children>
+                    <topics type="attached">
+                      <topic id="t-auth-a1"><title>账号密码</title></topic>
+                      <topic id="t-auth-a2"><title>滑块验证码</title></topic>
+                      <topic id="t-auth-a3"><title>退出登录</title></topic>
+                    </topics>
+                  </children>
+                </topic>
+              </topics>
+            </children>
+          </topic>
+
+          <topic id="t-web" timestamp="1721520960003">
+            <title>官网 PC（展示获客）</title>
+            <children>
+              <topics type="attached">
+                <topic id="t-web-top">
+                  <title>顶栏</title>
+                  <children>
+                    <topics type="attached">
+                      <topic id="t-web-t1"><title>欢迎语</title></topic>
+                      <topic id="t-web-t2"><title>业务咨询电话</title></topic>
+                      <topic id="t-web-t3"><title>售后服务电话</title></topic>
+                    </topics>
+                  </children>
+                </topic>
+                <topic id="t-web-head">
+                  <title>页头</title>
+                  <children>
+                    <topics type="attached">
+                      <topic id="t-web-h1"><title>Logo / 品牌</title></topic>
+                      <topic id="t-web-h2"><title>设备搜索</title></topic>
+                      <topic id="t-web-h3"><title>导航：首页 · 短租设备 · 关于矮萝卜</title></topic>
+                      <topic id="t-web-h4"><title>主 CTA：线上咨询</title></topic>
+                    </topics>
+                  </children>
+                </topic>
+                <topic id="t-web-home">
+                  <title>首页</title>
+                  <children>
+                    <topics type="attached">
+                      <topic id="t-web-ho1"><title>Banner 轮播（后台可维护广告位）</title></topic>
+                      <topic id="t-web-ho2"><title>服务承诺</title></topic>
+                      <topic id="t-web-ho3"><title>热销设备（无价格 / 无租期）</title></topic>
+                      <topic id="t-web-ho4"><title>A3 办公打印专区</title></topic>
+                      <topic id="t-web-ho5"><title>合作客户案例</title></topic>
+                      <topic id="t-web-ho6"><title>页尾咨询条</title></topic>
+                    </topics>
+                  </children>
+                </topic>
+                <topic id="t-web-list">
+                  <title>短租设备列表</title>
+                  <children>
+                    <topics type="attached">
+                      <topic id="t-web-l1"><title>分类筛选</title></topic>
+                      <topic id="t-web-l2"><title>产品卡片（进详情）</title></topic>
+                    </topics>
+                  </children>
+                </topic>
+                <topic id="t-web-detail">
+                  <title>产品详情</title>
+                  <children>
+                    <topics type="attached">
+                      <topic id="t-web-d1"><title>参数与介绍</title></topic>
+                      <topic id="t-web-d2"><title>线上咨询入口</title></topic>
+                    </topics>
+                  </children>
+                </topic>
+                <topic id="t-web-form"><title>线上咨询表单（留资）</title></topic>
+                <topic id="t-web-about"><title>关于矮萝卜（单页）</title></topic>
+                <topic id="t-web-foot">
+                  <title>页脚</title>
+                  <children>
+                    <topics type="attached">
+                      <topic id="t-web-f1"><title>官方咨询电话</title></topic>
+                      <topic id="t-web-f2"><title>二维码</title></topic>
+                    </topics>
+                  </children>
+                </topic>
+              </topics>
+            </children>
+          </topic>
+
+          <topic id="t-mini" timestamp="1721520960004">
+            <title>小程序 H5（交易闭环）</title>
+            <children>
+              <topics type="attached">
+                <topic id="t-mini-tab">
+                  <title>底部 Tab</title>
+                  <children>
+                    <topics type="attached">
+                      <topic id="t-mini-tab1"><title>首页</title></topic>
+                      <topic id="t-mini-tab2"><title>设备</title></topic>
+                      <topic id="t-mini-tab3"><title>客服</title></topic>
+                      <topic id="t-mini-tab4"><title>我的</title></topic>
+                    </topics>
+                  </children>
+                </topic>
+                <topic id="t-mini-home">
+                  <title>首页</title>
+                  <children>
+                    <topics type="attached">
+                      <topic id="t-mini-h1"><title>城市切换</title></topic>
+                      <topic id="t-mini-h2"><title>广告位轮播（后台可配置）</title></topic>
+                      <topic id="t-mini-h3"><title>行业方案</title></topic>
+                      <topic id="t-mini-h4"><title>推荐设备</title></topic>
+                    </topics>
+                  </children>
+                </topic>
+                <topic id="t-mini-dev">
+                  <title>设备</title>
+                  <children>
+                    <topics type="attached">
+                      <topic id="t-mini-d1"><title>设备列表 / 筛选</title></topic>
+                      <topic id="t-mini-d2"><title>商品详情</title></topic>
+                      <topic id="t-mini-d3"><title>加入待租赁清单</title></topic>
+                    </topics>
+                  </children>
+                </topic>
+                <topic id="t-mini-cart">
+                  <title>待租赁清单</title>
+                  <children>
+                    <topics type="attached">
+                      <topic id="t-mini-c1"><title>设备增减</title></topic>
+                      <topic id="t-mini-c2"><title>提交租赁意向 → 表单留资</title></topic>
+                    </topics>
+                  </children>
+                </topic>
+                <topic id="t-mini-form">
+                  <title>提交租赁意向表单</title>
+                  <children>
+                    <topics type="attached">
+                      <topic id="t-mini-f1"><title>联系人 / 电话 / 需求说明</title></topic>
+                      <topic id="t-mini-f2"><title>生成留资线索（非正式订单）</title></topic>
+                    </topics>
+                  </children>
+                </topic>
+                <topic id="t-mini-mine">
+                  <title>我的</title>
+                  <children>
+                    <topics type="attached">
+                      <topic id="t-mini-m1"><title>登录入口</title></topic>
+                      <topic id="t-mini-m2"><title>我的订单（仅后台已建单可见）</title></topic>
+                      <topic id="t-mini-m3"><title>我的提交（意向跟进状态）</title></topic>
+                      <topic id="t-mini-m4"><title>站内信</title></topic>
+                      <topic id="t-mini-m5"><title>待租赁清单</title></topic>
+                      <topic id="t-mini-m6"><title>联系客服</title></topic>
+                      <topic id="t-mini-m7"><title>帮助中心（文章）</title></topic>
+                      <topic id="t-mini-m8"><title>关于矮萝卜</title></topic>
+                      <topic id="t-mini-m9"><title>意见反馈</title></topic>
+                    </topics>
+                  </children>
+                </topic>
+                <topic id="t-mini-order">
+                  <title>订单详情</title>
+                  <children>
+                    <topics type="attached">
+                      <topic id="t-mini-o1"><title>订单状态</title></topic>
+                      <topic id="t-mini-o2"><title>关联商务</title></topic>
+                      <topic id="t-mini-o3"><title>装机凭证</title></topic>
+                    </topics>
+                  </children>
+                </topic>
+                <topic id="t-mini-msg">
+                  <title>站内信</title>
+                  <children>
+                    <topics type="attached">
+                      <topic id="t-mini-ms1"><title>消息列表</title></topic>
+                      <topic id="t-mini-ms2"><title>消息详情</title></topic>
+                    </topics>
+                  </children>
+                </topic>
+                <topic id="t-mini-art">
+                  <title>文章</title>
+                  <children>
+                    <topics type="attached">
+                      <topic id="t-mini-ar1"><title>文章列表</title></topic>
+                      <topic id="t-mini-ar2"><title>文章详情</title></topic>
+                    </topics>
+                  </children>
+                </topic>
+                <topic id="t-mini-svc"><title>客服中心</title></topic>
+              </topics>
+            </children>
+          </topic>
+
+          <topic id="t-admin" timestamp="1721520960005">
+            <title>后台管理（运营 CMS）</title>
+            <children>
+              <topics type="attached">
+                <topic id="t-admin-dash">
+                  <title>工作台</title>
+                  <children>
+                    <topics type="attached">
+                      <topic id="t-admin-dash1">
+                        <title>数据看板</title>
+                        <children>
+                          <topics type="attached">
+                            <topic id="t-admin-dash1a"><title>核心业务指标</title></topic>
+                            <topic id="t-admin-dash1b"><title>线索 / 订单概览</title></topic>
+                          </topics>
+                        </children>
+                      </topic>
+                    </topics>
+                  </children>
+                </topic>
+                <topic id="t-admin-lease">
+                  <title>租赁业务</title>
+                  <children>
+                    <topics type="attached">
+                      <topic id="t-admin-leads">
+                        <title>留资线索</title>
+                        <children>
+                          <topics type="attached">
+                            <topic id="t-admin-le1"><title>线索列表</title></topic>
+                            <topic id="t-admin-le2"><title>线索跟进</title></topic>
+                            <topic id="t-admin-le3"><title>来源：官网咨询 / 小程序意向</title></topic>
+                          </topics>
+                        </children>
+                      </topic>
+                      <topic id="t-admin-orders">
+                        <title>订单管理</title>
+                        <children>
+                          <topics type="attached">
+                            <topic id="t-admin-or1"><title>创建正式订单</title></topic>
+                            <topic id="t-admin-or2"><title>关联用户</title></topic>
+                            <topic id="t-admin-or3"><title>关联商务</title></topic>
+                            <topic id="t-admin-or4"><title>状态：签合同 → 待装机 → 已装机</title></topic>
+                            <topic id="t-admin-or5"><title>按商务 / 区域筛选</title></topic>
+                            <topic id="t-admin-or6"><title>订单详情 · 装机凭证</title></topic>
+                          </topics>
+                        </children>
+                      </topic>
+                      <topic id="t-admin-cust">
+                        <title>客户列表</title>
+                        <children>
+                          <topics type="attached">
+                            <topic id="t-admin-cu1"><title>客户档案</title></topic>
+                            <topic id="t-admin-cu2"><title>历史记录 / 关联订单</title></topic>
+                          </topics>
+                        </children>
+                      </topic>
+                    </topics>
+                  </children>
+                </topic>
+                <topic id="t-admin-prod">
+                  <title>商品与区域</title>
+                  <children>
+                    <topics type="attached">
+                      <topic id="t-admin-cat">
+                        <title>设备分类</title>
+                        <children>
+                          <topics type="attached">
+                            <topic id="t-admin-cat1"><title>分类增删改</title></topic>
+                          </topics>
+                        </children>
+                      </topic>
+                      <topic id="t-admin-dev">
+                        <title>设备管理</title>
+                        <children>
+                          <topics type="attached">
+                            <topic id="t-admin-dev1"><title>设备列表</title></topic>
+                            <topic id="t-admin-dev2"><title>新增 / 编辑设备</title></topic>
+                          </topics>
+                        </children>
+                      </topic>
+                      <topic id="t-admin-region">
+                        <title>区域配置</title>
+                        <children>
+                          <topics type="attached">
+                            <topic id="t-admin-re1"><title>城市 / 区域</title></topic>
+                            <topic id="t-admin-re2"><title>新增城市</title></topic>
+                          </topics>
+                        </children>
+                      </topic>
+                      <topic id="t-admin-sales">
+                        <title>商务列表</title>
+                        <children>
+                          <topics type="attached">
+                            <topic id="t-admin-sa1"><title>创建 / 编辑</title></topic>
+                            <topic id="t-admin-sa2"><title>启用 / 停用</title></topic>
+                            <topic id="t-admin-sa3"><title>绑定区域</title></topic>
+                          </topics>
+                        </children>
+                      </topic>
+                    </topics>
+                  </children>
+                </topic>
+                <topic id="t-admin-content">
+                  <title>内容运营（均可后台配置）</title>
+                  <children>
+                    <topics type="attached">
+                      <topic id="t-admin-art">
+                        <title>文章管理</title>
+                        <children>
+                          <topics type="attached">
+                            <topic id="t-admin-art1"><title>文章列表 / 编辑</title></topic>
+                            <topic id="t-admin-art2"><title>文章分类</title></topic>
+                          </topics>
+                        </children>
+                      </topic>
+                      <topic id="t-admin-ads">
+                        <title>广告管理</title>
+                        <children>
+                          <topics type="attached">
+                            <topic id="t-admin-ads1"><title>广告位（官网轮播 / 小程序 Banner）</title></topic>
+                            <topic id="t-admin-ads2"><title>图片广告</title></topic>
+                          </topics>
+                        </children>
+                      </topic>
+                      <topic id="t-admin-msg">
+                        <title>站内信管理</title>
+                        <children>
+                          <topics type="attached">
+                            <topic id="t-admin-msg1"><title>消息列表 / 编辑</title></topic>
+                            <topic id="t-admin-msg2"><title>推送至用户端</title></topic>
+                          </topics>
+                        </children>
+                      </topic>
+                    </topics>
+                  </children>
+                </topic>
+                <topic id="t-admin-sys">
+                  <title>系统设置</title>
+                  <children>
+                    <topics type="attached">
+                      <topic id="t-admin-sys1"><title>接口文档</title></topic>
+                    </topics>
+                  </children>
+                </topic>
+              </topics>
+            </children>
+          </topic>
+
+          <topic id="t-flow" timestamp="1721520960006">
+            <title>主流程（跨端）</title>
+            <children>
+              <topics type="attached">
+                <topic id="t-flow1"><title>官网/小程序浏览设备</title></topic>
+                <topic id="t-flow2"><title>留资咨询 / 提交租赁意向</title></topic>
+                <topic id="t-flow3"><title>后台：留资线索跟进</title></topic>
+                <topic id="t-flow4"><title>后台：创建正式订单 · 关联用户 · 关联商务</title></topic>
+                <topic id="t-flow5"><title>履约：签合同 → 待装机 → 已装机</title></topic>
+                <topic id="t-flow6"><title>小程序：我的订单 / 订单详情 / 站内信</title></topic>
+              </topics>
+            </children>
+          </topic>
+
+          <topic id="t-out" timestamp="1721520960007">
+            <title>明确不做</title>
+            <children>
+              <topics type="attached">
+                <topic id="t-out1"><title>官网：登录 / 购物车 / 在线下单 / 价格租期</title></topic>
+                <topic id="t-out2"><title>小程序：用户直接创建正式订单</title></topic>
+                <topic id="t-out3"><title>全站：快递物流对接 / 在线支付闭环</title></topic>
+              </topics>
+            </children>
+          </topic>
+
+        </topics>
+      </children>
+    </topic>
+    <title>矮萝卜功能清单</title>
+  </sheet>
+</xmap-content>

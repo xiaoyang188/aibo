@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>单页管理 — 矮萝卜租赁后台</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="admin-layout">
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <div class="logo-row">
+          <div class="logo-mark"><svg viewBox="0 0 24 24"><path d="M12 2L4 6v6c0 5.25 3.5 10 8 12 4.5-2 8-6.75 8-12V6l-8-4z"/></svg></div>
+          <div class="logo-text">矮萝卜 AIBO</div>
+        </div>
+        <div class="logo-sub">租赁业务后台</div>
+      </div>
+      <nav class="sidebar-nav" id="admin-nav" data-active="pages.html"></nav>
+      <div class="sidebar-footer"><a href="login.html">退出登录</a></div>
+    </aside>
+    <div class="main-wrapper">
+      <header class="topbar">
+        <div class="breadcrumb"><a href="index.html">首页</a> / <span>单页管理</span></div>
+        <div class="topbar-right"><div class="topbar-user"><div><div class="name">陈运营</div><div class="role">运营管理员</div></div><a href="login.html" class="topbar-avatar" title="退出登录" style="text-decoration:none;color:#fff;">CY</a></div></div>
+      </header>
+      <main class="main-content">
+
+        <div class="page-header">
+          <div><h1>单页管理</h1>
+            <p class="subtitle">官网「关于矮萝卜」及页脚政策说明 · 小程序客服页固定单页</p>
+          </div>
+          <div class="page-header-actions"><a href="page-edit.html?mode=new" class="btn btn-primary">新建单页</a></div>
+        </div>
+        <div class="table-card">
+          <table class="data-table">
+            <thead><tr><th>页面标题</th><th>展示端</th><th>路径标识</th><th>更新时间</th><th>状态</th><th>操作</th></tr></thead>
+            <tbody>
+              <tr><td><strong>关于矮萝卜</strong></td><td>官网 / 小程序</td><td class="td-mono">about</td><td>2026-06-10</td><td><span class="pill pill-success">已发布</span></td><td class="actions"><a href="page-edit.html">编辑</a></td></tr>
+              <tr><td><strong>公司介绍</strong></td><td>官网页脚</td><td class="td-mono">company</td><td>2026-05-20</td><td><span class="pill pill-success">已发布</span></td><td class="actions"><a href="page-edit.html">编辑</a></td></tr>
+              <tr><td><strong>租赁流程</strong></td><td>官网 / 帮助</td><td class="td-mono">lease-flow</td><td>2026-06-28</td><td><span class="pill pill-success">已发布</span></td><td class="actions"><a href="page-edit.html">编辑</a></td></tr>
+              <tr><td><strong>常见问题</strong></td><td>官网页脚</td><td class="td-mono">faq</td><td>2026-06-15</td><td><span class="pill pill-success">已发布</span></td><td class="actions"><a href="page-edit.html">编辑</a></td></tr>
+              <tr><td><strong>设备维修</strong></td><td>官网售后</td><td class="td-mono">repair</td><td>2026-04-02</td><td><span class="pill pill-success">已发布</span></td><td class="actions"><a href="page-edit.html">编辑</a></td></tr>
+              <tr><td><strong>换机政策</strong></td><td>官网售后</td><td class="td-mono">exchange</td><td>2026-04-02</td><td><span class="pill pill-success">已发布</span></td><td class="actions"><a href="page-edit.html">编辑</a></td></tr>
+              <tr><td><strong>退租流程</strong></td><td>官网售后</td><td class="td-mono">return</td><td>2026-04-02</td><td><span class="pill pill-success">已发布</span></td><td class="actions"><a href="page-edit.html">编辑</a></td></tr>
+            </tbody>
+          </table>
+        </div>
+
+      </main>
+    </div>
+  </div>
+  <div class="toast" id="toast"></div>
+  <script src="nav.js"></script>
+  <script src="layout.js"></script>
+  <script src="ops.js"></script>
+
+</body>
+</html>

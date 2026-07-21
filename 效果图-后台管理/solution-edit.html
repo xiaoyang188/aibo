@@ -1,0 +1,136 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>编辑方案 — 矮萝卜租赁后台</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="admin-layout">
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <div class="logo-row">
+          <div class="logo-mark"><svg viewBox="0 0 24 24"><path d="M12 2L4 6v6c0 5.25 3.5 10 8 12 4.5-2 8-6.75 8-12V6l-8-4z"/></svg></div>
+          <div class="logo-text">矮萝卜 AIBO</div>
+        </div>
+        <div class="logo-sub">租赁业务后台</div>
+      </div>
+      <nav class="sidebar-nav" id="admin-nav" data-active="solutions.html"></nav>
+      <div class="sidebar-footer"><a href="login.html" style="color:#9AA8B8;text-decoration:none;">退出登录</a></div>
+    </aside>
+    <div class="main-wrapper">
+      <header class="topbar">
+        <div class="breadcrumb"><a href="index.html">首页</a> / <a href="solutions.html">方案列表</a> / <span id="crumb">编辑方案</span></div>
+        <div class="topbar-right"><div class="topbar-user"><div><div class="name">陈运营</div><div class="role">运营管理员</div></div><a href="login.html" class="topbar-avatar" title="退出登录" style="text-decoration:none;color:#fff;">CY</a></div></div>
+      </header>
+      <main class="main-content">
+        <div class="page-header">
+          <div>
+            <h1 id="pageTitle">编辑方案</h1>
+            <p class="subtitle">标题 · 摘要 · 富文本 · 场景图上传后同步官网方案详情与小程序行业方案</p>
+          </div>
+          <div class="page-header-actions">
+            <a href="solutions.html" class="btn btn-outline">返回列表</a>
+            <button type="button" class="btn btn-outline" id="btnDraft">存草稿</button>
+            <button type="button" class="btn btn-primary" id="btnPublish">发布</button>
+          </div>
+        </div>
+
+        <form class="form-panel" id="articleForm" onsubmit="return false;">
+          <div class="form-grid">
+            <label class="full">标题
+              <input id="fTitle" type="text" placeholder="请输入方案标题" value="智慧教育 IT 租赁方案">
+            </label>
+            <label>所属行业
+              <select id="fCat">
+                <option selected>智慧教育</option>
+                <option>企业办公</option>
+                <option>医疗健康</option>
+                <option>生产制造</option>
+                <option>政务机关</option>
+                <option>连锁零售</option>
+              </select>
+            </label>
+            <label>路径标识
+              <input type="text" id="fSlug" class="field-auto-code font-en" readonly placeholder="发布时自动生成" value="edu-it-lease">
+            </label>
+            <label>状态
+              <select id="fStatus">
+                <option>已发布</option>
+                <option selected>草稿</option>
+              </select>
+            </label>
+            <label>排序
+              <input type="number" value="1" min="0">
+            </label>
+            <label class="full">方案摘要
+              <textarea id="fIntro" rows="3" placeholder="列表与详情页顶部展示的方案摘要">机房批量短租、校园云打印与结业回收，匹配学期与项目周期。</textarea>
+            </label>
+            <label class="full">场景配图
+              <div class="upload-box">
+                <input type="file" accept="image/*" id="fCover">
+                <div class="upload-hint">点击选择图片上传（效果图演示） · 建议 750×420 · 用于列表卡片与详情头图</div>
+              </div>
+            </label>
+            <label class="full">方案详情正文
+              <div class="rich-toolbar">
+                <button type="button" class="rt-btn">B</button>
+                <button type="button" class="rt-btn">I</button>
+                <button type="button" class="rt-btn">链接</button>
+                <button type="button" class="rt-btn">图片</button>
+                <button type="button" class="rt-btn">附件</button>
+              </div>
+              <div class="rich-editor" contenteditable="true" id="fBody">
+                <h3>一、适用场景</h3>
+                <p>中小学、职业院校与高校的日常文印、试卷印发、图书馆自助打印，以及行政办公区的复合机共享。</p>
+                <ul>
+                  <li>教学楼 / 宿舍楼云打印终端部署</li>
+                  <li>教务处与财务室高频复合机租赁</li>
+                </ul>
+                <p>可在此继续编辑正文内容…</p>
+              </div>
+            </label>
+          </div>
+        </form>
+      </main>
+    </div>
+  </div>
+  <div class="toast" id="toast"></div>
+  <script src="nav.js"></script>
+  <script src="ops.js"></script>
+  <script>
+    (function () {
+      var params = new URLSearchParams(location.search);
+      var isNew = params.get('mode') === 'new';
+      if (isNew) {
+        document.getElementById('pageTitle').textContent = '新建方案';
+        document.getElementById('crumb').textContent = '新建方案';
+        document.title = '新建方案 — 矮萝卜租赁后台';
+        document.getElementById('fTitle').value = '';
+        document.getElementById('fIntro').value = '';
+        document.getElementById('fBody').innerHTML = '<p>在此输入正文…</p>';
+        document.getElementById('fStatus').value = '草稿';
+        document.getElementById('fSlug').value = '';
+      } else {
+        AiboOps.bindAutoCode(document.getElementById('fSlug'));
+      }
+      document.getElementById('btnDraft').onclick = function () {
+        AiboOps.toast('已存为草稿');
+        setTimeout(function () { location.href = 'solutions.html'; }, 700);
+      };
+      document.getElementById('btnPublish').onclick = function () {
+        var t = document.getElementById('fTitle').value.trim();
+        if (!t) { AiboOps.toast('请填写标题'); return; }
+        if (!document.getElementById('fSlug').value) {
+          AiboOps.bindAutoCode(document.getElementById('fSlug'), function () {
+            return 'sol-' + Date.now().toString(36);
+          });
+        }
+        AiboOps.toast('发布成功');
+        setTimeout(function () { location.href = 'solutions.html'; }, 700);
+      };
+    })();
+  </script>
+</body>
+</html>

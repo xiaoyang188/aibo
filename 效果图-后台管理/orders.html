@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8">
@@ -40,7 +40,10 @@
         <div class="page-header">
           <div>
             <h1>订单管理</h1>
-            <p class="subtitle">订单履约全流程：签合同 → 关联商务 → 待装机 → 已装机</p>
+            <p class="subtitle">合同签约后自动入单 · 履约：待装机 → 上传装机凭证 → 已装机</p>
+          </div>
+          <div class="page-header-actions">
+            <a href="leads.html" class="btn btn-outline">从合同签约</a>
           </div>
         </div>
 
@@ -49,7 +52,6 @@
             <label>订单状态</label>
             <div class="filter-tabs">
               <span class="filter-tab active">全部</span>
-              <span class="filter-tab">已下单签合同</span>
               <span class="filter-tab">待装机</span>
               <span class="filter-tab">已装机</span>
             </div>
@@ -81,8 +83,16 @@
             </select>
           </div>
           <div class="filter-group">
+            <label>创建方式</label>
+            <select>
+              <option>全部</option>
+              <option>合同签约</option>
+              <option>手工录入</option>
+            </select>
+          </div>
+          <div class="filter-group">
             <label>关键词</label>
-            <input type="text" placeholder="订单号 / 客户名称">
+            <input type="text" placeholder="订单号 / 客户名称 / 用户手机">
           </div>
           <div class="filter-actions">
             <button class="btn btn-outline">重置</button>
@@ -97,9 +107,11 @@
                 <tr>
                   <th>订单号</th>
                   <th>客户</th>
+                  <th>关联客户</th>
                   <th>机型</th>
                   <th>区域</th>
                   <th>关联商务</th>
+                  <th>创建方式</th>
                   <th>状态</th>
                   <th>操作</th>
                 </tr>
@@ -108,9 +120,11 @@
                 <tr data-biz="SW-001">
                   <td class="td-mono">ORD-20260720-0087</td>
                   <td>深圳智印科技有限公司</td>
+                  <td>王经理<br><span class="td-mono" style="font-size:12px;color:var(--text-muted);">138****8001</span></td>
                   <td>HP LaserJet Pro M428fdw</td>
                   <td>深圳</td>
                   <td><strong>李商务</strong><br><span class="td-mono" style="font-size:12px;color:var(--text-muted);">138-0013-8820</span></td>
+                  <td><span class="badge badge-source">合同签约</span></td>
                   <td><span class="badge badge-pending">待装机</span></td>
                   <td class="td-actions">
                     <a class="btn-link" href="order-detail.html?action=biz&no=ORD-20260720-0087">更换商务</a>
@@ -120,10 +134,12 @@
                 <tr data-biz="unbound">
                   <td class="td-mono">ORD-20260719-0083</td>
                   <td>广州汇文办公设备商行</td>
+                  <td>周总<br><span class="td-mono" style="font-size:12px;color:var(--text-muted);">139****6610</span></td>
                   <td>佳能 iR2630</td>
                   <td>广州</td>
                   <td><span class="editable-field empty">待关联</span></td>
-                  <td><span class="badge badge-signed">已下单签合同</span></td>
+                  <td><span class="badge badge-source">手工录入</span></td>
+                  <td><span class="badge badge-pending">待装机</span></td>
                   <td class="td-actions">
                     <a class="btn-link" href="order-detail.html?action=biz&no=ORD-20260719-0083">关联商务</a>
                     <button class="btn-link" style="color:var(--text-muted);cursor:not-allowed;">上传装机凭证</button>
@@ -132,9 +148,11 @@
                 <tr data-biz="SW-002">
                   <td class="td-mono">ORD-20260719-0081</td>
                   <td>东莞创达制造有限公司</td>
+                  <td>王工<br><span class="td-mono" style="font-size:12px;color:var(--text-muted);">137****5521</span></td>
                   <td>兄弟 MFC-L3770CDW</td>
                   <td>东莞</td>
                   <td><strong>王商务</strong><br><span class="td-mono" style="font-size:12px;color:var(--text-muted);">137-8890-5521</span></td>
+                  <td><span class="badge badge-source">合同签约</span></td>
                   <td><span class="badge badge-installed">已装机</span></td>
                   <td class="td-actions">
                     <a class="btn-link" href="order-detail.html?action=biz&no=ORD-20260719-0081">更换商务</a>
@@ -144,10 +162,12 @@
                 <tr data-biz="unbound">
                   <td class="td-mono">ORD-20260718-0076</td>
                   <td>佛山南海图文快印中心</td>
+                  <td>陈店长<br><span class="td-mono" style="font-size:12px;color:var(--text-muted);">136****7788</span></td>
                   <td>爱普生 L6460</td>
                   <td>佛山</td>
                   <td><span class="editable-field empty">待关联</span></td>
-                  <td><span class="badge badge-signed">已下单签合同</span></td>
+                  <td><span class="badge badge-source">手工录入</span></td>
+                  <td><span class="badge badge-pending">待装机</span></td>
                   <td class="td-actions">
                     <a class="btn-link" href="order-detail.html?action=biz&no=ORD-20260718-0076">关联商务</a>
                     <button class="btn-link" style="color:var(--text-muted);cursor:not-allowed;">上传装机凭证</button>
@@ -156,9 +176,11 @@
                 <tr data-biz="SW-003">
                   <td class="td-mono">ORD-20260718-0074</td>
                   <td>惠州博罗县政采服务中心</td>
+                  <td>刘主任<br><span class="td-mono" style="font-size:12px;color:var(--text-muted);">136****9033</span></td>
                   <td>HP LaserJet Enterprise M507dn</td>
                   <td>惠州</td>
                   <td><strong>张商务</strong><br><span class="td-mono" style="font-size:12px;color:var(--text-muted);">136-7788-9033</span></td>
+                  <td><span class="badge badge-source">合同签约</span></td>
                   <td><span class="badge badge-pending">待装机</span></td>
                   <td class="td-actions">
                     <a class="btn-link" href="order-detail.html?action=biz&no=ORD-20260718-0074">更换商务</a>
@@ -168,9 +190,11 @@
                 <tr data-biz="SW-005">
                   <td class="td-mono">ORD-20260717-0069</td>
                   <td>珠海横琴文创产业园</td>
+                  <td>王芳<br><span class="td-mono" style="font-size:12px;color:var(--text-muted);">188****4455</span></td>
                   <td>佳能 imageRUNNER 2625i</td>
                   <td>珠海</td>
                   <td><strong>刘商务</strong><br><span class="td-mono" style="font-size:12px;color:var(--text-muted);">135-6622-1180</span></td>
+                  <td><span class="badge badge-source">合同签约</span></td>
                   <td><span class="badge badge-installed">已装机</span></td>
                   <td class="td-actions">
                     <a class="btn-link" href="order-detail.html?action=biz&no=ORD-20260717-0069">更换商务</a>
@@ -180,9 +204,11 @@
                 <tr data-biz="SW-001">
                   <td class="td-mono">ORD-20260717-0065</td>
                   <td>深圳福田律所联盟</td>
+                  <td>赵律师<br><span class="td-mono" style="font-size:12px;color:var(--text-muted);">188****3344</span></td>
                   <td>HP LaserJet Pro M404dn</td>
                   <td>深圳</td>
                   <td><strong>李商务</strong><br><span class="td-mono" style="font-size:12px;color:var(--text-muted);">188-0099-3344</span></td>
+                  <td><span class="badge badge-source">手工录入</span></td>
                   <td><span class="badge badge-pending">待装机</span></td>
                   <td class="td-actions">
                     <a class="btn-link" href="order-detail.html?action=biz&no=ORD-20260717-0065">更换商务</a>
@@ -192,10 +218,12 @@
                 <tr data-biz="SW-007">
                   <td class="td-mono">ORD-20260716-0058</td>
                   <td>广州天河教育培训机构</td>
+                  <td>吴静<br><span class="td-mono" style="font-size:12px;color:var(--text-muted);">133****8899</span></td>
                   <td>爱普生 WF-C5790</td>
                   <td>广州</td>
                   <td><strong>周商务</strong><br><span class="td-mono" style="font-size:12px;color:var(--text-muted);">020-3888-6621</span></td>
-                  <td><span class="badge badge-signed">已下单签合同</span></td>
+                  <td><span class="badge badge-source">合同签约</span></td>
+                  <td><span class="badge badge-pending">待装机</span></td>
                   <td class="td-actions">
                     <a class="btn-link" href="order-detail.html?action=biz&no=ORD-20260716-0058">更换商务</a>
                     <button class="btn-link" style="color:var(--text-muted);cursor:not-allowed;">上传装机凭证</button>

@@ -19,13 +19,13 @@
           <div class="top-bar-title">行业方案 / 帮助</div>
         </header>
         <div class="page-content no-tab">
-          <div class="article-tabs">
-            <a href="articles.html" class="article-tab active">行业方案</a>
-            <a href="articles.html" class="article-tab">帮助中心</a>
-            <a href="articles.html" class="article-tab">关于我们</a>
+          <div class="article-tabs" id="articleTabs">
+            <button type="button" class="article-tab active" data-tab="industry">行业方案</button>
+            <button type="button" class="article-tab" data-tab="help">帮助中心</button>
+            <button type="button" class="article-tab" data-tab="about">关于我们</button>
           </div>
-          <div class="article-list">
-            <a href="article-detail.html" class="article-card">
+          <div class="article-list" id="articleList">
+            <a href="article-detail.html" class="article-card" data-category="industry">
               <div class="article-thumb">
                 <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c0 1.5 2.7 3 6 3s6-1.5 6-3v-5"/></svg>
               </div>
@@ -35,7 +35,7 @@
                 <div class="article-card-meta"><span>2026-07-12</span><span>行业方案</span></div>
               </div>
             </a>
-            <a href="article-detail.html" class="article-card">
+            <a href="article-detail.html" class="article-card" data-category="industry">
               <div class="article-thumb">
                 <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
               </div>
@@ -45,7 +45,7 @@
                 <div class="article-card-meta"><span>2026-07-08</span><span>行业方案</span></div>
               </div>
             </a>
-            <a href="article-detail.html" class="article-card">
+            <a href="article-detail.html" class="article-card" data-category="help">
               <div class="article-thumb help">
                 <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
               </div>
@@ -55,7 +55,7 @@
                 <div class="article-card-meta"><span>2026-06-28</span><span>帮助中心</span></div>
               </div>
             </a>
-            <a href="article-detail.html" class="article-card">
+            <a href="article-detail.html" class="article-card" data-category="help">
               <div class="article-thumb help">
                 <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
               </div>
@@ -65,7 +65,7 @@
                 <div class="article-card-meta"><span>2026-06-20</span><span>帮助中心</span></div>
               </div>
             </a>
-            <a href="article-detail.html" class="article-card">
+            <a href="article-detail.html" class="article-card" data-category="about">
               <div class="article-thumb about">
                 <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
               </div>
@@ -76,10 +76,15 @@
               </div>
             </a>
           </div>
+          <div class="empty-state" id="articleEmpty" hidden>
+            <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+            <p>暂无相关内容</p>
+          </div>
         </div>
       </div>
     </div>
   </div>
   <script src="app.js"></script>
+  <script src="articles.js"></script>
 </body>
 </html>

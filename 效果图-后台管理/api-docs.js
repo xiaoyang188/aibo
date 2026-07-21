@@ -24,6 +24,6 @@
   });
 
   var hash = (location.hash || '').replace('#api-', '');
-  var valid = ['mp', 'app', 'web', 'common'];
+  var valid = ['mp', 'app', 'web', 'common', 'admin'];
   showTab(valid.indexOf(hash) >= 0 ? hash : 'mp');
 })();

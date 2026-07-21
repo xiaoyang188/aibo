@@ -163,4 +163,41 @@
   });
 
   window.MpApp = { toast: toast, confirm: openConfirm };
+
+  /* 登录态（localStorage 模拟） */
+  var AUTH_KEY = 'mp_user';
+
+  function getUser() {
+    try {
+      var raw = localStorage.getItem(AUTH_KEY);
+      return raw ? JSON.parse(raw) : null;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function setUser(user) {
+    localStorage.setItem(AUTH_KEY, JSON.stringify(user));
+  }
+
+  function logout() {
+    localStorage.removeItem(AUTH_KEY);
+  }
+
+  function isLoggedIn() {
+    return !!getUser();
+  }
+
+  function maskPhone(phone) {
+    if (!phone) return '';
+    var s = String(phone).replace(/\D/g, '');
+    if (s.length < 7) return phone;
+    return s.slice(0, 3) + '****' + s.slice(-4);
+  }
+
+  MpApp.getUser = getUser;
+  MpApp.setUser = setUser;
+  MpApp.logout = logout;
+  MpApp.isLoggedIn = isLoggedIn;
+  MpApp.maskPhone = maskPhone;
 })();

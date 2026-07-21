@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>意见反馈 — 矮萝卜租赁后台</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="admin-layout">
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <div class="logo-row">
+          <div class="logo-mark"><svg viewBox="0 0 24 24"><path d="M12 2L4 6v6c0 5.25 3.5 10 8 12 4.5-2 8-6.75 8-12V6l-8-4z"/></svg></div>
+          <div class="logo-text">矮萝卜 AIBO</div>
+        </div>
+        <div class="logo-sub">租赁业务后台</div>
+      </div>
+      <nav class="sidebar-nav" id="admin-nav" data-active="feedback.html"></nav>
+      <div class="sidebar-footer"><a href="login.html">退出登录</a></div>
+    </aside>
+    <div class="main-wrapper">
+      <header class="topbar">
+        <div class="breadcrumb"><a href="index.html">首页</a> / <span>意见反馈</span></div>
+        <div class="topbar-right"><div class="topbar-user"><div><div class="name">陈运营</div><div class="role">运营管理员</div></div><a href="login.html" class="topbar-avatar" title="退出登录" style="text-decoration:none;color:#fff;">CY</a></div></div>
+      </header>
+      <main class="main-content">
+
+        <div class="page-header">
+          <div>
+            <h1>意见反馈</h1>
+            <p class="subtitle">对应小程序「我的 → 意见反馈」· 运营可查看并标记处理状态</p>
+          </div>
+        </div>
+        <div class="filter-bar">
+          <div class="filter-group"><label>来源</label><select><option>全部</option><option>小程序</option><option>官网</option></select></div>
+          <div class="filter-group"><label>状态</label><select><option>全部</option><option>待处理</option><option>已回复</option></select></div>
+          <div class="filter-group"><label>搜索</label><input type="text" placeholder="用户昵称 / 手机号"></div>
+          <div class="filter-actions"><button class="btn btn-primary">查询</button></div>
+        </div>
+        <div class="card">
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th>提交时间</th><th>用户</th><th>反馈内容</th><th>来源</th><th>状态</th><th>操作</th></tr></thead>
+              <tbody>
+                <tr><td class="td-mono">2026-07-20 11:22</td><td>王经理 · 138****8001</td><td>希望增加批量导入设备清单功能</td><td>小程序</td><td><span class="pill pill-warn">待处理</span></td><td class="actions"><a href="#" data-op="toast" data-msg="已标记为已回复">标记已回复</a></td></tr>
+                <tr><td class="td-mono">2026-07-18 09:05</td><td>张伟 · 137****2211</td><td>装机进度能否在订单详情里推送通知</td><td>小程序</td><td><span class="pill pill-success">已回复</span></td><td class="actions"><a href="#" data-op="toast" data-msg="查看回复记录">查看</a></td></tr>
+                <tr><td class="td-mono">2026-07-15 16:40</td><td>访客</td><td>官网咨询表单提交后多久会有专人联系？</td><td>官网</td><td><span class="pill pill-success">已回复</span></td><td class="actions"><a href="#" data-op="toast" data-msg="查看回复记录">查看</a></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+      </main>
+    </div>
+  </div>
+  <div class="toast" id="toast"></div>
+  <script src="nav.js"></script>
+  <script src="layout.js"></script>
+  <script src="ops.js"></script>
+
+</body>
+</html>

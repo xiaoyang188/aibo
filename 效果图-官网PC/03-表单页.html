@@ -19,9 +19,10 @@
     .process-step.active .step-num { background: var(--orange); color: white; border-color: var(--orange); }
     .step-title { font-size: 14px; font-weight: 600; margin-bottom: 4px; }
     .step-desc { font-size: 12px; color: var(--ink-light); }
-    .form-phone-block { margin-top: 48px; padding: 24px 28px; background: var(--paper-2); border-radius: var(--radius); border: 1px solid var(--line); }
+    .form-phone-block { flex: 1; padding: 24px 28px; background: var(--paper-2); border-radius: var(--radius); border: 1px solid var(--line); }
     .form-phone-block span { font-size: 13px; color: var(--ink-muted); display: block; margin-bottom: 4px; }
     .form-phone-block strong { font-size: 28px; font-weight: 700; color: var(--orange); }
+    .form-contact-row { display: flex; gap: 16px; margin-top: 48px; align-items: stretch; }
     .form-card { background: white; border-radius: var(--radius); border: 1px solid var(--border); padding: 36px; }
     .form-card h2 { font-size: 22px; font-weight: 600; margin-bottom: 8px; }
     .form-card .form-subtitle { font-size: 14px; color: var(--ink-muted); margin-bottom: 32px; }
@@ -33,6 +34,10 @@
     .form-group textarea { resize: vertical; min-height: 100px; }
     .form-submit { width: 100%; margin-top: 8px; }
     .form-note { text-align: center; font-size: 12px; color: var(--ink-light); margin-top: 16px; }
+    @media (max-width: 1024px) {
+      .form-layout { grid-template-columns: 1fr; gap: 40px; }
+      .form-contact-row { flex-direction: column; }
+    }
   </style>
 </head>
 <body class="page-bg">
@@ -48,26 +53,18 @@
   </div>
 
 <header class="site-header">
-    <div class="header-inner">
+    <div class="header-inner header-inner--clean">
       <a href="01-首页.html" class="logo">
         <div class="logo-mark">矮</div>
         <div><span>矮萝卜</span><span class="logo-sub">企业 IT 租赁</span></div>
       </a>
-      <div class="header-search">
-        <input type="search" placeholder="搜索设备型号…" aria-label="搜索设备">
-        <button type="button">搜索</button>
-      </div>
-      <nav class="nav-main">
-        <a href="01-首页.html" class="active">首页</a>
-        <a href="02-列表页.html">短租设备</a>
+      <!-- 主导航（仅首页、关于矮萝卜两项）：表单页无对应栏目，不设 active -->
+      <nav class="nav-main" aria-label="主导航">
+        <a href="01-首页.html">首页</a>
         <a href="04-单页面.html">关于矮萝卜</a>
       </nav>
       <div class="header-actions">
-        <div class="header-hotline">
-          <span>咨询热线</span>
-          <strong>400-888-6688</strong>
-        </div>
-        <a href="03-表单页.html" class="btn btn-primary">线上咨询</a>
+        <a href="03-表单页.html" class="btn btn-primary btn-consult">在线咨询</a>
       </div>
     </div>
   </header>
@@ -83,7 +80,18 @@
           <div class="process-step"><div class="step-num">02</div><div class="step-title">租赁洽谈</div><div class="step-desc">顾问一对一沟通</div></div>
           <div class="process-step"><div class="step-num">03</div><div class="step-title">合作共赢</div><div class="step-desc">签约部署上线</div></div>
         </div>
-        <div class="form-phone-block"><span>或直接拨打咨询热线</span><strong>400-888-6688</strong></div>
+        <div class="form-contact-row miniapp-contact-row">
+          <div class="form-phone-block miniapp-phone-block">
+            <span>或直接拨打咨询热线</span>
+            <strong>400-888-6688</strong>
+          </div>
+          <div class="miniapp-qr-block">
+            <div class="miniapp-qr-box" aria-hidden="true">
+              <img src="assets/miniapp-qr.svg" alt="" width="80" height="80">
+            </div>
+            <span>扫码打开<br>矮萝卜小程序</span>
+          </div>
+        </div>
       </div>
       <div class="form-card animate-fade-up animate-fade-up-delay-2">
         <h2>预约咨询</h2>

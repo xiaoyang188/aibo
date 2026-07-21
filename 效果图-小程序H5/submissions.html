@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>矮萝卜 · 我的提交</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="demo-canvas">
+    <div class="demo-label">矮萝卜 · 小程序</div>
+    <div class="phone-frame">
+      <div class="phone-notch"><div class="phone-notch-bar"></div></div>
+      <div class="phone-screen">
+        <header class="top-bar">
+          <a href="mine.html" class="top-bar-back">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg>
+          </a>
+          <div class="top-bar-title">我的提交</div>
+        </header>
+        <div class="page-content no-tab" id="subPage">
+          <p class="sub-hint">仅两种状态：待跟进 / 已签合同。装机进度请至<a href="orders.html">「我的订单」</a>查看。</p>
+
+          <div class="order-tabs" id="subTabs" style="padding-top:var(--space-xs);">
+            <button type="button" class="order-tab active" data-tab="all">全部</button>
+            <button type="button" class="order-tab" data-tab="waiting">待跟进</button>
+            <button type="button" class="order-tab" data-tab="signed">已签合同</button>
+          </div>
+
+          <div id="subList">
+          <!-- 待跟进 -->
+          <div class="order-card" data-status="waiting">
+            <div class="order-card-header">
+              <span class="text-muted font-en">LZ202607200015</span>
+              <span class="sub-status waiting">待跟进</span>
+            </div>
+            <div class="order-card-body">
+              <div class="order-device">
+                <div class="order-device-img">
+                  <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#0E4B6E" stroke-width="1.5"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M8 6h8M8 10h8"/></svg>
+                </div>
+                <div>
+                  <div class="order-device-name">清单提交 · 2 项设备</div>
+                  <div class="order-device-qty">HP M404dn ×2、Canon 2625i ×1</div>
+                </div>
+              </div>
+              <div class="order-meta">
+                提交时间：2026-07-20 10:15<br>
+                商务顾问将联系您确认方案与合同
+              </div>
+              <a href="service.html?from=submission&id=LZ202607200015" class="btn btn-primary btn-sm btn-block sub-contact-btn" data-sub-action="contact">联系客服</a>
+            </div>
+          </div>
+
+          <!-- 待跟进（后台可能已在跟进中，用户仍只看到待跟进） -->
+          <div class="order-card" data-status="waiting">
+            <div class="order-card-header">
+              <span class="text-muted font-en">LZ202607170007</span>
+              <span class="sub-status waiting">待跟进</span>
+            </div>
+            <div class="order-card-body">
+              <div class="order-device">
+                <div class="order-device-img">
+                  <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#0E4B6E" stroke-width="1.5"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M6 8h12"/></svg>
+                </div>
+                <div>
+                  <div class="order-device-name">清单提交 · 1 项设备</div>
+                  <div class="order-device-qty">Epson WF-C5790 ×2</div>
+                </div>
+              </div>
+              <div class="order-meta">
+                提交时间：2026-07-17 15:40<br>
+                方案沟通中，签约后将进入装机流程
+              </div>
+              <a href="service.html?from=submission&id=LZ202607170007" class="btn btn-ghost btn-sm btn-block sub-contact-btn" data-sub-action="contact">联系客服</a>
+            </div>
+          </div>
+
+          <!-- 已签合同 → 可跳转我的订单 -->
+          <a href="order-detail.html?status=pending&no=ORD20250718001" class="order-card order-card--link" data-status="signed">
+            <div class="order-card-header">
+              <span class="text-muted font-en">LZ202607100008</span>
+              <span class="sub-status signed">已签合同</span>
+            </div>
+            <div class="order-card-body">
+              <div class="order-device">
+                <div class="order-device-img">
+                  <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#0E4B6E" stroke-width="1.5"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M8 6h8M8 10h8"/></svg>
+                </div>
+                <div>
+                  <div class="order-device-name">HP LaserJet Pro M404dn</div>
+                  <div class="order-device-qty">× 2 台 · 订单 ORD20250718001 · 待装机</div>
+                </div>
+              </div>
+              <div class="order-meta">
+                签约时间：2025-07-18 14:32<br>
+                点击查看订单与装机进度 →
+              </div>
+            </div>
+          </a>
+          </div>
+
+          <div class="empty-state" id="subEmpty" hidden>
+            <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+            <p data-empty-tip>暂无提交记录</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script src="app.js"></script>
+  <script src="submissions.js"></script>
+</body>
+</html>

@@ -1,0 +1,95 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>方案列表 — 矮萝卜租赁后台</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="admin-layout">
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <div class="logo-row">
+          <div class="logo-mark"><svg viewBox="0 0 24 24"><path d="M12 2L4 6v6c0 5.25 3.5 10 8 12 4.5-2 8-6.75 8-12V6l-8-4z"/></svg></div>
+          <div class="logo-text">矮萝卜 AIBO</div>
+        </div>
+        <div class="logo-sub">租赁业务后台</div>
+      </div>
+      <nav class="sidebar-nav" id="admin-nav" data-active="solutions.html"></nav>
+      <div class="sidebar-footer"><a href="login.html" style="color:#9AA8B8;text-decoration:none;">退出登录</a></div>
+    </aside>
+    <div class="main-wrapper">
+      <header class="topbar">
+        <div class="breadcrumb"><a href="index.html">首页</a> / <span>方案列表</span></div>
+        <div class="topbar-right"><div class="topbar-user"><div><div class="name">陈运营</div><div class="role">运营管理员</div></div><a href="login.html" class="topbar-avatar" title="退出登录" style="text-decoration:none;color:#fff;">CY</a></div></div>
+      </header>
+      <main class="main-content">
+        <div class="page-header">
+          <div>
+            <h1>方案列表</h1>
+            <p class="subtitle">管理官网「全场景行业解决方案」与小程序首页行业方案 · 发布后同步方案详情页</p>
+          </div>
+          <div class="page-header-actions">
+            <a href="solution-categories.html" class="btn btn-outline">行业分类</a>
+            <a href="solution-edit.html?mode=new" class="btn btn-primary">新建方案</a>
+          </div>
+        </div>
+        <div class="filter-bar">
+          <select class="filter-select"><option>全部行业</option><option>智慧教育</option><option>企业办公</option><option>医疗健康</option><option>生产制造</option><option>政务机关</option><option>连锁零售</option></select>
+          <select class="filter-select"><option>全部状态</option><option>已发布</option><option>草稿</option></select>
+          <input class="filter-input" placeholder="搜索标题关键词">
+          <button class="btn btn-primary btn-sm">查询</button>
+        </div>
+        <div class="table-card">
+          <table class="data-table">
+            <thead>
+              <tr><th>标题</th><th>行业</th><th>发布时间</th><th>状态</th><th>操作</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>智慧教育 IT 租赁方案</strong><div class="cell-sub">机房批量短租、校园云打印与结业回收…</div></td>
+                <td><span class="pill pill-info">智慧教育</span></td>
+                <td>2026-07-12 10:30</td>
+                <td><button type="button" class="toggle on" role="switch" aria-checked="true" title="开启=已发布，关闭=草稿" data-toast-on="已发布" data-toast-off="已下架"></button></td>
+                <td class="actions"><a href="solution-detail.html">详情</a><a href="solution-edit.html">编辑</a></td>
+              </tr>
+              <tr>
+                <td><strong>校园云打印解决方案</strong><div class="cell-sub">按印量结算，含耗材配送与上门维护…</div></td>
+                <td><span class="pill pill-info">智慧教育</span></td>
+                <td>2026-07-10 14:00</td>
+                <td><button type="button" class="toggle on" role="switch" aria-checked="true" title="开启=已发布，关闭=草稿" data-toast-on="已发布" data-toast-off="已下架"></button></td>
+                <td class="actions"><a href="solution-detail.html">详情</a><a href="solution-edit.html">编辑</a></td>
+              </tr>
+              <tr>
+                <td><strong>企业办公弹性增配方案</strong><div class="cell-sub">笔记本、台式与一体机弹性增配…</div></td>
+                <td><span class="pill pill-info">企业办公</span></td>
+                <td>2026-07-08 14:00</td>
+                <td><button type="button" class="toggle on" role="switch" aria-checked="true" title="开启=已发布，关闭=草稿" data-toast-on="已发布" data-toast-off="已下架"></button></td>
+                <td class="actions"><a href="solution-detail.html">详情</a><a href="solution-edit.html">编辑</a></td>
+              </tr>
+              <tr>
+                <td><strong>医疗科室终端租赁</strong><div class="cell-sub">科室终端与打印设备统一运维…</div></td>
+                <td><span class="pill pill-info">医疗健康</span></td>
+                <td>2026-06-28 09:00</td>
+                <td><button type="button" class="toggle on" role="switch" aria-checked="true" title="开启=已发布，关闭=草稿" data-toast-on="已发布" data-toast-off="已下架"></button></td>
+                <td class="actions"><a href="solution-detail.html">详情</a><a href="solution-edit.html">编辑</a></td>
+              </tr>
+              <tr>
+                <td><strong>企业 IT 全场景租赁方案</strong><div class="cell-sub">首页左侧主方案卡片 · 覆盖六大行业…</div></td>
+                <td><span class="pill">全场景</span></td>
+                <td>2026-06-01 09:00</td>
+                <td><button type="button" class="toggle on" role="switch" aria-checked="true" title="开启=已发布，关闭=草稿" data-toast-on="已发布" data-toast-off="已下架"></button></td>
+                <td class="actions"><a href="solution-detail.html">详情</a><a href="solution-edit.html">编辑</a></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </main>
+    </div>
+  </div>
+  <div class="toast" id="toast"></div>
+  <script src="nav.js"></script>
+  <script src="ops.js"></script>
+</body>
+</html>

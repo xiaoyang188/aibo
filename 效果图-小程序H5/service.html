@@ -18,6 +18,10 @@
             <div class="service-hero-desc">企业租赁专属服务 · 工作日 9:00–18:00</div>
           </div>
 
+          <div class="service-context" id="serviceContext" hidden>
+            正在咨询提交单 <strong class="font-en" id="serviceContextId"></strong>
+          </div>
+
           <div class="hotline-card">
             <div class="hotline-label">企业租赁热线</div>
             <div class="hotline-number font-en">400-888-6688</div>
@@ -62,7 +66,7 @@
               费用与结算方式
               <svg class="menu-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg>
             </a>
-            <a href="articles.html" class="menu-item">
+            <a href="articles.html?tab=help" class="menu-item">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
               服务覆盖区域
               <svg class="menu-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg>
@@ -106,5 +110,16 @@
     </div>
   </div>
   <script src="app.js"></script>
+  <script>
+    (function () {
+      var params = new URLSearchParams(location.search);
+      if (params.get('from') !== 'submission' || !params.get('id')) return;
+      var ctx = document.getElementById('serviceContext');
+      var idEl = document.getElementById('serviceContextId');
+      if (!ctx || !idEl) return;
+      idEl.textContent = params.get('id');
+      ctx.hidden = false;
+    })();
+  </script>
 </body>
 </html>

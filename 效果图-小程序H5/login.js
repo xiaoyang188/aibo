@@ -16,6 +16,13 @@
   }
 
   function finishLogin() {
+    if (window.MpApp && window.MpApp.setUser) {
+      window.MpApp.setUser({
+        nickname: '微信用户',
+        phone: '13812346688',
+        id: 'U20260720'
+      });
+    }
     toast('登录成功');
     setTimeout(function () {
       location.href = 'mine.html';

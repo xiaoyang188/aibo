@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8">
@@ -27,38 +27,222 @@
       <main class="main-content">
         <div class="page-header">
           <div>
-            <h1>线索跟进</h1>
-            <p class="subtitle" id="leadSub">深圳某某科技 · 王经理 · 138****8001</p>
+            <h1>线索跟进 <span class="font-en" id="leadNo" style="font-size:0.65em;color:var(--text-muted);">LZ202607200015</span></h1>
+            <p class="subtitle" id="leadSub">深圳某某科技 · 王经理 · 138****8001 · 状态：<span class="pill pill-warn" id="statusPill">待跟进</span></p>
           </div>
           <div class="page-header-actions">
             <a href="leads.html" class="btn btn-outline">返回</a>
-            <button type="button" class="btn btn-primary" id="btnSave">保存跟进</button>
+            <button type="button" class="btn btn-outline" id="btnInvalid">标记无效</button>
           </div>
         </div>
-        <form class="form-panel" onsubmit="return false;">
-          <div class="form-grid">
-            <label>跟进状态
-              <select><option>待跟进</option><option selected>跟进中</option><option>已转化</option><option>无效</option></select>
-            </label>
-            <label>下次跟进时间<input type="datetime-local" value="2026-07-21T10:00"></label>
-            <label class="full">跟进备注
-              <textarea rows="5" placeholder="记录沟通内容">客户意向激光机 2 台，已约明日回访确认装机地址。</textarea>
-            </label>
+
+        <div class="detail-cards">
+          <div class="form-panel">
+            <h3 class="panel-title">意向信息</h3>
+            <div class="kv-grid">
+              <div><span>来源</span><strong>小程序 · 清单提交</strong></div>
+              <div><span>提交时间</span><strong class="td-mono">2026-07-20 10:15</strong></div>
+              <div><span>客户公司</span><strong>深圳某某科技有限公司</strong></div>
+              <div><span>联系人</span><strong>王经理 · 138-0013-8001</strong></div>
+              <div><span>意向区域</span><strong>深圳</strong></div>
+              <div><span>关联客户</span><strong>王经理 · 138-0013-8001</strong></div>
+            </div>
           </div>
-        </form>
+
+          <div class="card">
+            <div style="padding:14px 18px;border-bottom:1px solid var(--border);">
+              <h3 class="panel-title" style="margin:0;">意向设备清单</h3>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>机型</th>
+                    <th>数量</th>
+                    <th>参考月租</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>HP LaserJet Pro M404dn</td>
+                    <td class="td-mono">2</td>
+                    <td class="td-mono">¥299/台/月</td>
+                  </tr>
+                  <tr>
+                    <td>Canon imageRUNNER 2625i</td>
+                    <td class="td-mono">1</td>
+                    <td class="td-mono">¥580/台/月</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div style="padding:10px 18px;font-size:13px;color:var(--text-muted);border-top:1px solid var(--border);">
+              参考月租合计 <strong class="font-en">¥1,178</strong>/月 · 最终以签约合同为准
+            </div>
+          </div>
+
+          <form class="form-panel" onsubmit="return false;" id="panelBiz">
+            <h3 class="panel-title">① 关联商务</h3>
+            <p style="font-size:13px;color:var(--text-muted);margin-bottom:14px;">先指定负责跟进的商务人员，再记录沟通与上传合同。</p>
+            <div class="form-grid">
+              <label>选择商务
+                <select id="bizSelect">
+                  <option value="">请选择商务人员</option>
+                  <option value="SW-001">李商务 · 138-0013-8820 · 深圳</option>
+                  <option value="SW-002">王商务 · 137-8890-5521 · 广州</option>
+                  <option value="SW-003">张商务 · 136-7788-9033 · 东莞/惠州</option>
+                  <option value="SW-004">陈商务 · 135-6622-1180 · 佛山</option>
+                  <option value="SW-005">刘商务 · 188-0099-3344 · 珠海</option>
+                </select>
+              </label>
+              <label>负责区域
+                <input type="text" id="bizRegion" readonly placeholder="选择商务后自动带出" value="">
+              </label>
+            </div>
+            <div class="form-actions">
+              <button type="button" class="btn btn-primary" id="btnBiz">确认关联商务</button>
+            </div>
+          </form>
+
+          <form class="form-panel" onsubmit="return false;" id="panelFollow">
+            <h3 class="panel-title">② 跟进记录</h3>
+            <div class="form-grid">
+              <label>跟进状态
+                <select id="followStatus">
+                  <option selected>待跟进</option>
+                  <option>跟进中</option>
+                  <option disabled>已签合同</option>
+                  <option>无效线索</option>
+                </select>
+              </label>
+              <label>下次跟进时间<input type="datetime-local" value="2026-07-21T10:00"></label>
+              <label class="full">跟进备注
+                <textarea rows="4" placeholder="记录沟通内容">客户意向激光机 2 台，已约明日确认装机地址与租期。</textarea>
+              </label>
+            </div>
+            <div class="form-actions">
+              <button type="button" class="btn btn-outline" id="btnSave">保存跟进</button>
+            </div>
+          </form>
+
+          <form class="form-panel" onsubmit="return false;" id="panelContract">
+            <h3 class="panel-title">③ 上传合同（签约转化）</h3>
+            <p style="font-size:13px;color:var(--text-muted);margin-bottom:14px;">上传已签合同后，线索变为「已签合同」，并<strong>自动生成正式订单（待装机）</strong>进入订单列表；用户端「我的提交」同步为「已签合同」。</p>
+            <div class="upload-box">
+              <input type="file" accept="image/*,.pdf" id="contractFile">
+              <div class="upload-hint">支持 PDF / 图片 · 签约完成后再上传</div>
+            </div>
+            <div class="form-grid" style="margin-top:14px;">
+              <label>合同编号<input type="text" id="contractNo" class="field-auto-code font-en" readonly placeholder="上传合同时自动生成"></label>
+              <label>签约日期<input type="date" id="signDate" value="2026-07-20"></label>
+              <label>确认月租合计（元/月）<input type="number" id="monthlyRent" value="1178"></label>
+              <label>租期（月）
+                <select id="leaseMonths">
+                  <option>12</option>
+                  <option selected>24</option>
+                  <option>36</option>
+                </select>
+              </label>
+            </div>
+            <div class="form-actions">
+              <button type="button" class="btn btn-primary" id="btnContract">上传合同并转入订单</button>
+            </div>
+          </form>
+
+          <div class="form-panel" id="convertedPanel" style="display:none;">
+            <h3 class="panel-title">转化结果</h3>
+            <div class="kv-grid">
+              <div><span>线索状态</span><strong>已签合同</strong></div>
+              <div><span>关联订单</span><strong><a href="order-detail.html?action=proof&no=ORD-20260720-0099" class="btn-link font-en" id="linkedOrder">ORD-20260720-0099</a></strong></div>
+              <div><span>订单状态</span><strong>待装机</strong></div>
+              <div><span>转化时间</span><strong class="td-mono" id="convertTime">2026-07-20 16:20</strong></div>
+            </div>
+            <div class="form-actions">
+              <a href="orders.html" class="btn btn-primary">前往订单列表</a>
+            </div>
+          </div>
+        </div>
       </main>
     </div>
   </div>
   <div class="toast" id="toast"></div>
   <script src="nav.js"></script>
+  <script src="layout.js"></script>
   <script src="ops.js"></script>
   <script>
-    var c = new URLSearchParams(location.search).get('company');
-    if (c) document.getElementById('leadSub').textContent = decodeURIComponent(c);
-    document.getElementById('btnSave').onclick = function () {
-      AiboOps.toast('跟进记录已保存');
-      setTimeout(function () { location.href = 'leads.html'; }, 700);
-    };
+    (function () {
+      var bizMap = {
+        'SW-001': '深圳',
+        'SW-002': '广州',
+        'SW-003': '东莞 · 惠州',
+        'SW-004': '佛山',
+        'SW-005': '珠海'
+      };
+      var p = new URLSearchParams(location.search);
+      var lead = p.get('lead') || 'LZ202607200015';
+      var signed = p.get('signed') === '1';
+
+      document.getElementById('leadNo').textContent = lead;
+      var company = p.get('company');
+      if (company) {
+        document.getElementById('leadSub').childNodes[0].textContent = decodeURIComponent(company) + ' · 状态：';
+      }
+
+      var bizSelect = document.getElementById('bizSelect');
+      bizSelect.addEventListener('change', function () {
+        document.getElementById('bizRegion').value = bizMap[bizSelect.value] || '';
+      });
+
+      function setSignedUI() {
+        document.getElementById('statusPill').textContent = '已签合同';
+        document.getElementById('statusPill').className = 'pill pill-success';
+        document.getElementById('followStatus').value = '已签合同';
+        document.getElementById('followStatus').disabled = true;
+        document.getElementById('btnInvalid').style.display = 'none';
+        document.getElementById('panelBiz').style.opacity = '0.55';
+        document.getElementById('panelFollow').style.opacity = '0.55';
+        document.getElementById('panelContract').style.display = 'none';
+        document.getElementById('convertedPanel').style.display = 'block';
+      }
+
+      if (signed) setSignedUI();
+
+      AiboOps.bindAutoCode(document.getElementById('contractNo'), function () {
+        return AiboOps.autoNo('HT');
+      });
+
+      document.getElementById('btnBiz').onclick = function () {
+        if (!bizSelect.value) {
+          AiboOps.toast('请先选择商务人员');
+          return;
+        }
+        document.getElementById('followStatus').value = '跟进中';
+        document.getElementById('statusPill').textContent = '跟进中';
+        AiboOps.toast('商务已关联：' + bizSelect.options[bizSelect.selectedIndex].text.split(' · ')[0]);
+      };
+
+      document.getElementById('btnSave').onclick = function () {
+        AiboOps.toast('跟进记录已保存');
+      };
+
+      document.getElementById('btnInvalid').onclick = function () {
+        document.getElementById('followStatus').value = '无效线索';
+        AiboOps.toast('已标记为无效线索');
+        setTimeout(function () { location.href = 'leads.html'; }, 700);
+      };
+
+      document.getElementById('btnContract').onclick = function () {
+        if (!bizSelect.value) {
+          AiboOps.toast('请先关联商务，再上传合同');
+          return;
+        }
+        AiboOps.toast('合同已上传，订单已生成（待装机）');
+        setSignedUI();
+        setTimeout(function () {
+          location.href = 'orders.html';
+        }, 1000);
+      };
+    })();
   </script>
 </body>
 </html>

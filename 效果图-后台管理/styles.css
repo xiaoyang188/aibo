@@ -2282,6 +2282,11 @@ button.toggle {
   color: var(--accent);
 }
 
+.api-method.put {
+  background: #E8EEF6;
+  color: var(--brand);
+}
+
 .api-note {
   margin-top: 16px;
   padding: 16px 18px;
@@ -2435,6 +2440,14 @@ a.btn-link:hover { text-decoration: underline; }
 }
 
 .form-field-hint a:hover { text-decoration: underline; }
+
+.field-auto-code,
+input.field-auto-code[readonly],
+textarea.field-auto-code[readonly] {
+  background: var(--main-bg);
+  color: var(--text-muted);
+  cursor: not-allowed;
+}
 
 .form-actions {
   margin-top: 16px;

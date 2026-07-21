@@ -18,174 +18,265 @@
     </div>
   </div>
 
+  <!--
+    主头部导航（官网纯展示）
+    · 结构：Logo | 导航链接 | 在线咨询 CTA
+    · 导航项（仅以下两项，全部）：首页、关于矮萝卜
+    · 当前页：对应 <a> 加 class="active" → 橙色字重 + 链接下方短下划线
+    · 页头底边：.site-header 全宽 2px 橙色分隔线（与 active 下划线呼应）
+    · 各页面切换 active 到当前栏目即可；无对应栏目时不设 active
+  -->
   <header class="site-header">
-    <div class="header-inner">
+    <div class="header-inner header-inner--clean">
       <a href="01-首页.html" class="logo">
         <div class="logo-mark">矮</div>
         <div><span>矮萝卜</span><span class="logo-sub">企业 IT 租赁</span></div>
       </a>
-      <div class="header-search">
-        <input type="search" placeholder="搜索设备型号，如 MacBook、LaserJet…" aria-label="搜索设备">
-        <button type="button">搜索</button>
-      </div>
-      <nav class="nav-main">
+      <nav class="nav-main" aria-label="主导航">
+        <!-- 当前页：首页 -->
         <a href="01-首页.html" class="active">首页</a>
-        <a href="02-列表页.html">短租设备</a>
         <a href="04-单页面.html">关于矮萝卜</a>
       </nav>
+      <!-- 右侧 CTA，非导航项 -->
       <div class="header-actions">
-        <div class="header-hotline">
-          <span>咨询热线</span>
-          <strong>400-888-6688</strong>
-        </div>
-        <a href="03-表单页.html" class="btn btn-primary">线上咨询</a>
+        <a href="03-表单页.html" class="btn btn-primary btn-consult">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+          在线咨询
+        </a>
       </div>
     </div>
   </header>
 
-  <!-- 轮播（后台可维护广告位） -->
-  <section class="hero-carousel">
-    <div class="carousel-wrap">
-      <div class="carousel-main" id="heroCarousel">
-        <div class="carousel-slide active">
-          <div class="slide-inner">
-            <h2>企业 IT 设备 · 免押金租赁</h2>
-            <p>笔记本、台式机、打印机按需租用，即租即用，全程运维，降低企业固定资产压力。</p>
-            <a href="03-表单页.html" class="btn btn-primary btn-lg">立即咨询</a>
-          </div>
-        </div>
-        <div class="carousel-slide">
-          <div class="slide-inner">
-            <h2>A3 办公打印 · 按印量结算</h2>
-            <p>复印机、激光一体机含耗材配送与上门维护，分支机构统一管控，财务一张月结单。</p>
-            <a href="03-表单页.html" class="btn btn-primary btn-lg">咨询打印方案</a>
-          </div>
-        </div>
-        <div class="carousel-slide">
-          <div class="slide-inner">
-            <h2>批量部署 · 48 小时到位</h2>
-            <p>新员工入职、项目扩编、办公室搬迁——设备快速到位，随团队弹性增配。</p>
-            <a href="02-列表页.html" class="btn btn-primary btn-lg">浏览设备目录</a>
-          </div>
+  <!-- 轮播 Banner -->
+  <section class="hero-banner">
+    <div class="hero-banner-inner" id="heroCarousel">
+      <div class="hero-slide active">
+        <div class="hero-copy">
+          <p class="hero-eyebrow">企业 IT 租赁服务</p>
+          <h1>免押金租赁 · 即租即用</h1>
+          <p class="hero-line">笔记本、台式机、打印机按需租用</p>
+          <p class="hero-line">全程运维，降低企业固定资产压力</p>
+          <a href="03-表单页.html" class="btn btn-primary btn-lg">咨询详情</a>
+          <p class="hero-note">诚信提示：仅面向合法企业租赁</p>
         </div>
       </div>
-      <div class="carousel-dots" id="carouselDots" aria-label="轮播指示">
-        <button type="button" class="carousel-dot active" aria-label="第 1 张"></button>
-        <button type="button" class="carousel-dot" aria-label="第 2 张"></button>
-        <button type="button" class="carousel-dot" aria-label="第 3 张"></button>
+      <div class="hero-slide">
+        <div class="hero-copy">
+          <p class="hero-eyebrow">A3 办公打印</p>
+          <h1>按印量结算 · 含耗材配送</h1>
+          <p class="hero-line">复印机、激光一体机上门维护</p>
+          <p class="hero-line">分支机构统一管控，财务一张月结单</p>
+          <a href="03-表单页.html" class="btn btn-primary btn-lg">咨询打印方案</a>
+          <p class="hero-note">诚信提示：仅面向合法企业租赁</p>
+        </div>
       </div>
+      <div class="hero-slide">
+        <div class="hero-copy">
+          <p class="hero-eyebrow">批量部署</p>
+          <h1>48 小时到位 · 弹性增配</h1>
+          <p class="hero-line">新员工入职、项目扩编、办公室搬迁</p>
+          <p class="hero-line">设备快速到位，随团队弹性增减</p>
+          <a href="03-表单页.html" class="btn btn-primary btn-lg">咨询详情</a>
+          <p class="hero-note">诚信提示：仅面向合法企业租赁</p>
+        </div>
+      </div>
+    </div>
+    <div class="carousel-dots" id="carouselDots" aria-label="轮播指示">
+      <button type="button" class="carousel-dot active" aria-label="第 1 张"></button>
+      <button type="button" class="carousel-dot" aria-label="第 2 张"></button>
+      <button type="button" class="carousel-dot" aria-label="第 3 张"></button>
     </div>
   </section>
 
-  <!-- 服务承诺 -->
-  <section class="service-strip">
-    <div class="service-strip-inner">
-      <div class="service-item">
-        <div class="service-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div>
-        <div><h4>免押租赁</h4><p>企业认证后可申请免押金</p></div>
-      </div>
-      <div class="service-item">
-        <div class="service-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg></div>
-        <div><h4>一台起租</h4><p>灵活配置，按需增减</p></div>
-      </div>
-      <div class="service-item">
-        <div class="service-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg></div>
-        <div><h4>租期灵活</h4><p>按月续租，随时退租换机</p></div>
-      </div>
-      <div class="service-item">
-        <div class="service-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg></div>
-        <div><h4>无忧保修</h4><p>4 小时上门，专业技术支持</p></div>
-      </div>
-    </div>
-  </section>
-
-  <!-- 热销设备（纯展示 · 无价格） -->
-  <section class="section">
+  <!-- 服务优势四卡 -->
+  <section class="feature-cards">
     <div class="container">
-      <div class="section-head">
-        <h2>热销设备</h2>
-        <a href="02-列表页.html" class="more">查看全部 →</a>
-      </div>
-      <div class="product-grid">
-        <a href="05-产品详情.html?name=MacBook%20Pro%2014" class="product-card">
-          <div class="product-img"><svg width="56" height="42" viewBox="0 0 56 42" fill="none"><rect x="4" y="2" width="48" height="32" rx="3" stroke="#333" stroke-width="1.5"/><path d="M0 36h56v4H0z" fill="#333" opacity=".12"/></svg></div>
-          <div class="product-body">
-            <div class="product-name">MacBook Pro 14" M3 Pro</div>
-            <div class="product-spec">18GB · 512GB · 深空灰</div>
-            <span class="product-action">查看详情 →</span>
+      <div class="feature-cards-grid">
+        <div class="feature-card">
+          <div class="feature-card-icon"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg></div>
+          <div>
+            <h3>免押租赁</h3>
+            <p>企业认证后可申请免押金</p>
+            <p>降低资金占用与审批成本</p>
           </div>
-        </a>
-        <a href="05-产品详情.html?name=ThinkPad%20X1%20Carbon" class="product-card">
-          <div class="product-img"><svg width="56" height="42" viewBox="0 0 56 42" fill="none"><rect x="4" y="2" width="48" height="32" rx="3" stroke="#333" stroke-width="1.5"/></svg></div>
-          <div class="product-body">
-            <div class="product-name">ThinkPad X1 Carbon Gen 11</div>
-            <div class="product-spec">16GB · 512GB · 黑色</div>
-            <span class="product-action">查看详情 →</span>
+        </div>
+        <div class="feature-card">
+          <div class="feature-card-icon"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg></div>
+          <div>
+            <h3>一台起租</h3>
+            <p>灵活配置，按需增减</p>
+            <p>匹配项目周期与编制变化</p>
           </div>
-        </a>
-        <a href="05-产品详情.html?name=ThinkCentre%20M90t" class="product-card">
-          <div class="product-img"><svg width="48" height="48" viewBox="0 0 48 48" fill="none"><rect x="8" y="6" width="32" height="24" rx="2" stroke="#333" stroke-width="1.5"/></svg></div>
-          <div class="product-body">
-            <div class="product-name">ThinkCentre M90t</div>
-            <div class="product-spec">i7 · 16GB · 512GB SSD</div>
-            <span class="product-action">查看详情 →</span>
+        </div>
+        <div class="feature-card">
+          <div class="feature-card-icon"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg></div>
+          <div>
+            <h3>租期灵活</h3>
+            <p>按月续租，随时退租换机</p>
+            <p>支持批量扩容与结业回收</p>
           </div>
-        </a>
-        <a href="05-产品详情.html?name=HP%20LaserJet%20Pro%20M428" class="product-card">
-          <div class="product-img"><svg width="52" height="44" viewBox="0 0 52 44" fill="none"><rect x="6" y="4" width="40" height="28" rx="2" stroke="#333" stroke-width="1.5"/></svg></div>
-          <div class="product-body">
-            <div class="product-name">HP LaserJet Pro M428</div>
-            <div class="product-spec">激光 · 打印/复印/扫描</div>
-            <span class="product-action">查看详情 →</span>
+        </div>
+        <div class="feature-card">
+          <div class="feature-card-icon"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg></div>
+          <div>
+            <h3>无忧保修</h3>
+            <p>4 小时上门，专业技术支持</p>
+            <p>全国多仓配货，响应更快</p>
           </div>
-        </a>
-        <a href="05-产品详情.html?name=iPad%20Pro%2012.9" class="product-card">
-          <div class="product-img"><svg width="36" height="48" viewBox="0 0 36 48" fill="none"><rect x="2" y="2" width="32" height="44" rx="4" stroke="#333" stroke-width="1.5"/></svg></div>
-          <div class="product-body">
-            <div class="product-name">iPad Pro 12.9" M2</div>
-            <div class="product-spec">256GB · Wi-Fi</div>
-            <span class="product-action">查看详情 →</span>
-          </div>
-        </a>
+        </div>
       </div>
     </div>
   </section>
 
-  <!-- A3 办公打印设备 -->
-  <section class="section">
+  <!-- 横向广告位（后台可维护） -->
+  <section class="ad-slot ad-slot--banner">
     <div class="container">
-      <div class="section-head">
-        <h2>A3 办公打印设备</h2>
-        <a href="02-列表页.html" class="more">更多打印设备 →</a>
-      </div>
-      <div class="product-grid">
-        <a href="05-产品详情.html?name=Canon%20imageRUNNER%202625" class="product-card">
-          <div class="product-img"><svg width="52" height="44" viewBox="0 0 52 44" fill="none"><rect x="6" y="4" width="40" height="28" rx="2" stroke="#333" stroke-width="1.5"/></svg></div>
-          <div class="product-body">
-            <div class="product-name">Canon imageRUNNER 2625</div>
-            <div class="product-spec">A3 · 复印/打印/扫描</div>
-            <span class="product-action">查看详情 →</span>
+      <div class="ad-banner ad-banner--peek" id="adBannerTop" data-ad-carousel data-ad-peek>
+        <button type="button" class="ad-banner-arrow ad-banner-arrow--prev is-hidden" aria-label="上一张">‹</button>
+        <div class="ad-banner-viewport">
+          <div class="ad-banner-track">
+            <div class="ad-banner-slide" data-ad-slide>
+              <div class="ad-banner-inner ad-banner-inner--1">
+                <h3>AI 智能教育</h3>
+                <div class="ad-banner-actions">
+                  <a href="03-表单页.html" class="ad-btn ad-btn--primary">融资咨询</a>
+                  <a href="04-单页面.html" class="ad-btn ad-btn--ghost">了解更多</a>
+                </div>
+              </div>
+            </div>
+            <div class="ad-banner-slide" data-ad-slide>
+              <div class="ad-banner-inner ad-banner-inner--2">
+                <h3>校园云打印</h3>
+                <div class="ad-banner-actions">
+                  <a href="03-表单页.html" class="ad-btn ad-btn--primary">方案咨询</a>
+                  <a href="04-单页面.html" class="ad-btn ad-btn--ghost">了解更多</a>
+                </div>
+              </div>
+            </div>
+            <div class="ad-banner-slide" data-ad-slide>
+              <div class="ad-banner-inner ad-banner-inner--3">
+                <h3>A3 办公打印</h3>
+                <div class="ad-banner-actions">
+                  <a href="03-表单页.html" class="ad-btn ad-btn--primary">咨询详情</a>
+                  <a href="04-单页面.html" class="ad-btn ad-btn--ghost">了解更多</a>
+                </div>
+              </div>
+            </div>
           </div>
-        </a>
-        <a href="05-产品详情.html?name=HP%20LaserJet%20Pro%20M428" class="product-card">
-          <div class="product-img"><svg width="52" height="44" viewBox="0 0 52 44" fill="none"><rect x="6" y="4" width="40" height="28" rx="2" stroke="#333" stroke-width="1.5"/></svg></div>
-          <div class="product-body">
-            <div class="product-name">HP LaserJet Pro M428</div>
-            <div class="product-spec">A4 · 激光多功能</div>
-            <span class="product-action">查看详情 →</span>
-          </div>
-        </a>
+        </div>
+        <button type="button" class="ad-banner-arrow ad-banner-arrow--next" aria-label="下一张">›</button>
       </div>
     </div>
   </section>
 
-  <!-- 合作客户 · 双行无限滚动 Logo 墙 -->
-  <section class="trust-section">
+  <!-- 视频广告位 ×2（后台可维护） -->
+  <section class="ad-slot ad-slot--video">
+    <div class="container">
+      <div class="ad-video-stack">
+        <div class="ad-video">
+          <div class="ad-video-media ad-video-media--network" role="img" aria-label="服务网络视频广告位">
+            <button type="button" class="ad-video-play" aria-label="播放视频">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+            </button>
+            <span class="ad-video-hint">视频将在预览时播放</span>
+          </div>
+          <div class="ad-video-caption">服务网络 · 全国多仓配货</div>
+          <div class="ad-video-bar" aria-hidden="true">
+            <span class="ad-video-bar-play"></span>
+            <span class="ad-video-bar-time">0:00 / 0:00</span>
+            <span class="ad-video-bar-track"></span>
+          </div>
+        </div>
+        <div class="ad-video">
+          <div class="ad-video-media ad-video-media--strength" role="img" aria-label="企业实力视频广告位">
+            <button type="button" class="ad-video-play" aria-label="播放视频">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+            </button>
+            <span class="ad-video-hint">视频将在预览时播放</span>
+          </div>
+          <div class="ad-video-caption">企业实力</div>
+          <div class="ad-video-bar" aria-hidden="true">
+            <span class="ad-video-bar-play"></span>
+            <span class="ad-video-bar-time">0:00 / 0:00</span>
+            <span class="ad-video-bar-track"></span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 全场景行业解决方案 -->
+  <section class="solutions-section">
+    <div class="container">
+      <div class="solutions-header">
+        <h2>全场景行业解决方案</h2>
+        <p>覆盖智慧教育、企业办公、医疗健康、生产制造、政务机关、连锁零售</p>
+      </div>
+      <div class="solutions-layout">
+        <a href="06-方案列表页.html" class="solution-featured">
+          <div class="solution-featured-content">
+            <h3>企业 IT 全场景租赁方案</h3>
+            <p>覆盖智慧教育、企业办公、医疗健康、生产制造、政务机关、连锁零售等多行业场景</p>
+            <span class="btn btn-outline solution-featured-btn">查看更多</span>
+          </div>
+          <div class="solution-featured-scene" aria-hidden="true">
+            <div class="solution-scene" data-solution-scene="全场景" data-scene-size="lg"></div>
+          </div>
+        </a>
+        <div class="solutions-grid">
+          <a href="07-方案详情页.html?name=%E6%99%BA%E6%85%A7%E6%95%99%E8%82%B2" class="solution-card">
+            <div class="solution-card-head">
+              <h4>智慧教育</h4>
+              <p>机房批量短租、校园云打印与结业回收</p>
+            </div>
+            <div class="solution-card-scene solution-scene" data-solution-scene="智慧教育" data-scene-size="sm" aria-hidden="true"></div>
+          </a>
+          <a href="07-方案详情页.html?name=%E4%BC%81%E4%B8%9A%E5%8A%9E%E5%85%AC" class="solution-card">
+            <div class="solution-card-head">
+              <h4>企业办公</h4>
+              <p>笔记本、台式与一体机弹性增配</p>
+            </div>
+            <div class="solution-card-scene solution-scene" data-solution-scene="企业办公" data-scene-size="sm" aria-hidden="true"></div>
+          </a>
+          <a href="07-方案详情页.html?name=%E5%8C%BB%E7%96%97%E5%81%A5%E5%BA%B7" class="solution-card">
+            <div class="solution-card-head">
+              <h4>医疗健康</h4>
+              <p>科室终端与打印设备统一运维</p>
+            </div>
+            <div class="solution-card-scene solution-scene" data-solution-scene="医疗健康" data-scene-size="sm" aria-hidden="true"></div>
+          </a>
+          <a href="07-方案详情页.html?name=%E7%94%9F%E4%BA%A7%E5%88%B6%E9%80%A0" class="solution-card">
+            <div class="solution-card-head">
+              <h4>生产制造</h4>
+              <p>产线终端与质检工位快速部署</p>
+            </div>
+            <div class="solution-card-scene solution-scene" data-solution-scene="生产制造" data-scene-size="sm" aria-hidden="true"></div>
+          </a>
+          <a href="07-方案详情页.html?name=%E6%94%BF%E5%8A%A1%E6%9C%BA%E5%85%B3" class="solution-card">
+            <div class="solution-card-head">
+              <h4>政务机关</h4>
+              <p>合规采购流程与专属售后响应</p>
+            </div>
+            <div class="solution-card-scene solution-scene" data-solution-scene="政务机关" data-scene-size="sm" aria-hidden="true"></div>
+          </a>
+          <a href="07-方案详情页.html?name=%E8%BF%9E%E9%94%81%E9%9B%B6%E5%94%AE" class="solution-card">
+            <div class="solution-card-head">
+              <h4>连锁零售</h4>
+              <p>门店开业设备包与快速换机</p>
+            </div>
+            <div class="solution-card-scene solution-scene" data-solution-scene="连锁零售" data-scene-size="sm" aria-hidden="true"></div>
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 合作客户（暂隐藏） -->
+  <section class="trust-section is-hidden">
     <div class="trust-header">
       <h2>来自全球 10000+ 家企业信赖</h2>
       <p>服务超过上百家上市公司及大型企业</p>
     </div>
-
     <div class="trust-marquee">
       <div class="trust-marquee-row">
         <div class="trust-marquee-track">
@@ -225,7 +316,6 @@
           </div>
         </div>
       </div>
-
       <div class="trust-marquee-row reverse">
         <div class="trust-marquee-track">
           <div class="trust-marquee-set">
@@ -267,6 +357,30 @@
     </div>
   </section>
 
+  <!-- 页脚上方横向广告位 -->
+  <section class="ad-slot ad-slot--banner ad-slot--pre-footer">
+    <div class="container">
+      <div class="ad-banner ad-banner--wide" id="adBannerFooter" data-ad-carousel>
+        <button type="button" class="ad-banner-arrow ad-banner-arrow--prev" aria-label="上一张">‹</button>
+        <div class="ad-banner-viewport">
+          <div class="ad-banner-slide active" data-ad-slide>
+            <div class="ad-banner-inner ad-banner-inner--supply">
+              <h3>供应链工厂等硬件展示</h3>
+              <a href="04-单页面.html" class="ad-btn ad-btn--ghost">了解更多</a>
+            </div>
+          </div>
+          <div class="ad-banner-slide" data-ad-slide>
+            <div class="ad-banner-inner ad-banner-inner--supply-2">
+              <h3>全国仓储与交付网络</h3>
+              <a href="04-单页面.html" class="ad-btn ad-btn--ghost">了解更多</a>
+            </div>
+          </div>
+        </div>
+        <button type="button" class="ad-banner-arrow ad-banner-arrow--next" aria-label="下一张">›</button>
+      </div>
+    </div>
+  </section>
+
   <div class="footer-consult-bar">
     <div class="footer-consult-inner">
       <div>
@@ -279,17 +393,12 @@
 
   <footer class="site-footer">
     <div class="container">
-      <div class="footer-grid">
-        <div class="footer-brand">
-          <div class="logo"><div class="logo-mark">矮</div><span>矮萝卜</span></div>
-          <p>专注企业 IT 设备租赁。官网为产品展示，不含在线交易；报价与方案请通过线上咨询或电话沟通。</p>
-        </div>
+      <div class="footer-grid footer-grid--ref">
         <div class="footer-col">
-          <h4>新手指南</h4>
+          <h4>热门板块</h4>
           <ul>
-            <li><a href="04-单页面.html">租赁流程</a></li>
-            <li><a href="04-单页面.html">常见问题</a></li>
-            <li><a href="04-单页面.html">设备验收标准</a></li>
+            <li><a href="01-首页.html">首页</a></li>
+            <li><a href="06-方案列表页.html">行业方案</a></li>
           </ul>
         </div>
         <div class="footer-col">
@@ -301,6 +410,18 @@
           </ul>
         </div>
         <div class="footer-col">
+          <h4>关于我们</h4>
+          <ul>
+            <li><a href="04-单页面.html">公司介绍</a></li>
+            <li><a href="04-单页面.html">租赁流程</a></li>
+            <li><a href="04-单页面.html">常见问题</a></li>
+          </ul>
+        </div>
+        <div class="footer-brand footer-brand--center">
+          <div class="logo"><div class="logo-mark">矮</div><span>矮萝卜</span></div>
+          <p>专注企业 IT 设备租赁。官网为品牌展示，不含在线交易；报价与方案请通过线上咨询或电话沟通。</p>
+        </div>
+        <div class="footer-col footer-contact">
           <h4>联系我们</h4>
           <div class="footer-hotline-box">
             <span class="footer-phone-label">品牌官方咨询电话</span>
@@ -316,6 +437,7 @@
       </div>
     </div>
   </footer>
+  <script src="assets/solution-scenes.js"></script>
   <script src="assets/site.js"></script>
 </body>
 </html>
