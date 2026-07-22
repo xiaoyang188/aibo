@@ -1,0 +1,21 @@
+{
+  "name": "aibo",
+  "private": true,
+  "packageManager": "pnpm@9.15.0",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "dev:web": "pnpm --filter @aibo/web dev",
+    "dev:admin": "pnpm --filter @aibo/admin dev",
+    "dev:api": "pnpm --filter @aibo/server dev",
+    "build": "turbo run build",
+    "lint": "turbo run lint",
+    "typecheck": "turbo run typecheck",
+    "clean": "turbo run clean"
+  },
+  "devDependencies": {
+    "turbo": "^2.3.3",
+    "typescript": "^5.7.2"
+  }
+}

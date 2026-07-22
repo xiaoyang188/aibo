@@ -1,8 +1,8 @@
 # -*- coding: utf-8 -*-
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent
-TARGET = next(p for p in ROOT.iterdir() if p.is_dir() and (p / 'index.html').exists() and (p / 'list.html').exists())
+ROOT = Path(__file__).resolve().parent.parent
+TARGET = ROOT / 'prototypes' / 'web-pc'
 
 def nav(active='home'):
     pages = {

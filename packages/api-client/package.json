@@ -1,0 +1,20 @@
+{
+  "name": "@aibo/api-client",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "clean": "node -e \"process.exit(0)\""
+  },
+  "dependencies": {
+    "@aibo/constants": "workspace:*",
+    "@aibo/shared-types": "workspace:*"
+  },
+  "devDependencies": {
+    "typescript": "^5.7.2"
+  }
+}

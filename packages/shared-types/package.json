@@ -1,0 +1,16 @@
+{
+  "name": "@aibo/shared-types",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "clean": "node -e \"process.exit(0)\""
+  },
+  "devDependencies": {
+    "typescript": "^5.7.2"
+  }
+}

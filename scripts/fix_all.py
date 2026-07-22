@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 from pathlib import Path
 
-admin = Path(r"d:/Desktop/aibo/效果图-后台管理")
+admin = Path(r"d:/Desktop/aibo/prototypes/admin")
 logout_footer = '<a href="login.html" style="color:#9AA8B8;text-decoration:none;">退出登录</a>'
 for p in admin.glob("*.html"):
     if p.name == "login.html":
@@ -22,7 +22,7 @@ for n in ["_wire_actions.py", "_patch_nav.py"]:
         f.unlink()
         print("rm", n)
 
-pc = Path(r"d:/Desktop/aibo/效果图-官网PC")
+pc = Path(r"d:/Desktop/aibo/prototypes/web-pc")
 (pc / "list.html").write_text(
     '<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8">'
     '<title>短租服务</title><script>location.replace("02-列表页.html");</script>'

@@ -1,0 +1,167 @@
+lockfileVersion: '9.0'
+
+settings:
+  autoInstallPeers: true
+  excludeLinksFromLockfile: false
+
+importers:
+
+  .:
+    devDependencies:
+      turbo:
+        specifier: ^2.3.3
+        version: 2.10.5
+      typescript:
+        specifier: ^5.7.2
+        version: 5.9.3
+
+  apps/admin:
+    dependencies:
+      '@aibo/api-client':
+        specifier: workspace:*
+        version: link:../../packages/api-client
+      '@aibo/constants':
+        specifier: workspace:*
+        version: link:../../packages/constants
+      '@aibo/shared-types':
+        specifier: workspace:*
+        version: link:../../packages/shared-types
+      '@aibo/ui-tokens':
+        specifier: workspace:*
+        version: link:../../packages/ui-tokens
+
+  apps/mp:
+    dependencies:
+      '@aibo/constants':
+        specifier: workspace:*
+        version: link:../../packages/constants
+      '@aibo/shared-types':
+        specifier: workspace:*
+        version: link:../../packages/shared-types
+
+  apps/web:
+    dependencies:
+      '@aibo/api-client':
+        specifier: workspace:*
+        version: link:../../packages/api-client
+      '@aibo/constants':
+        specifier: workspace:*
+        version: link:../../packages/constants
+      '@aibo/shared-types':
+        specifier: workspace:*
+        version: link:../../packages/shared-types
+      '@aibo/ui-tokens':
+        specifier: workspace:*
+        version: link:../../packages/ui-tokens
+
+  packages/api-client:
+    dependencies:
+      '@aibo/constants':
+        specifier: workspace:*
+        version: link:../constants
+      '@aibo/shared-types':
+        specifier: workspace:*
+        version: link:../shared-types
+    devDependencies:
+      typescript:
+        specifier: ^5.7.2
+        version: 5.9.3
+
+  packages/constants:
+    devDependencies:
+      typescript:
+        specifier: ^5.7.2
+        version: 5.9.3
+
+  packages/shared-types:
+    devDependencies:
+      typescript:
+        specifier: ^5.7.2
+        version: 5.9.3
+
+  packages/ui-tokens:
+    devDependencies:
+      typescript:
+        specifier: ^5.7.2
+        version: 5.9.3
+
+  server:
+    dependencies:
+      '@aibo/constants':
+        specifier: workspace:*
+        version: link:../packages/constants
+      '@aibo/shared-types':
+        specifier: workspace:*
+        version: link:../packages/shared-types
+
+packages:
+
+  '@turbo/darwin-64@2.10.5':
+    resolution: {integrity: sha512-ENvPwy3x5yS7MwNYHeWjqOBXkwIMp39Pd+/zXC6PoiNzF8EIvvLZOZZ+ny6L9x4WgS5vxUii2LM5gM+zjPdnWw==, tarball: https://registry.npmmirror.com/@turbo/darwin-64/-/darwin-64-2.10.5.tgz}
+    cpu: [x64]
+    os: [darwin]
+
+  '@turbo/darwin-arm64@2.10.5':
+    resolution: {integrity: sha512-rqROo9zsF/P9RqsdtbLD1nFJicjSrYyvQ9kNJC38AbxA3pAs6VAlATvtvOFx7bqOv6vicf20SP9kF33avJjy2w==, tarball: https://registry.npmmirror.com/@turbo/darwin-arm64/-/darwin-arm64-2.10.5.tgz}
+    cpu: [arm64]
+    os: [darwin]
+
+  '@turbo/linux-64@2.10.5':
+    resolution: {integrity: sha512-RoSSiNFUxi27zLJuM9F6GyWWjHgLch9t6nwD6K0FkXRirZkTLlzIj6IhFnK8H9++nefLtdFqylE4vGjZAv6AAA==, tarball: https://registry.npmmirror.com/@turbo/linux-64/-/linux-64-2.10.5.tgz}
+    cpu: [x64]
+    os: [linux]
+
+  '@turbo/linux-arm64@2.10.5':
+    resolution: {integrity: sha512-4ZComcpzmHGmVynQqvvi+iZOSq/tBvY1SltXB8g4NZRsrA01W8E+yRL8RNM+PLoyWsrCnJa8xa+DkWkv+xg4iQ==, tarball: https://registry.npmmirror.com/@turbo/linux-arm64/-/linux-arm64-2.10.5.tgz}
+    cpu: [arm64]
+    os: [linux]
+
+  '@turbo/windows-64@2.10.5':
+    resolution: {integrity: sha512-eL2Iyj4DbMINq1Sr1w0iAi6nAiZOF16KSlRGwCJpVh+IWZeY33MAsLHVOBMj1xoFtncVJXclCVpTPL2nBoYkFg==, tarball: https://registry.npmmirror.com/@turbo/windows-64/-/windows-64-2.10.5.tgz}
+    cpu: [x64]
+    os: [win32]
+
+  '@turbo/windows-arm64@2.10.5':
+    resolution: {integrity: sha512-sog+wP+8YSJrdWZ/rUJg8xghVTrwoG+BrSlDQpnK5fzSgJHn1INRWXbVWRH0d3vX8dBI01E3yxXRre9Dn+OXQA==, tarball: https://registry.npmmirror.com/@turbo/windows-arm64/-/windows-arm64-2.10.5.tgz}
+    cpu: [arm64]
+    os: [win32]
+
+  turbo@2.10.5:
+    resolution: {integrity: sha512-07Y/C7OUp23l4P92PJoYtFNbHjLhftrZH5Ce7dbczS4kX2Re+wtbXvZLoxn/pUtzgsQaRCBaRuZPJp4zmAn0WQ==, tarball: https://registry.npmmirror.com/turbo/-/turbo-2.10.5.tgz}
+    hasBin: true
+
+  typescript@5.9.3:
+    resolution: {integrity: sha512-jl1vZzPDinLr9eUt3J/t7V6FgNEw9QjvBPdysz9KfQDD41fQrC2Y4vKQdiaUpFT4bXlb1RHhLpp8wtm6M5TgSw==, tarball: https://registry.npmmirror.com/typescript/-/typescript-5.9.3.tgz}
+    engines: {node: '>=14.17'}
+    hasBin: true
+
+snapshots:
+
+  '@turbo/darwin-64@2.10.5':
+    optional: true
+
+  '@turbo/darwin-arm64@2.10.5':
+    optional: true
+
+  '@turbo/linux-64@2.10.5':
+    optional: true
+
+  '@turbo/linux-arm64@2.10.5':
+    optional: true
+
+  '@turbo/windows-64@2.10.5':
+    optional: true
+
+  '@turbo/windows-arm64@2.10.5':
+    optional: true
+
+  turbo@2.10.5:
+    optionalDependencies:
+      '@turbo/darwin-64': 2.10.5
+      '@turbo/darwin-arm64': 2.10.5
+      '@turbo/linux-64': 2.10.5
+      '@turbo/linux-arm64': 2.10.5
+      '@turbo/windows-64': 2.10.5
+      '@turbo/windows-arm64': 2.10.5
+
+  typescript@5.9.3: {}

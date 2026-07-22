@@ -1,0 +1,16 @@
+{
+  "name": "@aibo/mp",
+  "version": "0.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "echo \"TODO: 微信开发者工具打开 apps/mp\"",
+    "build": "echo \"skip: @aibo/mp scaffold pending\"",
+    "lint": "echo \"skip\"",
+    "typecheck": "echo \"skip\"",
+    "clean": "node -e \"process.exit(0)\""
+  },
+  "dependencies": {
+    "@aibo/constants": "workspace:*",
+    "@aibo/shared-types": "workspace:*"
+  }
+}

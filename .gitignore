@@ -6,3 +6,15 @@ _ppt_media/
 *.pptx
 *.pyc
 skills-lock.json
+
+# Node / monorepo
+node_modules/
+dist/
+.turbo/
+*.tsbuildinfo
+
+# 本地私密台账与密钥（ops/accounts/local/ 仅本机保留）
+ops/accounts/local/*
+!ops/accounts/local/.gitkeep
+ops/accounts/**/*.env
+ops/accounts/**/credentials.*

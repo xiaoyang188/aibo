@@ -1,0 +1,21 @@
+{
+  "name": "@aibo/server",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "echo \"TODO: midway dev\"",
+    "build": "echo \"skip: @aibo/server scaffold pending\"",
+    "start": "echo \"TODO: node bootstrap.js\"",
+    "lint": "echo \"skip\"",
+    "typecheck": "echo \"skip\"",
+    "clean": "node -e \"process.exit(0)\""
+  },
+  "dependencies": {
+    "@aibo/constants": "workspace:*",
+    "@aibo/shared-types": "workspace:*"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

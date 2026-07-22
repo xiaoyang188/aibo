@@ -1,0 +1,13 @@
+:root {
+  --aibo-accent: #c94c1a;
+  --aibo-accent-hover: #a83d14;
+  --aibo-brand: #0e4b6e;
+  --aibo-ink: #12141a;
+  --aibo-ink-2: #5c616b;
+  --aibo-ink-3: #9ca3af;
+  --aibo-paper: #f4f2ee;
+  --aibo-paper-2: #e8e5df;
+  --aibo-surface: #ffffff;
+  --aibo-font-cn: 'Noto Sans SC', sans-serif;
+  --aibo-font-en: 'DM Sans', sans-serif;
+}
