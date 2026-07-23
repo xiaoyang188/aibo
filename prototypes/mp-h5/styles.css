@@ -336,17 +336,25 @@ button { font: inherit; }
   gap: var(--space-sm);
   min-height: var(--nav-bar-h);
 }
+.home-brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  flex: 1;
+}
+.home-logo {
+  height: 22px;
+  width: auto;
+  display: block;
+  flex-shrink: 0;
+  object-fit: contain;
+}
 .home-greet-sub {
   font-size: 13px;
   color: var(--text-muted);
   margin: 0;
-}
-.home-greet-title {
-  font-family: var(--font-en);
-  font-size: 22px;
-  font-weight: 700;
-  letter-spacing: -0.03em;
-  margin-top: var(--space-xs);
+  white-space: nowrap;
 }
 .home-loc {
   display: inline-flex;
@@ -1131,6 +1139,38 @@ button { font: inherit; }
 .form-input:focus { border-color: var(--primary); }
 
 .form-input::placeholder { color: var(--text-muted); }
+
+.form-radio-group {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.form-radio {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text);
+  cursor: pointer;
+}
+
+.form-radio:has(input:checked) {
+  border-color: var(--primary);
+  background: var(--primary-light, rgba(14, 75, 110, 0.06));
+  color: var(--primary);
+}
+
+.form-radio input {
+  width: auto;
+  margin: 0;
+  accent-color: var(--primary);
+}
 
 .form-tip {
   font-size: 12px;

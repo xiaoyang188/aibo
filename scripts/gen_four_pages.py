@@ -254,10 +254,17 @@ def page03():
   <div class="form-panel">
     <h2 style="font-size:22px;margin-bottom:24px">预约租赁顾问</h2>
     <form action="#" method="post">
-      <label for="company">公司名称</label><input id="company" name="company" type="text" required placeholder="请输入公司全称">
-      <label for="name">联系人姓名</label><input id="name" name="name" type="text" required placeholder="您的姓名">
-      <label for="phone">手机号码</label><input id="phone" name="phone" type="tel" required placeholder="11 位手机号">
-      <label for="note">需求说明（选填）</label><textarea id="note" name="note" placeholder="机型、数量、租期、城市等"></textarea>
+      <label for="name">如何称呼您</label><input id="name" name="name" type="text" required placeholder="请输入您的称呼">
+      <label for="contact">联系方式</label><input id="contact" name="contact" type="tel" required placeholder="手机号码或其他联系方式">
+      <label for="city">企业所在城市</label><input id="city" name="city" type="text" required placeholder="请输入企业所在城市">
+      <label>企业每个月打印量</label>
+      <div style="display:flex;flex-wrap:wrap;gap:12px 18px;margin:8px 0 16px;">
+        <label style="font-weight:500;"><input type="radio" name="printVolume" value="5-10包纸" required> 5-10包纸</label>
+        <label style="font-weight:500;"><input type="radio" name="printVolume" value="10-20包纸"> 10-20包纸</label>
+        <label style="font-weight:500;"><input type="radio" name="printVolume" value="20-30包纸"> 20-30包纸</label>
+        <label style="font-weight:500;"><input type="radio" name="printVolume" value="30包纸以上"> 30包纸以上</label>
+      </div>
+      <label for="industryNeed">企业所属行业及需求</label><textarea id="industryNeed" name="industryNeed" placeholder="所属行业、设备类型或租赁需求（选填）"></textarea>
       <button type="submit" class="btn btn-primary btn-lg" style="width:100%">提交申请</button>
     </form>
   </div>
