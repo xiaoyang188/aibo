@@ -17,15 +17,18 @@ importers:
 
   apps/admin:
     dependencies:
+      '@aibo/api-client':
+        specifier: workspace:*
+        version: link:../../packages/api-client
+      '@aibo/constants':
+        specifier: workspace:*
+        version: link:../../packages/constants
       '@aibo/shared-types':
         specifier: workspace:*
         version: link:../../packages/shared-types
       '@aibo/ui-tokens':
         specifier: workspace:*
         version: link:../../packages/ui-tokens
-      '@ant-design/icons-vue':
-        specifier: ^7.0.1
-        version: 7.0.1(vue@3.5.40(typescript@5.7.3))
       ant-design-vue:
         specifier: ^4.2.6
         version: 4.2.6(vue@3.5.40(typescript@5.7.3))
@@ -43,10 +46,10 @@ importers:
         specifier: ^5.2.1
         version: 5.2.4(vite@6.4.3(@types/node@20.19.43))(vue@3.5.40(typescript@5.7.3))
       typescript:
-        specifier: ^5.7.2
+        specifier: ~5.7.2
         version: 5.7.3
       vite:
-        specifier: ^6.0.5
+        specifier: ^6.0.7
         version: 6.4.3(@types/node@20.19.43)
       vue-tsc:
         specifier: ^2.2.0
@@ -75,6 +78,25 @@ importers:
       '@aibo/ui-tokens':
         specifier: workspace:*
         version: link:../../packages/ui-tokens
+      dompurify:
+        specifier: ^3.4.12
+        version: 3.4.12
+      vue:
+        specifier: ^3.5.13
+        version: 3.5.40(typescript@5.7.3)
+    devDependencies:
+      '@vitejs/plugin-vue':
+        specifier: ^5.2.1
+        version: 5.2.4(vite@6.4.3(@types/node@20.19.43))(vue@3.5.40(typescript@5.7.3))
+      typescript:
+        specifier: ~5.7.2
+        version: 5.7.3
+      vite:
+        specifier: ^6.0.7
+        version: 6.4.3(@types/node@20.19.43)
+      vue-tsc:
+        specifier: ^2.2.0
+        version: 2.2.12(typescript@5.7.3)
 
   packages/api-client:
     dependencies:
@@ -125,7 +147,7 @@ importers:
         specifier: ^3.4.0
         version: 3.4.2
       '@midwayjs/upload':
-        specifier: ^3.20.0
+        specifier: ^3.20.24
         version: 3.20.24
       '@midwayjs/validate':
         specifier: ^3.20.0
@@ -715,6 +737,9 @@ packages:
   '@types/supertest@2.0.16':
     resolution: {integrity: sha512-6c2ogktZ06tr2ENoZivgm7YnprnhYE4ZoXGMY+oA7IuAf17M8FWvujXZGmxLv8y0PTyts4x5A+erSwVUFA8XSg==, tarball: https://registry.npmmirror.com/@types/supertest/-/supertest-2.0.16.tgz}
 
+  '@types/trusted-types@2.0.7':
+    resolution: {integrity: sha512-ScaPdn1dQczgbl0QFTeTOmVHFULt394XJgOQNoyVhZ6r2vLnMLJfBPd53SB52T/3G36VI1/g2MZaX0cwDuXsfw==, tarball: https://registry.npmmirror.com/@types/trusted-types/-/trusted-types-2.0.7.tgz}
+
   '@vitejs/plugin-vue@5.2.4':
     resolution: {integrity: sha512-7Yx/SXSOcQq5HiiV3orevHUFn+pmMB4cgbEkDYgnkUWb0WfeQ/wa2yFv6D5ICiCQOVpjA7vYDXrC7AGO8yjDHA==, tarball: https://registry.npmmirror.com/@vitejs/plugin-vue/-/plugin-vue-5.2.4.tgz}
     engines: {node: ^18.0.0 || >=20.0.0}
@@ -999,6 +1024,9 @@ packages:
 
   dom-scroll-into-view@2.0.1:
     resolution: {integrity: sha512-bvVTQe1lfaUr1oFzZX80ce9KLDlZ3iU+XGNE/bz9HnGdklTieqsbmsLHe+rT2XWqopvL0PckkYqN7ksmm5pe3w==, tarball: https://registry.npmmirror.com/dom-scroll-into-view/-/dom-scroll-into-view-2.0.1.tgz}
+
+  dompurify@3.4.12:
+    resolution: {integrity: sha512-zQvGet8Z2sWbQhCmfFz/T5QWH2oBmjnqK3qvOjaqaNLrLEF912WamU+ohnTp0TCep/MFVHpdJuCZEdFOdTnEFg==, tarball: https://registry.npmmirror.com/dompurify/-/dompurify-3.4.12.tgz}
 
   dotenv@16.6.1:
     resolution: {integrity: sha512-uBq4egWHTcTt33a72vpSG0z3HnPuIl6NqYcTrKEg2azoEyl2hpW0zqlxysq2pK9HlDIHyHyakeYaYnSAwd8bow==, tarball: https://registry.npmmirror.com/dotenv/-/dotenv-16.6.1.tgz}
@@ -2250,6 +2278,9 @@ snapshots:
     dependencies:
       '@types/superagent': 4.1.14
 
+  '@types/trusted-types@2.0.7':
+    optional: true
+
   '@vitejs/plugin-vue@5.2.4(vite@6.4.3(@types/node@20.19.43))(vue@3.5.40(typescript@5.7.3))':
     dependencies:
       vite: 6.4.3(@types/node@20.19.43)
@@ -2564,6 +2595,10 @@ snapshots:
   dom-align@1.12.4: {}
 
   dom-scroll-into-view@2.0.1: {}
+
+  dompurify@3.4.12:
+    optionalDependencies:
+      '@types/trusted-types': 2.0.7
 
   dotenv@16.6.1: {}
 

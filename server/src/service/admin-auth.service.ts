@@ -9,14 +9,18 @@ import { BizError } from '../common/biz-error';
 import { ErrorCode } from '../common/error-codes';
 import {
   encryptPhone,
+  hashPassword,
   hashPhone,
+  isMobilePhone,
   maskPhone,
   newId,
+  verifyPassword,
 } from '../common/crypto';
 
 interface AdminRow extends RowDataPacket {
   id: string;
   phone_cipher: string;
+  password_hash: string | null;
   role: string;
   status: number;
 }
@@ -34,6 +38,26 @@ export class AdminAuthService {
 
   @Inject()
   redisService: RedisService;
+
+  private async issueLoginResult(input: {
+    userId: string;
+    role: string;
+    phone: string;
+  }) {
+    const tokens = await this.jwtService.issueTokenPair({
+      userId: input.userId,
+      type: 'admin',
+      role: input.role,
+    });
+    return {
+      tokens,
+      user: {
+        userId: input.userId,
+        role: input.role,
+        phoneMask: maskPhone(input.phone),
+      },
+    };
+  }
 
   async smsLogin(input: {
     phone: string;
@@ -60,7 +84,7 @@ export class AdminAuthService {
 
     const phoneHash = hashPhone(input.phone);
     const rows = await this.mysqlService.query<AdminRow[]>(
-      'SELECT id, phone_cipher, role, status FROM admin_user WHERE phone_hash = ? LIMIT 1',
+      'SELECT id, phone_cipher, password_hash, role, status FROM admin_user WHERE phone_hash = ? LIMIT 1',
       [phoneHash]
     );
 
@@ -82,20 +106,88 @@ export class AdminAuthService {
       role = rows[0].role || 'operator';
     }
 
-    const tokens = await this.jwtService.issueTokenPair({
-      userId,
-      type: 'admin',
-      role,
-    });
+    return this.issueLoginResult({ userId, role, phone: input.phone });
+  }
 
-    return {
-      tokens,
-      user: {
-        userId,
-        role,
-        phoneMask: maskPhone(input.phone),
-      },
+  async passwordLogin(input: {
+    phone: string;
+    password: string;
+    ip: string;
+  }): Promise<{ tokens: TokenPair; user: { userId: string; role: string; phoneMask: string } }> {
+    if (!isMobilePhone(input.phone) || !input.password) {
+      throw new BizError(ErrorCode.VALIDATION);
+    }
+
+    const lockKey = RedisKey.loginLockIp(input.ip || 'unknown');
+    if (await this.redisService.exists(lockKey)) {
+      throw new BizError(ErrorCode.RATE_LIMIT);
+    }
+
+    const phoneHash = hashPhone(input.phone);
+    const rows = await this.mysqlService.query<AdminRow[]>(
+      'SELECT id, phone_cipher, password_hash, role, status FROM admin_user WHERE phone_hash = ? LIMIT 1',
+      [phoneHash]
+    );
+
+    const fail = async () => {
+      const fails = await this.redisService.incr(`login:fail:ip:${input.ip || 'unknown'}`);
+      if (fails === 1) {
+        await this.redisService.expire(`login:fail:ip:${input.ip || 'unknown'}`, 900);
+      }
+      if (fails >= 5) {
+        await this.redisService.setex(lockKey, 900, '1');
+      }
+      throw new BizError(ErrorCode.LOGIN_FAILED);
     };
+
+    if (!rows.length || rows[0].status !== 1 || !rows[0].password_hash) {
+      await fail();
+    }
+
+    const admin = rows[0];
+    if (!verifyPassword(input.password, admin.password_hash as string)) {
+      await fail();
+    }
+
+    return this.issueLoginResult({
+      userId: admin.id,
+      role: admin.role || 'operator',
+      phone: input.phone,
+    });
+  }
+
+  /** 创建或更新后台账号密码（运维种子用） */
+  async upsertAdminWithPassword(input: {
+    phone: string;
+    password: string;
+    role?: string;
+  }) {
+    if (!isMobilePhone(input.phone) || !input.password) {
+      throw new BizError(ErrorCode.VALIDATION);
+    }
+    const phoneHash = hashPhone(input.phone);
+    const passwordHash = hashPassword(input.password);
+    const role = input.role || 'admin';
+    const rows = await this.mysqlService.query<AdminRow[]>(
+      'SELECT id FROM admin_user WHERE phone_hash = ? LIMIT 1',
+      [phoneHash]
+    );
+    if (rows.length) {
+      await this.mysqlService.execute(
+        `UPDATE admin_user
+         SET password_hash = ?, role = ?, status = 1, phone_cipher = ?, updated_at = NOW()
+         WHERE id = ?`,
+        [passwordHash, role, encryptPhone(input.phone), rows[0].id]
+      );
+      return { userId: rows[0].id, created: false };
+    }
+    const userId = newId('adm');
+    await this.mysqlService.execute(
+      `INSERT INTO admin_user (id, phone_cipher, phone_hash, password_hash, role, status)
+       VALUES (?, ?, ?, ?, ?, 1)`,
+      [userId, encryptPhone(input.phone), phoneHash, passwordHash, role]
+    );
+    return { userId, created: true };
   }
 
   async me(userId: string) {

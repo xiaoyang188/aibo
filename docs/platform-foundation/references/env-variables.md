@@ -53,8 +53,9 @@
 
 | 变量 | 必填 | 示例 | 说明 |
 |------|------|------|------|
-| `WECHAT_APP_ID` | 是 | `wx...` | |
-| `WECHAT_APP_SECRET` | 是 | `***` | 仅服务端 |
+| `WECHAT_MODE` | 是 | `test` / `prod` | test 不调微信正式 API |
+| `WECHAT_APP_ID` | prod 是 | `wx...` | |
+| `WECHAT_APP_SECRET` | prod 是 | `***` | 仅服务端 |
 
 ---
 
@@ -76,10 +77,13 @@
 
 | 变量 | 必填 | 示例 | 说明 |
 |------|------|------|------|
-| `OSS_REGION` | 是 | `oss-cn-hangzhou` | 与 ECS 同地域 |
-| `OSS_BUCKET` | 是 | `aibo-prod` | 私有读写 |
-| `OSS_ACCESS_KEY_ID` | 是 | `LT...` | |
-| `OSS_ACCESS_KEY_SECRET` | 是 | `***` | |
+| `OSS_MODE` | 是 | `test` / `prod` | test=本地盘模拟 |
+| `OSS_LOCAL_ROOT` | test 否 | `.data/oss` | 相对 `server/` 的落盘目录 |
+| `PUBLIC_API_BASE` | test 否 | `http://127.0.0.1:7001` | 本地签名下载 URL 前缀 |
+| `OSS_REGION` | prod 是 | `oss-cn-hangzhou` | 与 ECS 同地域 |
+| `OSS_BUCKET` | prod 是 | `aibo-prod` | 私有读写 |
+| `OSS_ACCESS_KEY_ID` | prod 是 | `LT...` | |
+| `OSS_ACCESS_KEY_SECRET` | prod 是 | `***` | |
 | `OSS_UPLOAD_MAX_MB` | 否 | `10` | 上传大小限制 |
 
 ---
@@ -108,6 +112,8 @@
 | 变量 | local | test | prod |
 |------|-------|------|------|
 | `SMS_MODE` | test | test | **prod** |
+| `WECHAT_MODE` | test | test | **prod** |
+| `OSS_MODE` | test | test | **prod** |
 | `CAPTCHA_MODE` | test | test | **prod** |
 | `JWT_SECRET` | 本地 | 独立 | **独立** |
 | 数据库 | 可本地 Docker | test 库 | **prod 库** |

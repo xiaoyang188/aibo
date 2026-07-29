@@ -44,12 +44,14 @@ pnpm install && pnpm build
 
 ## 奠基期验收清单
 
-- [ ] 双轨登录跑通（小程序微信 + 后台短信）
-- [ ] OSS 上传 / 私有读签名 URL 跑通
-- [ ] 短信发码 / 校验跑通（含限流）
-- [ ] `/admin/*` 未登录 → 401；mp token 访问 admin → 403
-- [ ] 全链路 requestId 日志
-- [ ] health 含 DB + Redis
-- [ ] `.env.example` 完整，生产密钥未进 Git
-- [ ] 本目录 6 份规范已定稿
-- [ ] **业务接口 0 个**（严格零业务）
+- [x] 双轨登录跑通（小程序微信 + 后台短信，`*_MODE=test`）
+- [x] OSS 上传 / 私有读签名 URL 跑通（`OSS_MODE=test` 本地盘）
+- [x] 短信发码 / 校验跑通（含限流）
+- [x] `/admin/*` 未登录 → 401；mp token 访问 admin → 403
+- [x] 全链路 requestId 日志
+- [x] health 含 DB + Redis
+- [x] `.env.example` 完整，生产密钥未进 Git
+- [x] 本目录 6 份规范已定稿
+- [x] **业务接口 0 个**（严格零业务）
+
+> 仍可后补：prod 真短信 / 真微信 / 真阿里云 OSS；官网与小程序业务页。

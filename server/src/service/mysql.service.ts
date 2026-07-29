@@ -23,6 +23,7 @@ export class MysqlService {
       user: this.mysqlConfig.user,
       password: this.mysqlConfig.password,
       database: this.mysqlConfig.database,
+      charset: 'utf8mb4',
       waitForConnections: true,
       connectionLimit: 10,
     });

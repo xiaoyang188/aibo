@@ -1,0 +1,73 @@
+.page {
+  padding: 48rpx 40rpx 80rpx;
+}
+
+.hero {
+  display: flex;
+  flex-direction: column;
+  gap: 16rpx;
+  margin-bottom: 48rpx;
+}
+
+.brand-logo {
+  height: 44rpx;
+  width: 240rpx;
+  margin-bottom: 8rpx;
+}
+
+.brand {
+  color: var(--aibo-brand);
+  font-size: 24rpx;
+  letter-spacing: 0.12em;
+}
+
+.title {
+  font-size: 48rpx;
+  font-weight: 700;
+}
+
+.desc {
+  color: var(--aibo-ink-2);
+  font-size: 28rpx;
+}
+
+.card {
+  background: #fff;
+  padding: 28rpx 32rpx;
+  margin-bottom: 24rpx;
+  border: 1rpx solid rgba(18, 20, 26, 0.08);
+}
+
+.label {
+  display: block;
+  color: var(--aibo-ink-2);
+  font-size: 24rpx;
+  margin-bottom: 8rpx;
+}
+
+.value {
+  font-size: 28rpx;
+  word-break: break-all;
+}
+
+.value.ok {
+  color: #1f6b4a;
+}
+
+.value.bad {
+  color: #9b2c2c;
+}
+
+.btn {
+  margin-top: 24rpx;
+  background: var(--aibo-accent);
+  color: #fff;
+  border-radius: 4rpx;
+  font-size: 30rpx;
+}
+
+.btn.ghost {
+  background: transparent;
+  color: var(--aibo-brand);
+  border: 1rpx solid rgba(14, 75, 110, 0.35);
+}

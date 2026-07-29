@@ -1,0 +1,337 @@
+import {
+  Controller,
+  Get,
+  Post,
+  Put,
+  Body,
+  Inject,
+  Query,
+  Param,
+} from '@midwayjs/core';
+import { Context } from '@midwayjs/koa';
+import { Rule, RuleType } from '@midwayjs/validate';
+import { ok } from '../common/api-response';
+import { AuthMiddleware } from '../middleware/auth.middleware';
+import { CmsService } from '../service/cms.service';
+
+class StatusDTO {
+  @Rule(RuleType.number().valid(0, 1).required())
+  status: number;
+}
+
+@Controller('/v1/admin/cms', { middleware: [AuthMiddleware] })
+export class CmsController {
+  @Inject()
+  ctx: Context;
+
+  @Inject()
+  cmsService: CmsService;
+
+  // 行业分类
+  @Get('/solution-categories')
+  async listSolutionCategories() {
+    return ok(
+      { list: await this.cmsService.listSolutionCategories() },
+      this.ctx.requestId
+    );
+  }
+
+  @Get('/solution-categories/:id')
+  async getSolutionCategory(@Param('id') id: string) {
+    return ok(
+      await this.cmsService.getSolutionCategory(id),
+      this.ctx.requestId
+    );
+  }
+
+  @Post('/solution-categories')
+  async createSolutionCategory(@Body() body: any) {
+    return ok(
+      await this.cmsService.saveSolutionCategory(null, body || {}),
+      this.ctx.requestId
+    );
+  }
+
+  @Put('/solution-categories/:id')
+  async updateSolutionCategory(@Param('id') id: string, @Body() body: any) {
+    return ok(
+      await this.cmsService.saveSolutionCategory(id, body || {}),
+      this.ctx.requestId
+    );
+  }
+
+  @Post('/solution-categories/:id/status')
+  async setSolutionCategoryStatus(
+    @Param('id') id: string,
+    @Body() body: StatusDTO
+  ) {
+    return ok(
+      await this.cmsService.setSolutionCategoryStatus(id, body.status),
+      this.ctx.requestId
+    );
+  }
+
+  // 方案
+  @Get('/solutions')
+  async listSolutions(
+    @Query('categoryId') categoryId?: string,
+    @Query('status') status?: string,
+    @Query('keyword') keyword?: string,
+    @Query('page') page?: string,
+    @Query('pageSize') pageSize?: string
+  ) {
+    return ok(
+      await this.cmsService.listSolutions({
+        categoryId,
+        status: status === '0' || status === '1' ? Number(status) : undefined,
+        keyword,
+        page: page ? Number(page) : 1,
+        pageSize: pageSize ? Number(pageSize) : 20,
+      }),
+      this.ctx.requestId
+    );
+  }
+
+  @Get('/solutions/:id')
+  async getSolution(@Param('id') id: string) {
+    return ok(await this.cmsService.getSolution(id), this.ctx.requestId);
+  }
+
+  @Post('/solutions')
+  async createSolution(@Body() body: any) {
+    return ok(
+      await this.cmsService.saveSolution(null, body || {}),
+      this.ctx.requestId
+    );
+  }
+
+  @Put('/solutions/:id')
+  async updateSolution(@Param('id') id: string, @Body() body: any) {
+    return ok(
+      await this.cmsService.saveSolution(id, body || {}),
+      this.ctx.requestId
+    );
+  }
+
+  @Post('/solutions/:id/status')
+  async setSolutionStatus(@Param('id') id: string, @Body() body: StatusDTO) {
+    return ok(
+      await this.cmsService.setSolutionStatus(id, body.status),
+      this.ctx.requestId
+    );
+  }
+
+  // 广告
+  @Get('/ads')
+  async listAds(
+    @Query('slot') slot?: string,
+    @Query('status') status?: string,
+    @Query('keyword') keyword?: string,
+    @Query('page') page?: string,
+    @Query('pageSize') pageSize?: string
+  ) {
+    return ok(
+      await this.cmsService.listAds({
+        slot,
+        status: status === '0' || status === '1' ? Number(status) : undefined,
+        keyword,
+        page: page ? Number(page) : 1,
+        pageSize: pageSize ? Number(pageSize) : 20,
+      }),
+      this.ctx.requestId
+    );
+  }
+
+  @Get('/ads/:id')
+  async getAd(@Param('id') id: string) {
+    return ok(await this.cmsService.getAd(id), this.ctx.requestId);
+  }
+
+  @Post('/ads')
+  async createAd(@Body() body: any) {
+    return ok(await this.cmsService.saveAd(null, body || {}), this.ctx.requestId);
+  }
+
+  @Put('/ads/:id')
+  async updateAd(@Param('id') id: string, @Body() body: any) {
+    return ok(await this.cmsService.saveAd(id, body || {}), this.ctx.requestId);
+  }
+
+  @Post('/ads/:id/status')
+  async setAdStatus(@Param('id') id: string, @Body() body: StatusDTO) {
+    return ok(
+      await this.cmsService.setAdStatus(id, body.status),
+      this.ctx.requestId
+    );
+  }
+
+  // 文章
+  @Get('/articles')
+  async listArticles(
+    @Query('category') category?: string,
+    @Query('status') status?: string,
+    @Query('keyword') keyword?: string,
+    @Query('page') page?: string,
+    @Query('pageSize') pageSize?: string
+  ) {
+    return ok(
+      await this.cmsService.listArticles({
+        category,
+        status: status === '0' || status === '1' ? Number(status) : undefined,
+        keyword,
+        page: page ? Number(page) : 1,
+        pageSize: pageSize ? Number(pageSize) : 20,
+      }),
+      this.ctx.requestId
+    );
+  }
+
+  @Get('/articles/:id')
+  async getArticle(@Param('id') id: string) {
+    return ok(await this.cmsService.getArticle(id), this.ctx.requestId);
+  }
+
+  @Post('/articles')
+  async createArticle(@Body() body: any) {
+    return ok(
+      await this.cmsService.saveArticle(null, body || {}),
+      this.ctx.requestId
+    );
+  }
+
+  @Put('/articles/:id')
+  async updateArticle(@Param('id') id: string, @Body() body: any) {
+    return ok(
+      await this.cmsService.saveArticle(id, body || {}),
+      this.ctx.requestId
+    );
+  }
+
+  @Post('/articles/:id/status')
+  async setArticleStatus(@Param('id') id: string, @Body() body: StatusDTO) {
+    return ok(
+      await this.cmsService.setArticleStatus(id, body.status),
+      this.ctx.requestId
+    );
+  }
+
+  // 单页
+  @Get('/pages')
+  async listPages(
+    @Query('status') status?: string,
+    @Query('keyword') keyword?: string,
+    @Query('page') page?: string,
+    @Query('pageSize') pageSize?: string
+  ) {
+    return ok(
+      await this.cmsService.listPages({
+        status: status === '0' || status === '1' ? Number(status) : undefined,
+        keyword,
+        page: page ? Number(page) : 1,
+        pageSize: pageSize ? Number(pageSize) : 20,
+      }),
+      this.ctx.requestId
+    );
+  }
+
+  @Get('/pages/:id')
+  async getPage(@Param('id') id: string) {
+    return ok(await this.cmsService.getPage(id), this.ctx.requestId);
+  }
+
+  @Post('/pages')
+  async createPage(@Body() body: any) {
+    return ok(
+      await this.cmsService.savePage(null, body || {}),
+      this.ctx.requestId
+    );
+  }
+
+  @Put('/pages/:id')
+  async updatePage(@Param('id') id: string, @Body() body: any) {
+    return ok(
+      await this.cmsService.savePage(id, body || {}),
+      this.ctx.requestId
+    );
+  }
+
+  @Post('/pages/:id/status')
+  async setPageStatus(@Param('id') id: string, @Body() body: StatusDTO) {
+    return ok(
+      await this.cmsService.setPageStatus(id, body.status),
+      this.ctx.requestId
+    );
+  }
+
+  // 站内信
+  @Get('/messages')
+  async listMessages(
+    @Query('status') status?: string,
+    @Query('keyword') keyword?: string,
+    @Query('page') page?: string,
+    @Query('pageSize') pageSize?: string
+  ) {
+    return ok(
+      await this.cmsService.listMessages({
+        status,
+        keyword,
+        page: page ? Number(page) : 1,
+        pageSize: pageSize ? Number(pageSize) : 20,
+      }),
+      this.ctx.requestId
+    );
+  }
+
+  @Get('/messages/:id')
+  async getMessage(@Param('id') id: string) {
+    return ok(await this.cmsService.getMessage(id), this.ctx.requestId);
+  }
+
+  @Post('/messages')
+  async createMessage(@Body() body: any) {
+    return ok(
+      await this.cmsService.saveMessage(null, body || {}),
+      this.ctx.requestId
+    );
+  }
+
+  @Put('/messages/:id')
+  async updateMessage(@Param('id') id: string, @Body() body: any) {
+    return ok(
+      await this.cmsService.saveMessage(id, body || {}),
+      this.ctx.requestId
+    );
+  }
+
+  @Post('/messages/:id/send')
+  async sendMessage(@Param('id') id: string) {
+    return ok(await this.cmsService.sendMessage(id), this.ctx.requestId);
+  }
+
+  // 反馈
+  @Get('/feedback')
+  async listFeedback(
+    @Query('status') status?: string,
+    @Query('keyword') keyword?: string,
+    @Query('page') page?: string,
+    @Query('pageSize') pageSize?: string
+  ) {
+    return ok(
+      await this.cmsService.listFeedback({
+        status,
+        keyword,
+        page: page ? Number(page) : 1,
+        pageSize: pageSize ? Number(pageSize) : 20,
+      }),
+      this.ctx.requestId
+    );
+  }
+
+  @Put('/feedback/:id')
+  async handleFeedback(@Param('id') id: string, @Body() body: any) {
+    return ok(
+      await this.cmsService.handleFeedback(id, body || {}),
+      this.ctx.requestId
+    );
+  }
+}

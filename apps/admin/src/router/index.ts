@@ -1,63 +1,37 @@
-import { createRouter, createWebHistory } from 'vue-router';
-import { isAuthenticated } from '@/stores/auth';
+import {
+  createRouter,
+  createWebHashHistory,
+  createWebHistory,
+} from 'vue-router';
 
+import { resetStaticRoutes } from '@vben/utils';
+
+import { createRouterGuard } from './guard';
+import { routes } from './routes';
+
+/**
+ *  @zh_CN 创建vue-router实例
+ */
 const router = createRouter({
-  history: createWebHistory(import.meta.env.BASE_URL),
-  routes: [
-    {
-      path: '/login',
-      name: 'login',
-      component: () => import('@/views/LoginView.vue'),
-      meta: { public: true },
-    },
-    {
-      path: '/',
-      component: () => import('@/layouts/AdminLayout.vue'),
-      children: [
-        {
-          path: '',
-          redirect: '/dashboard',
-        },
-        {
-          path: 'dashboard',
-          name: 'dashboard',
-          component: () => import('@/views/DashboardView.vue'),
-          meta: { title: '仪表盘' },
-        },
-        {
-          path: 'leads',
-          name: 'leads',
-          component: () => import('@/views/PlaceholderView.vue'),
-          meta: { title: '线索管理', placeholder: '线索模块占位，后续接入业务 API。' },
-        },
-        {
-          path: 'system',
-          name: 'system',
-          component: () => import('@/views/PlaceholderView.vue'),
-          meta: { title: '系统设置', placeholder: '系统模块占位，后续接入权限与配置。' },
-        },
-      ],
-    },
-    {
-      path: '/:pathMatch(.*)*',
-      redirect: '/dashboard',
-    },
-  ],
-});
-
-router.beforeEach((to) => {
-  if (to.meta.public) {
-    if (to.name === 'login' && isAuthenticated.value) {
-      return { name: 'dashboard' };
+  history:
+    import.meta.env.VITE_ROUTER_HISTORY === 'hash'
+      ? createWebHashHistory(import.meta.env.VITE_BASE)
+      : createWebHistory(import.meta.env.VITE_BASE),
+  // 应该添加到路由的初始路由列表。
+  routes,
+  scrollBehavior: (to, _from, savedPosition) => {
+    if (savedPosition) {
+      return savedPosition;
     }
-    return true;
-  }
-
-  if (!isAuthenticated.value) {
-    return { name: 'login', query: { redirect: to.fullPath } };
-  }
-
-  return true;
+    return to.hash ? { behavior: 'smooth', el: to.hash } : { left: 0, top: 0 };
+  },
+  // 是否应该禁止尾部斜杠。
+  // strict: true,
 });
 
-export default router;
+const resetRoutes = () => resetStaticRoutes(router, routes);
+
+// 创建路由守卫
+createRouterGuard(router);
+
+export { resetRoutes, router };

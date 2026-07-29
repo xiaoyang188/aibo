@@ -18,11 +18,22 @@ dist/
 server/.env
 **/.env
 !**/.env.example
+# Vben 公开环境配置（无密钥）可提交
+!apps/admin/.env
+!apps/admin/.env.development
+!apps/admin/.env.production
+!apps/admin/.env.analyze
+apps/admin/.env.local
+apps/admin/.env.*.local
 
 # 运行日志
 logs/
 **/logs/
 *.log
+
+# 本地 OSS 模拟存储
+server/.data/
+.data/
 
 # 本地私密台账与密钥（ops/accounts/local/ 仅本机保留）
 ops/accounts/local/*

@@ -1,6 +1,7 @@
 import { config as loadEnv } from 'dotenv';
 import { join } from 'path';
 import { MidwayConfig } from '@midwayjs/core';
+import { uploadWhiteList } from '@midwayjs/upload';
 
 // local / production 均从 server/.env 读取（勿提交 Git）
 loadEnv({ path: join(__dirname, '../../.env') });
@@ -26,5 +27,18 @@ export default {
       ? process.env.REDIS_PASSWORD.trim()
       : undefined,
     db: Number(process.env.REDIS_DB || 0),
+  },
+  oss: {
+    mode: process.env.OSS_MODE || 'test',
+    maxMb: Number(process.env.OSS_UPLOAD_MAX_MB || 10),
+    localRoot: process.env.OSS_LOCAL_ROOT || '.data/oss',
+    envPrefix: process.env.NODE_ENV || 'local',
+  },
+  upload: {
+    mode: 'file',
+    fileSize: `${Number(process.env.OSS_UPLOAD_MAX_MB || 10)}mb`,
+    whitelist: uploadWhiteList,
+    // 仅解析上传接口，避免任意 POST 被当成 multipart 写临时盘
+    match: /\/v1\/common\/upload/,
   },
 } as MidwayConfig;

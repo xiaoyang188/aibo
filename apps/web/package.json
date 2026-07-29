@@ -4,16 +4,25 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "echo \"TODO: vite (MPA)\"",
-    "build": "echo \"skip: @aibo/web scaffold pending\"",
+    "dev": "vite",
+    "build": "vue-tsc -b && vite build",
+    "preview": "vite preview",
     "lint": "echo \"skip\"",
-    "typecheck": "echo \"skip\"",
-    "clean": "node -e \"process.exit(0)\""
+    "typecheck": "vue-tsc -b --noEmit",
+    "clean": "node -e \"require('fs').rmSync('dist',{recursive:true,force:true})\""
   },
   "dependencies": {
     "@aibo/api-client": "workspace:*",
     "@aibo/constants": "workspace:*",
     "@aibo/shared-types": "workspace:*",
-    "@aibo/ui-tokens": "workspace:*"
+    "@aibo/ui-tokens": "workspace:*",
+    "dompurify": "^3.4.12",
+    "vue": "^3.5.13"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-vue": "^5.2.1",
+    "typescript": "~5.7.2",
+    "vite": "^6.0.7",
+    "vue-tsc": "^2.2.0"
   }
 }

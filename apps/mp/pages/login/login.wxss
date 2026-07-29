@@ -1,0 +1,50 @@
+.page {
+  padding: 48rpx 40rpx;
+}
+
+.hero {
+  margin-bottom: 48rpx;
+}
+
+.title {
+  display: block;
+  font-size: 40rpx;
+  font-weight: 700;
+  margin-bottom: 12rpx;
+}
+
+.desc {
+  color: var(--aibo-ink-2);
+  font-size: 26rpx;
+}
+
+.field {
+  margin-bottom: 32rpx;
+}
+
+.label {
+  display: block;
+  margin-bottom: 12rpx;
+  color: var(--aibo-ink-2);
+  font-size: 24rpx;
+}
+
+.input {
+  background: #fff;
+  padding: 20rpx 24rpx;
+  border: 1rpx solid rgba(18, 20, 26, 0.12);
+}
+
+.btn {
+  background: var(--aibo-accent);
+  color: #fff;
+  border-radius: 4rpx;
+}
+
+.tip {
+  display: block;
+  margin-top: 24rpx;
+  color: var(--aibo-ink-2);
+  font-size: 24rpx;
+  word-break: break-all;
+}

@@ -1,0 +1,15 @@
+{
+  "pages": [
+    "pages/index/index",
+    "pages/login/login"
+  ],
+  "window": {
+    "navigationBarTitleText": "矮萝卜",
+    "navigationBarBackgroundColor": "#0e4b6e",
+    "navigationBarTextStyle": "white",
+    "backgroundColor": "#f4f2ee",
+    "backgroundTextStyle": "dark"
+  },
+  "style": "v2",
+  "sitemapLocation": "sitemap.json"
+}

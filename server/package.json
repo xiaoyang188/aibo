@@ -9,6 +9,7 @@
     "@midwayjs/info": "^3.20.0",
     "@midwayjs/koa": "^3.20.0",
     "@midwayjs/logger": "^3.4.0",
+    "@midwayjs/upload": "^3.20.24",
     "@midwayjs/validate": "^3.20.0",
     "dotenv": "^16.4.7",
     "ioredis": "^5.4.2",
@@ -32,6 +33,8 @@
     "start": "cross-env NODE_ENV=production node ./bootstrap.js",
     "typecheck": "tsc --noEmit",
     "lint": "echo \"skip\"",
+    "seed:admin": "node ./scripts/seed-admin.mjs",
+    "seed:business": "node ./scripts/seed-business.mjs",
     "clean": "node -e \"require('fs').rmSync('dist',{recursive:true,force:true})\""
   }
 }

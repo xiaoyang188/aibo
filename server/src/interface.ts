@@ -16,6 +16,12 @@ declare module '@midwayjs/core' {
       password?: string;
       db: number;
     };
+    oss?: {
+      mode: string;
+      maxMb: number;
+      localRoot: string;
+      envPrefix: string;
+    };
   }
 }
 

@@ -1,0 +1,216 @@
+﻿<script lang="ts" setup>
+import type { VxeTableGridOptions } from '#/adapter/vxe-table';
+
+import { computed, ref } from 'vue';
+
+import { Page, useVbenDrawer } from '@vben/common-ui';
+
+import { Button, Tag, message } from 'ant-design-vue';
+
+import { useVbenForm } from '#/adapter/form';
+import { useVbenVxeGrid } from '#/adapter/vxe-table';
+import {
+  fetchMessage,
+  fetchMessages,
+  saveMessage,
+  sendMessage,
+} from '#/api';
+
+defineOptions({ name: 'MessagesPage' });
+
+const editing = ref<any>();
+const readOnly = computed(() => editing.value?.status === 'sent');
+const title = computed(() => {
+  if (!editing.value?.id) return '新建站内信';
+  return readOnly.value ? '查看站内信' : '编辑站内信';
+});
+
+const [Form, formApi] = useVbenForm({
+  commonConfig: { componentProps: { class: 'w-full' } },
+  layout: 'horizontal',
+  schema: [
+    {
+      component: 'Input',
+      fieldName: 'title',
+      label: '标题',
+      rules: 'required',
+    },
+    {
+      component: 'Select',
+      componentProps: {
+        class: 'w-full',
+        options: [
+          { label: '全部用户', value: 'all' },
+          { label: '订单用户', value: 'order_users' },
+        ],
+      },
+      defaultValue: 'all',
+      fieldName: 'audience',
+      label: '受众',
+    },
+    {
+      component: 'RichText',
+      componentProps: { height: 280 },
+      fieldName: 'content',
+      formItemClass: 'col-span-2',
+      label: '内容',
+    },
+  ],
+  showDefaultActions: false,
+  wrapperClass: 'grid-cols-1',
+});
+
+const [Drawer, drawerApi] = useVbenDrawer({
+  resizable: true,
+  async onConfirm() {
+    if (readOnly.value) {
+      await drawerApi.close();
+      return;
+    }
+    const { valid } = await formApi.validate();
+    if (!valid) return;
+    drawerApi.lock();
+    try {
+      const values = await formApi.getValues();
+      await saveMessage(editing.value?.id || null, values);
+      message.success(values.status === 'sent' ? '已发送' : '草稿已保存');
+      await drawerApi.close();
+      gridApi.query();
+    } finally {
+      drawerApi.unlock();
+    }
+  },
+  async onOpenChange(isOpen: boolean) {
+    if (!isOpen) {
+      editing.value = undefined;
+      formApi.resetForm();
+      return;
+    }
+    const data = drawerApi.getData<any>();
+    if (!data?.id) {
+      await formApi.setValues({ status: 'draft', audience: 'all' });
+      formApi.setState({
+        commonConfig: { componentProps: { class: 'w-full', disabled: false } },
+      });
+      drawerApi.setState({ confirmText: '保存', showCancelButton: true });
+      return;
+    }
+    drawerApi.lock();
+    try {
+      const detail = await fetchMessage(data.id);
+      editing.value = detail;
+      await formApi.setValues(detail);
+      const locked = detail.status === 'sent';
+      formApi.setState({
+        commonConfig: {
+          componentProps: { class: 'w-full', disabled: locked },
+        },
+      });
+      drawerApi.setState({
+        confirmText: locked ? '关闭' : '保存',
+        showCancelButton: !locked,
+      });
+    } finally {
+      drawerApi.unlock();
+    }
+  },
+});
+
+async function handleSend(row: any) {
+  await sendMessage(row.id);
+  message.success('已发送');
+  gridApi.query();
+}
+
+const [Grid, gridApi] = useVbenVxeGrid({
+  formOptions: {
+    schema: [
+      {
+        component: 'Select',
+        componentProps: {
+          allowClear: true,
+          options: [
+            { label: '草稿', value: 'draft' },
+            { label: '已发送', value: 'sent' },
+          ],
+          placeholder: '全部状态',
+        },
+        fieldName: 'status',
+        label: '状态',
+      },
+      {
+        component: 'Input',
+        componentProps: { allowClear: true, placeholder: '标题' },
+        fieldName: 'keyword',
+        label: '关键词',
+      },
+    ],
+    showCollapseButton: false,
+  },
+  gridOptions: {
+    columns: [
+      { type: 'seq', width: 56 },
+      { field: 'title', title: '标题', minWidth: 180, align: 'left' },
+      { field: 'audienceLabel', title: '受众', width: 120 },
+      {
+        field: 'sentAt',
+        title: '发送时间',
+        width: 170,
+        formatter: ({ cellValue }) =>
+          cellValue ? String(cellValue).replace('T', ' ').slice(0, 19) : '—',
+      },
+      { field: 'status', title: '状态', width: 100, slots: { default: 'status' } },
+      { title: '操作', width: 160, fixed: 'right', showOverflow: false, slots: { default: 'actions' } },
+    ],
+    height: 'auto',
+    pagerConfig: {},
+    proxyConfig: {
+      ajax: {
+        query: async ({ page }, formValues) => {
+          const data = await fetchMessages({
+            status: formValues.status,
+            keyword: formValues.keyword,
+            page: page.currentPage,
+            pageSize: page.pageSize,
+          });
+          return { items: data.list || [], total: data.total || 0 };
+        },
+      },
+    },
+    rowConfig: { isHover: true, keyField: 'id' },
+    toolbarConfig: { custom: true, refresh: true, search: true, zoom: true },
+  } as VxeTableGridOptions,
+});
+</script>
+
+<template>
+  <Page auto-content-height>
+    <Drawer :title="title" resizable>
+      <Form />
+    </Drawer>
+    <Grid table-title="站内信管理">
+      <template #toolbar-actions>
+        <Button type="primary" @click="drawerApi.setData(null).open()">
+          新建站内信
+        </Button>
+      </template>
+      <template #status="{ row }">
+        <Tag :color="row.status === 'sent' ? 'success' : 'default'">
+          {{ row.statusLabel }}
+        </Tag>
+      </template>
+      <template #actions="{ row }">
+        <Button type="link" @click="drawerApi.setData(row).open()">
+          {{ row.status === 'sent' ? '查看' : '编辑' }}
+        </Button>
+        <Button
+          v-if="row.status === 'draft'"
+          type="link"
+          @click="handleSend(row)"
+        >
+          发送
+        </Button>
+      </template>
+    </Grid>
+  </Page>
+</template>

@@ -1,0 +1,21 @@
+<view class="page">
+  <view class="hero">
+    <image class="brand-logo" src="/assets/logo.png" mode="heightFix" />
+    <text class="brand">矮萝卜</text>
+    <text class="title">企业设备租赁</text>
+    <text class="desc">平台奠基期小程序空壳。登录后可拉取资料；业务页面后续接入。</text>
+  </view>
+
+  <view class="card">
+    <text class="label">API</text>
+    <text class="value {{healthOk ? 'ok' : 'bad'}}">{{ healthText }}</text>
+  </view>
+
+  <view class="card" wx:if="{{profile}}">
+    <text class="label">已登录</text>
+    <text class="value">{{ profile.nickname }} · {{ profile.phoneMask }}</text>
+  </view>
+
+  <button class="btn" bindtap="goLogin">{{ profile ? '重新登录' : '微信登录联调' }}</button>
+  <button class="btn ghost" wx:if="{{profile}}" bindtap="loadProfile">刷新资料</button>
+</view>

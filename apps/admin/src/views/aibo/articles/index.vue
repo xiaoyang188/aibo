@@ -1,0 +1,321 @@
+﻿<script lang="ts" setup>
+import type { VxeTableGridOptions } from '#/adapter/vxe-table';
+
+import { computed, onMounted, reactive, ref } from 'vue';
+
+import { Page, useVbenDrawer } from '@vben/common-ui';
+
+import { Button, Input, Space, Switch, message } from 'ant-design-vue';
+
+import { useVbenForm } from '#/adapter/form';
+import { useVbenVxeGrid } from '#/adapter/vxe-table';
+import {
+  fetchArticle,
+  fetchArticleCategories,
+  fetchArticles,
+  saveArticle,
+  saveArticleCategories,
+  setArticleStatus,
+  type ArticleCategoryItem,
+} from '#/api';
+
+defineOptions({ name: 'ArticlesPage' });
+
+const catOptions = ref<{ label: string; value: string }[]>([]);
+const catList = ref<ArticleCategoryItem[]>([]);
+const newCat = reactive({ label: '' });
+
+const editing = ref<any>();
+const title = computed(() => (editing.value?.id ? '编辑文章' : '新建文章'));
+
+function generateCatValue(label: string) {
+  return String(label || '')
+    .trim()
+    .toLowerCase()
+    .replace(/\s+/g, '_')
+    .replace(/[^a-z0-9_]/g, '_')
+    .replace(/_+/g, '_')
+    .replace(/^_+|_+$/g, '');
+}
+
+async function loadCategories() {
+  const data = await fetchArticleCategories();
+  catList.value = data.categories || [];
+  catOptions.value = catList.value.map((c) => ({
+    label: c.label,
+    value: c.value,
+  }));
+  formApi.updateSchema([
+    {
+      fieldName: 'category',
+      componentProps: { class: 'w-full', options: catOptions.value },
+    },
+  ]);
+  gridApi.formApi?.updateSchema?.([
+    {
+      fieldName: 'category',
+      componentProps: {
+        allowClear: true,
+        options: catOptions.value,
+        placeholder: '全部分类',
+      },
+    },
+  ]);
+}
+
+const [Form, formApi] = useVbenForm({
+  commonConfig: { componentProps: { class: 'w-full' } },
+  layout: 'horizontal',
+  schema: [
+    {
+      component: 'Input',
+      fieldName: 'title',
+      label: '标题',
+      rules: 'required',
+    },
+    {
+      component: 'Select',
+      componentProps: { class: 'w-full', options: [] },
+      fieldName: 'category',
+      label: '分类',
+      rules: 'selectRequired',
+    },
+    {
+      component: 'RichText',
+      componentProps: { height: 360 },
+      fieldName: 'content',
+      formItemClass: 'col-span-2',
+      label: '正文',
+    },
+  ],
+  showDefaultActions: false,
+  wrapperClass: 'grid-cols-1',
+});
+
+const [Drawer, drawerApi] = useVbenDrawer({
+  resizable: true,
+  async onConfirm() {
+    const { valid } = await formApi.validate();
+    if (!valid) return;
+    drawerApi.lock();
+    try {
+      const values = await formApi.getValues();
+      await saveArticle(editing.value?.id || null, {
+        ...values,
+        status: values.status === 0 ? 0 : 1,
+      });
+      message.success('已保存');
+      await drawerApi.close();
+      gridApi.query();
+    } finally {
+      drawerApi.unlock();
+    }
+  },
+  async onOpenChange(isOpen: boolean) {
+    if (!isOpen) {
+      editing.value = undefined;
+      formApi.resetForm();
+      return;
+    }
+    await loadCategories();
+    const data = drawerApi.getData<any>();
+    if (!data?.id) {
+      await formApi.setValues({ status: 1, category: 'help' });
+      return;
+    }
+    drawerApi.lock();
+    try {
+      const detail = await fetchArticle(data.id);
+      editing.value = detail;
+      await formApi.setValues(detail);
+    } finally {
+      drawerApi.unlock();
+    }
+  },
+});
+
+const [CatDrawer, catDrawerApi] = useVbenDrawer({
+  showConfirmButton: false,
+  cancelText: '关闭',
+  async onOpenChange(isOpen: boolean) {
+    if (!isOpen) {
+      newCat.label = '';
+      return;
+    }
+    await loadCategories();
+  },
+});
+
+async function handleAddCat() {
+  const label = newCat.label.trim();
+  const value = generateCatValue(label);
+  if (!label || !value) {
+    message.warning('请填写分类名称（需包含英文/数字以自动生成编码）');
+    return;
+  }
+  if (catList.value.some((c) => c.value === value)) {
+    message.warning('分类编码已存在');
+    return;
+  }
+  catDrawerApi.lock();
+  try {
+    await saveArticleCategories({
+      categories: [...catList.value, { label, value, builtin: false }],
+    });
+    newCat.label = '';
+    message.success('分类已新增');
+    await loadCategories();
+  } finally {
+    catDrawerApi.unlock();
+  }
+}
+
+async function handleRemoveCat(item: ArticleCategoryItem) {
+  if (item.builtin) {
+    message.warning('内置分类不可删除');
+    return;
+  }
+  catDrawerApi.lock();
+  try {
+    await saveArticleCategories({
+      categories: catList.value.filter((c) => c.value !== item.value),
+    });
+    message.success('已删除');
+    await loadCategories();
+  } finally {
+    catDrawerApi.unlock();
+  }
+}
+
+async function toggleStatus(row: any, checked: any) {
+  const next = checked === true || checked === 1 ? 1 : 0;
+  await setArticleStatus(row.id, next);
+  message.success(next === 1 ? '已发布' : '已转草稿');
+  gridApi.query();
+}
+
+const [Grid, gridApi] = useVbenVxeGrid({
+  formOptions: {
+    schema: [
+      {
+        component: 'Select',
+        componentProps: {
+          allowClear: true,
+          options: [],
+          placeholder: '全部分类',
+        },
+        fieldName: 'category',
+        label: '分类',
+      },
+      {
+        component: 'Input',
+        componentProps: { allowClear: true, placeholder: '标题' },
+        fieldName: 'keyword',
+        label: '关键词',
+      },
+    ],
+    showCollapseButton: false,
+  },
+  gridOptions: {
+    columns: [
+      { type: 'seq', width: 56 },
+      { field: 'title', title: '标题', minWidth: 200, align: 'left' },
+      { field: 'categoryLabel', title: '分类', width: 120 },
+      {
+        field: 'updatedAt',
+        title: '更新时间',
+        width: 170,
+        formatter: 'formatDateTime',
+      },
+      { field: 'status', title: '状态', width: 120, slots: { default: 'status' } },
+      { title: '操作', width: 100, fixed: 'right', showOverflow: false, slots: { default: 'actions' } },
+    ],
+    height: 'auto',
+    pagerConfig: {},
+    proxyConfig: {
+      ajax: {
+        query: async ({ page }, formValues) => {
+          const data = await fetchArticles({
+            category: formValues.category,
+            keyword: formValues.keyword,
+            page: page.currentPage,
+            pageSize: page.pageSize,
+          });
+          return { items: data.list || [], total: data.total || 0 };
+        },
+      },
+    },
+    rowConfig: { isHover: true, keyField: 'id' },
+    toolbarConfig: { custom: true, refresh: true, search: true, zoom: true },
+  } as VxeTableGridOptions,
+});
+
+onMounted(() => {
+  loadCategories().catch(() => undefined);
+});
+</script>
+
+<template>
+  <Page auto-content-height>
+    <Drawer :title="title" resizable>
+      <Form />
+    </Drawer>
+
+    <CatDrawer title="管理文章分类">
+      <div class="space-y-3">
+        <p class="text-muted-foreground text-sm">
+          新增后可在「新建/编辑文章」中选择。内置分类不可删除。
+        </p>
+        <div class="flex items-end gap-2">
+          <div class="flex-1">
+            <div class="mb-1 text-sm">分类名称</div>
+            <Input
+              :value="newCat.label"
+              placeholder="例如：新闻动态"
+              @update:value="(v: string) => (newCat.label = v)"
+            />
+          </div>
+          <Button type="primary" @click="handleAddCat">新增</Button>
+        </div>
+        <div class="divide-border divide-y rounded border">
+          <div
+            v-for="item in catList"
+            :key="item.value"
+            class="flex items-center justify-between gap-2 px-3 py-1.5 text-sm"
+          >
+            <div class="min-w-0">
+              <span class="font-medium">{{ item.label }}</span>
+              <span class="text-muted-foreground ml-2 text-xs">{{ item.value }}</span>
+            </div>
+            <span v-if="item.builtin" class="text-muted-foreground text-xs">内置</span>
+            <Button v-else type="link" danger size="small" @click="handleRemoveCat(item)">
+              删除
+            </Button>
+          </div>
+        </div>
+      </div>
+    </CatDrawer>
+
+    <Grid table-title="文章管理">
+      <template #toolbar-actions>
+        <Space>
+          <Button @click="catDrawerApi.open()">管理分类</Button>
+          <Button type="primary" @click="drawerApi.setData(null).open()">
+            新建文章
+          </Button>
+        </Space>
+      </template>
+      <template #status="{ row }">
+        <Switch
+          :checked="row.status === 1"
+          checked-children="已发布"
+          un-checked-children="草稿"
+          @change="(c) => toggleStatus(row, c)"
+        />
+      </template>
+      <template #actions="{ row }">
+        <Button type="link" @click="drawerApi.setData(row).open()">编辑</Button>
+      </template>
+    </Grid>
+  </Page>
+</template>

@@ -4,17 +4,21 @@
 
 | 包名 | 目录 | 技术栈 | 状态 |
 |------|------|--------|------|
-| `@aibo/web` | `web/` | Vue 3 + Vite（MPA） | 待脚手架 |
-| `@aibo/admin` | `admin/` | Vue Vben Admin | 待脚手架 |
-| `@aibo/mp` | `mp/` | 微信小程序原生 | 待脚手架 |
+| `@aibo/web` | `web/` | Vue 3 + Vite（MPA） | ✅ 奠基期空壳 |
+| `@aibo/admin` | `admin/` | **Vue Vben Admin 5（web-antd）** · 独立子仓 | ✅ 已接入 |
+| `@aibo/mp` | `mp/` | 微信小程序原生 | ✅ 奠基期空壳 |
 
 API：`@aibo/server` → 仓库根 `server/`（Midway）
+
+> `apps/admin` 自带 `packages/` / `internal/`，**不在**根 `pnpm-workspace` 内；用 `pnpm --dir apps/admin install` / `pnpm dev:admin`。
 
 共享包：`packages/` · 规范：`docs/platform-foundation/`
 
 ```bash
-pnpm dev:web      # 官网
-pnpm dev:admin    # 后台
-pnpm dev:api      # API
-pnpm build        # 全仓构建（turbo）
+pnpm dev:web      # 官网 :5174
+pnpm dev:admin    # 后台 :5173（Vben）
+pnpm dev:api      # API  :7001
+# 小程序：微信开发者工具打开 apps/mp
+pnpm build        # 根仓构建（不含 admin）
+pnpm build:admin  # Vben 后台构建
 ```

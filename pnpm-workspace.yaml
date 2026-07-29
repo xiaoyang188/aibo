@@ -1,4 +1,6 @@
 packages:
-  - 'apps/*'
+  - 'apps/web'
+  - 'apps/mp'
   - 'server'
   - 'packages/*'
+  # apps/admin 为独立 Vben 子仓（自带 packages/internal），勿纳入根 workspace

@@ -13,6 +13,14 @@ class SmsLoginDTO {
   code: string;
 }
 
+class PasswordLoginDTO {
+  @Rule(RuleType.string().required())
+  phone: string;
+
+  @Rule(RuleType.string().required())
+  password: string;
+}
+
 class LogoutDTO {
   @Rule(RuleType.string().optional().allow(''))
   refreshToken?: string;
@@ -31,6 +39,22 @@ export class AdminAuthController {
     const result = await this.adminAuthService.smsLogin({
       phone: body.phone,
       code: body.code,
+      ip: this.ctx.ip,
+    });
+    return ok(
+      {
+        ...result.tokens,
+        user: result.user,
+      },
+      this.ctx.requestId
+    );
+  }
+
+  @Post('/password-login')
+  async passwordLogin(@Body() body: PasswordLoginDTO) {
+    const result = await this.adminAuthService.passwordLogin({
+      phone: body.phone,
+      password: body.password,
       ip: this.ctx.ip,
     });
     return ok(

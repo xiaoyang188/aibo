@@ -1,19 +1,63 @@
 {
   "name": "@aibo/admin",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "private": true,
+  "homepage": "https://github.com/xiaoyang188/aibo",
+  "license": "UNLICENSED",
   "type": "module",
   "scripts": {
-    "dev": "echo \"TODO: vben dev\"",
-    "build": "echo \"skip: @aibo/admin scaffold pending\"",
+    "build": "pnpm vite build --mode production",
+    "build:analyze": "pnpm vite build --mode analyze",
+    "dev": "pnpm vite --mode development",
+    "preview": "vite preview",
+    "typecheck": "vue-tsc --noEmit --skipLibCheck",
     "lint": "echo \"skip\"",
-    "typecheck": "echo \"skip\"",
-    "clean": "node -e \"process.exit(0)\""
+    "clean": "node -e \"require('fs').rmSync('dist',{recursive:true,force:true})\"",
+    "postinstall": "pnpm -r --if-present run stub"
+  },
+  "imports": {
+    "#/*": "./src/*"
   },
   "dependencies": {
-    "@aibo/api-client": "workspace:*",
-    "@aibo/constants": "workspace:*",
-    "@aibo/shared-types": "workspace:*",
-    "@aibo/ui-tokens": "workspace:*"
+    "@vben/access": "workspace:*",
+    "@vben/common-ui": "workspace:*",
+    "@vben/constants": "workspace:*",
+    "@vben/hooks": "workspace:*",
+    "@vben/icons": "workspace:*",
+    "@vben/layouts": "workspace:*",
+    "@vben/locales": "workspace:*",
+    "@vben/plugins": "workspace:*",
+    "@vben/preferences": "workspace:*",
+    "@vben/request": "workspace:*",
+    "@vben/stores": "workspace:*",
+    "@vben/styles": "workspace:*",
+    "@vben/types": "workspace:*",
+    "@vben/utils": "workspace:*",
+    "@vueuse/core": "^13.4.0",
+    "@wangeditor/editor": "^5.1.23",
+    "@wangeditor/editor-for-vue": "^1.0.2",
+    "ant-design-vue": "^4.2.6",
+    "dayjs": "^1.11.13",
+    "pinia": "^3.0.3",
+    "vue": "^3.5.17",
+    "vue-router": "^4.5.1"
+  },
+  "packageManager": "pnpm@9.15.0",
+  "engines": {
+    "node": ">=22.18.0",
+    "pnpm": ">=9.12.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.16.0",
+    "@vben/tailwind-config": "workspace:*",
+    "@vben/tsconfig": "workspace:*",
+    "@vben/vite-config": "workspace:*",
+    "@vitejs/plugin-vue": "^5.2.4",
+    "@vitejs/plugin-vue-jsx": "^4.2.0",
+    "tailwindcss": "^3.4.17",
+    "typescript": "^5.8.3",
+    "unbuild": "^3.5.0",
+    "vite": "^6.3.5",
+    "vue-tsc": "2.2.10"
   }
 }

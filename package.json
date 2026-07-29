@@ -7,9 +7,15 @@
   },
   "scripts": {
     "dev:web": "pnpm --filter @aibo/web dev",
-    "dev:admin": "pnpm --filter @aibo/admin dev",
+    "dev:admin": "pnpm --dir apps/admin dev",
+    "build:admin": "pnpm --dir apps/admin build",
+    "dev:mp": "pnpm --filter @aibo/mp dev",
     "dev:api": "pnpm --filter @aibo/server dev",
+    "seed:admin": "pnpm --filter @aibo/server seed:admin",
+    "seed:business": "pnpm --filter @aibo/server seed:business",
+    "smoke:api": "node scripts/smoke/foundation.mjs",
     "build": "turbo run build",
+    "build:all": "turbo run build && pnpm build:admin",
     "lint": "turbo run lint",
     "typecheck": "turbo run typecheck",
     "clean": "turbo run clean"

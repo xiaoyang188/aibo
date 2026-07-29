@@ -1,0 +1,11 @@
+page {
+  --aibo-accent: #c94c1a;
+  --aibo-brand: #0e4b6e;
+  --aibo-ink: #12141a;
+  --aibo-ink-2: #5c616b;
+  --aibo-paper: #f4f2ee;
+  background: var(--aibo-paper);
+  color: var(--aibo-ink);
+  font-size: 28rpx;
+  line-height: 1.6;
+}

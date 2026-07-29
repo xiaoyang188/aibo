@@ -125,16 +125,16 @@
 
 ## 7. 奠基期验收标准（签字用）
 
-- [ ] 小程序微信登录 + 后台短信登录跑通
-- [ ] OSS 上传与私有读签名 URL 跑通
-- [ ] 短信发码 / 校验跑通（含限流）
-- [ ] 未登录访问 `/admin/*` → 401
-- [ ] mp token 访问 `/admin/*` → 403
-- [ ] 全链路 requestId 日志
-- [ ] `/common/health` 含 DB + Redis 状态
-- [ ] `.env.example` 完整，生产密钥未进 Git
-- [ ] `docs/platform-foundation/` 6 份规范定稿
-- [ ] **业务 Service / 业务表逻辑为 0**
+- [x] 小程序微信登录 + 后台短信登录跑通（test 模式）
+- [x] OSS 上传与私有读签名 URL 跑通（test 本地盘）
+- [x] 短信发码 / 校验跑通（含限流）
+- [x] 未登录访问 `/admin/*` → 401
+- [x] mp token 访问 `/admin/*` → 403
+- [x] 全链路 requestId 日志
+- [x] `/common/health` 含 DB + Redis 状态
+- [x] `.env.example` 完整，生产密钥未进 Git
+- [x] `docs/platform-foundation/` 6 份规范定稿
+- [x] **业务 Service / 业务表逻辑为 0**
 
 ---
 
@@ -144,3 +144,4 @@
 |------|------|------|
 | 2026-07-22 | 1 | 初稿：部署、环境、HTTP、JWT、零业务范围 |
 | 2026-07-22 | — | 补充三端技术栈：官网 Vue3+Vite MPA、小程序原生、后台 Vben |
+| 2026-07-29 | — | API 空壳（鉴权/OSS/health）与三端工程脚手架验收勾选 |

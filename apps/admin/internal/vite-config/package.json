@@ -1,0 +1,59 @@
+{
+  "name": "@vben/vite-config",
+  "version": "5.5.9",
+  "private": true,
+  "homepage": "https://github.com/vbenjs/vue-vben-admin",
+  "bugs": "https://github.com/vbenjs/vue-vben-admin/issues",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/vbenjs/vue-vben-admin.git",
+    "directory": "internal/vite-config"
+  },
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "stub": "pnpm unbuild --stub"
+  },
+  "files": [
+    "dist"
+  ],
+  "main": "./dist/index.mjs",
+  "module": "./dist/index.mjs",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "default": "./dist/index.mjs"
+    }
+  },
+  "dependencies": {
+    "@intlify/unplugin-vue-i18n": "^6.0.8",
+    "@jspm/generator": "^2.6.2",
+    "archiver": "^7.0.1",
+    "cheerio": "^1.1.0",
+    "get-port": "^7.1.0",
+    "html-minifier-terser": "^7.2.0",
+    "nitropack": "^2.11.13",
+    "resolve.exports": "^2.0.3",
+    "vite-plugin-pwa": "^1.0.1",
+    "vite-plugin-vue-devtools": "^7.7.7"
+  },
+  "devDependencies": {
+    "@pnpm/workspace.read-manifest": "^1000.2.0",
+    "@types/archiver": "^6.0.3",
+    "@types/html-minifier-terser": "^7.0.2",
+    "@vben/node-utils": "workspace:*",
+    "@vitejs/plugin-vue": "^5.2.4",
+    "@vitejs/plugin-vue-jsx": "^4.2.0",
+    "dayjs": "^1.11.13",
+    "dotenv": "^16.6.1",
+    "rollup": "^4.44.1",
+    "rollup-plugin-visualizer": "^5.14.0",
+    "sass": "^1.89.2",
+    "vite": "^6.3.5",
+    "vite-plugin-compression": "^0.5.1",
+    "vite-plugin-dts": "^4.5.4",
+    "vite-plugin-html": "^3.2.2",
+    "vite-plugin-lazy-import": "^1.0.7"
+  }
+}
