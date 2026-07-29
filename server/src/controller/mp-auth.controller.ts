@@ -1,0 +1,58 @@
+import { Controller, Post, Get, Body, Inject } from '@midwayjs/core';
+import { Context } from '@midwayjs/koa';
+import { Rule, RuleType } from '@midwayjs/validate';
+import { ok } from '../common/api-response';
+import { MpAuthService } from '../service/mp-auth.service';
+import { AuthMiddleware } from '../middleware/auth.middleware';
+
+class WxLoginDTO {
+  @Rule(RuleType.string().required())
+  code: string;
+}
+
+class BindPhoneDTO {
+  @Rule(RuleType.string().required())
+  wxSessionId: string;
+
+  @Rule(RuleType.string().optional().allow(''))
+  phone?: string;
+
+  @Rule(RuleType.string().optional().allow(''))
+  encryptedData?: string;
+
+  @Rule(RuleType.string().optional().allow(''))
+  iv?: string;
+}
+
+@Controller('/v1/mp')
+export class MpAuthController {
+  @Inject()
+  ctx: Context;
+
+  @Inject()
+  mpAuthService: MpAuthService;
+
+  @Post('/auth/wx-login')
+  async wxLogin(@Body() body: WxLoginDTO) {
+    const result = await this.mpAuthService.wxLogin(body.code);
+    return ok(result, this.ctx.requestId);
+  }
+
+  @Post('/auth/bind-phone')
+  async bindPhone(@Body() body: BindPhoneDTO) {
+    const result = await this.mpAuthService.bindPhone(body);
+    return ok(
+      {
+        ...result.tokens,
+        user: result.user,
+      },
+      this.ctx.requestId
+    );
+  }
+
+  @Get('/user/profile', { middleware: [AuthMiddleware] })
+  async profile() {
+    const user = await this.mpAuthService.profile(this.ctx.user.userId);
+    return ok(user, this.ctx.requestId);
+  }
+}

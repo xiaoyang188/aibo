@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="560" viewBox="0 0 1920 560" role="img" aria-label="Banner `M 03">
+  <defs>
+    <linearGradient id="g3" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFF4EB"/>
+      <stop offset="100%" stop-color="#F0F0F0"/>
+    </linearGradient>
+  </defs>
+  <rect width="1920" height="560" fill="url(#g3)"/>
+  <rect x="720" y="200" width="480" height="160" rx="12" fill="#fff" opacity="0.9"/>
+  <text x="960" y="270" text-anchor="middle" font-family="system-ui,sans-serif" font-size="28" font-weight="700" fill="#333">Banner JM 03</text>
+  <text x="960" y="310" text-anchor="middle" font-family="system-ui,sans-serif" font-size="16" fill="#888">1920 � 560 � n�`M�</text>
+</svg>

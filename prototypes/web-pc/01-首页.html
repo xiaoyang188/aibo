@@ -1,16 +1,19 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>矮萝卜 — 企业 IT 设备租赁 · 免押金租赁平台</title>
   <link rel="stylesheet" href="assets/common.css">
+  <link rel="stylesheet" href="assets/home-ref.css">
 </head>
-<body class="page-bg">
+
+<body class="page-bg page-home-ref">
 
   <div class="site-topbar">
     <div class="topbar-inner">
-      <span class="topbar-welcome">您好，欢迎来到<strong>矮萝卜</strong> · 企业 IT 设备租赁</span>
+      <span class="topbar-welcome">您好，欢迎来到<strong>矮萝卜</strong>·企业 IT 设备租赁</span>
       <div class="topbar-right">
         <span>业务咨询：<a href="tel:4008886688">400-888-6688</a></span>
         <span>售后服务：<a href="tel:4008886689">400-888-6689</a></span>
@@ -19,397 +22,295 @@
   </div>
 
   <!--
-    主头部导航（官网纯展示）
-    · 结构：Logo | 导航链接 | 在线咨询 CTA
-    · 导航项（仅以下两项，全部）：首页、关于矮萝卜
-    · 当前页：对应 <a> 加 class="active" → 橙色字重 + 链接下方短下划线
-    · 页头底边：.site-header 全宽 2px 橙色分隔线（与 active 下划线呼应）
-    · 各页面切换 active 到当前栏目即可；无对应栏目时不设 active
+    主导航（官网纯展示）
+    · 导航项：首页、关于矮萝卜
+    · 当前页加 class="active"
   -->
   <header class="site-header">
     <div class="header-inner header-inner--clean">
       <a href="01-首页.html" class="logo">
-        <div class="logo-mark">矮</div>
-        <div><span>矮萝卜</span><span class="logo-sub">企业 IT 租赁</span></div>
+        <span class="logo-row">
+          <img class="logo-img" src="assets/logo.png" width="120" height="22" alt="Robor">
+          <!-- <span class="logo-name">矮萝卜</span> -->
+        </span>
+        <span class="logo-sub">AI 智能超级文印服务</span>
       </a>
       <nav class="nav-main" aria-label="主导航">
-        <!-- 当前页：首页 -->
         <a href="01-首页.html" class="active">首页</a>
         <a href="04-单页面.html">关于矮萝卜</a>
       </nav>
-      <!-- 右侧 CTA，非导航项 -->
       <div class="header-actions">
         <a href="03-表单页.html" class="btn btn-primary btn-consult">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M21 12a8.5 8.5 0 0 1-8.5 8.5H7l-4 3V12A8.5 8.5 0 1 1 21 12Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+            <circle cx="9" cy="12" r="1.2" fill="currentColor"/>
+            <circle cx="12.5" cy="12" r="1.2" fill="currentColor"/>
+            <circle cx="16" cy="12" r="1.2" fill="currentColor"/>
+          </svg>
           在线咨询
         </a>
       </div>
     </div>
   </header>
 
-  <!-- 轮播 Banner -->
-  <section class="hero-banner">
-    <div class="hero-banner-inner" id="heroCarousel">
-      <div class="hero-slide active">
-        <div class="hero-copy">
-          <p class="hero-eyebrow">企业 IT 租赁服务</p>
-          <h1>免押金租赁 · 即租即用</h1>
-          <p class="hero-line">笔记本、台式机、打印机按需租用</p>
-          <p class="hero-line">全程运维，降低企业固定资产压力</p>
-          <a href="03-表单页.html" class="btn btn-primary btn-lg">咨询详情</a>
-          <p class="hero-note">诚信提示：仅面向合法企业租赁</p>
-        </div>
-      </div>
-      <div class="hero-slide">
-        <div class="hero-copy">
-          <p class="hero-eyebrow">A3 办公打印</p>
-          <h1>按印量结算 · 含耗材配送</h1>
-          <p class="hero-line">复印机、激光一体机上门维护</p>
-          <p class="hero-line">分支机构统一管控，财务一张月结单</p>
-          <a href="03-表单页.html" class="btn btn-primary btn-lg">咨询打印方案</a>
-          <p class="hero-note">诚信提示：仅面向合法企业租赁</p>
-        </div>
-      </div>
-      <div class="hero-slide">
-        <div class="hero-copy">
-          <p class="hero-eyebrow">批量部署</p>
-          <h1>48 小时到位 · 弹性增配</h1>
-          <p class="hero-line">新员工入职、项目扩编、办公室搬迁</p>
-          <p class="hero-line">设备快速到位，随团队弹性增减</p>
-          <a href="03-表单页.html" class="btn btn-primary btn-lg">咨询详情</a>
-          <p class="hero-note">诚信提示：仅面向合法企业租赁</p>
-        </div>
-      </div>
+  <!-- 1. Hero：整图 Banner 轮播广告位 -->
+  <section class="ref-hero" id="heroCarousel" aria-label="首页 Banner 轮播">
+    <div class="ref-hero-track">
+      <a class="hero-slide active" href="03-表单页.html">
+        <img class="ref-hero-img" src="assets/hero-banner-01.png" width="1920" height="560" alt="企业IT租赁服务 · 免押金租赁·即租即用">
+      </a>
+      <a class="hero-slide" href="03-表单页.html">
+        <img class="ref-hero-img" src="assets/hero-banner-02.svg" width="1920" height="560" alt="Banner 广告位 02">
+      </a>
+      <a class="hero-slide" href="06-方案列表页.html">
+        <img class="ref-hero-img" src="assets/hero-banner-03.svg" width="1920" height="560" alt="Banner 广告位 03">
+      </a>
     </div>
-    <div class="carousel-dots" id="carouselDots" aria-label="轮播指示">
-      <button type="button" class="carousel-dot active" aria-label="第 1 张"></button>
-      <button type="button" class="carousel-dot" aria-label="第 2 张"></button>
-      <button type="button" class="carousel-dot" aria-label="第 3 张"></button>
+    <div class="carousel-dots ref-hero-dots" id="carouselDots" role="tablist" aria-label="轮播指示器">
+      <button type="button" class="carousel-dot active" aria-label="第 1 张" aria-selected="true"></button>
+      <button type="button" class="carousel-dot" aria-label="第 2 张" aria-selected="false"></button>
+      <button type="button" class="carousel-dot" aria-label="第 3 张" aria-selected="false"></button>
     </div>
   </section>
 
-  <!-- 服务优势四卡 -->
-  <section class="feature-cards">
+  <!-- 2. 四宫格服务优势 -->
+  <section class="ref-features">
     <div class="container">
-      <div class="feature-cards-grid">
-        <div class="feature-card">
-          <div class="feature-card-icon"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg></div>
+      <div class="ref-features-grid">
+        <div class="ref-feature">
+          <div class="ref-feature-icon" aria-hidden="true">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <rect x="2" y="3" width="20" height="14" rx="2" />
+              <path d="M8 21h8M12 17v4" />
+            </svg>
+          </div>
           <div>
-            <h3>免押租赁</h3>
-            <p>企业认证后可申请免押金</p>
-            <p>降低资金占用与审批成本</p>
+            <h3>品牌租机</h3>
+            <p>主流品牌设备可选<br>灵活配置，一台起租</p>
           </div>
         </div>
-        <div class="feature-card">
-          <div class="feature-card-icon"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg></div>
+        <div class="ref-feature">
+          <div class="ref-feature-icon" aria-hidden="true">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <path
+                d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83" />
+              <circle cx="12" cy="12" r="4" />
+            </svg>
+          </div>
           <div>
-            <h3>一台起租</h3>
-            <p>灵活配置，按需增减</p>
-            <p>匹配项目周期与编制变化</p>
+            <h3>0 元试用</h3>
+            <p>新客可申请试用体验<br>满意后再签约续租</p>
           </div>
         </div>
-        <div class="feature-card">
-          <div class="feature-card-icon"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg></div>
+        <div class="ref-feature">
+          <div class="ref-feature-icon" aria-hidden="true">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <path
+                d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" />
+              <path d="M3.27 6.96L12 12.01l8.73-5.05M12 22.08V12" />
+            </svg>
+          </div>
           <div>
-            <h3>租期灵活</h3>
-            <p>按月续租，随时退租换机</p>
-            <p>支持批量扩容与结业回收</p>
+            <h3>一站式服务</h3>
+            <p>配送 · 安装 · 耗材<br>运维托管一体化</p>
           </div>
         </div>
-        <div class="feature-card">
-          <div class="feature-card-icon"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg></div>
+        <div class="ref-feature">
+          <div class="ref-feature-icon" aria-hidden="true">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+            </svg>
+          </div>
           <div>
-            <h3>无忧保修</h3>
-            <p>4 小时上门，专业技术支持</p>
-            <p>全国多仓配货，响应更快</p>
+            <h3>售后保障</h3>
+            <p>4 小时上门响应<br>专业技术支持无忧</p>
           </div>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- 横向广告位（后台可维护） -->
-  <section class="ad-slot ad-slot--banner">
+  <!-- 3. 双栏专题广告 -->
+  <section class="ref-dual">
     <div class="container">
-      <div class="ad-banner ad-banner--peek" id="adBannerTop" data-ad-carousel data-ad-peek>
-        <button type="button" class="ad-banner-arrow ad-banner-arrow--prev is-hidden" aria-label="上一张">‹</button>
-        <div class="ad-banner-viewport">
-          <div class="ad-banner-track">
-            <div class="ad-banner-slide" data-ad-slide>
-              <div class="ad-banner-inner ad-banner-inner--1">
-                <h3>AI 智能教育</h3>
-                <div class="ad-banner-actions">
-                  <a href="03-表单页.html" class="ad-btn ad-btn--primary">融资咨询</a>
-                  <a href="04-单页面.html" class="ad-btn ad-btn--ghost">了解更多</a>
-                </div>
-              </div>
-            </div>
-            <div class="ad-banner-slide" data-ad-slide>
-              <div class="ad-banner-inner ad-banner-inner--2">
-                <h3>校园云打印</h3>
-                <div class="ad-banner-actions">
-                  <a href="03-表单页.html" class="ad-btn ad-btn--primary">方案咨询</a>
-                  <a href="04-单页面.html" class="ad-btn ad-btn--ghost">了解更多</a>
-                </div>
-              </div>
-            </div>
-            <div class="ad-banner-slide" data-ad-slide>
-              <div class="ad-banner-inner ad-banner-inner--3">
-                <h3>A3 办公打印</h3>
-                <div class="ad-banner-actions">
-                  <a href="03-表单页.html" class="ad-btn ad-btn--primary">咨询详情</a>
-                  <a href="04-单页面.html" class="ad-btn ad-btn--ghost">了解更多</a>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-        <button type="button" class="ad-banner-arrow ad-banner-arrow--next" aria-label="下一张">›</button>
-      </div>
-    </div>
-  </section>
-
-  <!-- 视频广告位 ×2（后台可维护） -->
-  <section class="ad-slot ad-slot--video">
-    <div class="container">
-      <div class="ad-video-stack">
-        <div class="ad-video">
-          <div class="ad-video-media ad-video-media--network" role="img" aria-label="服务网络视频广告位">
-            <button type="button" class="ad-video-play" aria-label="播放视频">
-              <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
-            </button>
-            <span class="ad-video-hint">视频将在预览时播放</span>
-          </div>
-          <div class="ad-video-caption">服务网络 · 全国多仓配货</div>
-          <div class="ad-video-bar" aria-hidden="true">
-            <span class="ad-video-bar-play"></span>
-            <span class="ad-video-bar-time">0:00 / 0:00</span>
-            <span class="ad-video-bar-track"></span>
-          </div>
-        </div>
-        <div class="ad-video">
-          <div class="ad-video-media ad-video-media--strength" role="img" aria-label="企业实力视频广告位">
-            <button type="button" class="ad-video-play" aria-label="播放视频">
-              <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
-            </button>
-            <span class="ad-video-hint">视频将在预览时播放</span>
-          </div>
-          <div class="ad-video-caption">企业实力</div>
-          <div class="ad-video-bar" aria-hidden="true">
-            <span class="ad-video-bar-play"></span>
-            <span class="ad-video-bar-time">0:00 / 0:00</span>
-            <span class="ad-video-bar-track"></span>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- 全场景行业解决方案 -->
-  <section class="solutions-section">
-    <div class="container">
-      <div class="solutions-header">
-        <h2>全场景行业解决方案</h2>
-        <p>覆盖智慧教育、企业办公、医疗健康、生产制造、政务机关、连锁零售</p>
-      </div>
-      <div class="solutions-layout">
-        <a href="06-方案列表页.html" class="solution-featured">
-          <div class="solution-featured-content">
-            <h3>企业 IT 全场景租赁方案</h3>
-            <p>覆盖智慧教育、企业办公、医疗健康、生产制造、政务机关、连锁零售等多行业场景</p>
-            <span class="btn btn-outline solution-featured-btn">查看更多</span>
-          </div>
-          <div class="solution-featured-scene" aria-hidden="true">
-            <div class="solution-scene" data-solution-scene="全场景" data-scene-size="lg"></div>
+      <div class="ref-dual-grid">
+        <a href="03-表单页.html" class="ref-dual-card ref-dual-card--office">
+          <div class="ref-dual-copy">
+            <h3>办公 · 耗材租赁</h3>
+            <p>打印设备按印量结算，含耗材配送与上门维护</p>
+            <span class="ref-dual-btn">立即咨询</span>
           </div>
         </a>
-        <div class="solutions-grid">
-          <a href="07-方案详情页.html?name=%E6%99%BA%E6%85%A7%E6%95%99%E8%82%B2" class="solution-card">
-            <div class="solution-card-head">
-              <h4>智慧教育</h4>
-              <p>机房批量短租、校园云打印与结业回收</p>
-            </div>
-            <div class="solution-card-scene solution-scene" data-solution-scene="智慧教育" data-scene-size="sm" aria-hidden="true"></div>
-          </a>
-          <a href="07-方案详情页.html?name=%E4%BC%81%E4%B8%9A%E5%8A%9E%E5%85%AC" class="solution-card">
-            <div class="solution-card-head">
-              <h4>企业办公</h4>
-              <p>笔记本、台式与一体机弹性增配</p>
-            </div>
-            <div class="solution-card-scene solution-scene" data-solution-scene="企业办公" data-scene-size="sm" aria-hidden="true"></div>
-          </a>
-          <a href="07-方案详情页.html?name=%E5%8C%BB%E7%96%97%E5%81%A5%E5%BA%B7" class="solution-card">
-            <div class="solution-card-head">
-              <h4>医疗健康</h4>
-              <p>科室终端与打印设备统一运维</p>
-            </div>
-            <div class="solution-card-scene solution-scene" data-solution-scene="医疗健康" data-scene-size="sm" aria-hidden="true"></div>
-          </a>
-          <a href="07-方案详情页.html?name=%E7%94%9F%E4%BA%A7%E5%88%B6%E9%80%A0" class="solution-card">
-            <div class="solution-card-head">
-              <h4>生产制造</h4>
-              <p>产线终端与质检工位快速部署</p>
-            </div>
-            <div class="solution-card-scene solution-scene" data-solution-scene="生产制造" data-scene-size="sm" aria-hidden="true"></div>
-          </a>
-          <a href="07-方案详情页.html?name=%E6%94%BF%E5%8A%A1%E6%9C%BA%E5%85%B3" class="solution-card">
-            <div class="solution-card-head">
-              <h4>政务机关</h4>
-              <p>合规采购流程与专属售后响应</p>
-            </div>
-            <div class="solution-card-scene solution-scene" data-solution-scene="政务机关" data-scene-size="sm" aria-hidden="true"></div>
-          </a>
-          <a href="07-方案详情页.html?name=%E8%BF%9E%E9%94%81%E9%9B%B6%E5%94%AE" class="solution-card">
-            <div class="solution-card-head">
-              <h4>连锁零售</h4>
-              <p>门店开业设备包与快速换机</p>
-            </div>
-            <div class="solution-card-scene solution-scene" data-solution-scene="连锁零售" data-scene-size="sm" aria-hidden="true"></div>
-          </a>
-        </div>
+        <a href="03-表单页.html" class="ref-dual-card ref-dual-card--buy">
+          <div class="ref-dual-copy">
+            <h3>机器采购</h3>
+            <p>企业批量采购与租赁灵活组合，降低一次性投入</p>
+            <span class="ref-dual-btn">立即咨询</span>
+          </div>
+        </a>
       </div>
     </div>
   </section>
 
-  <!-- 合作客户（暂隐藏） -->
-  <section class="trust-section is-hidden">
-    <div class="trust-header">
-      <h2>来自全球 10000+ 家企业信赖</h2>
-      <p>服务超过上百家上市公司及大型企业</p>
-    </div>
-    <div class="trust-marquee">
-      <div class="trust-marquee-row">
-        <div class="trust-marquee-track">
-          <div class="trust-marquee-set">
-            <div class="trust-logo-card"><span class="trust-logo c-aliyun">阿里云</span></div>
-            <div class="trust-logo-card"><span class="trust-logo c-jd">京东</span></div>
-            <div class="trust-logo-card"><span class="trust-logo c-samsung">SAMSUNG</span></div>
-            <div class="trust-logo-card"><span class="trust-logo c-haier lg">Haier</span></div>
-            <div class="trust-logo-card"><span class="trust-logo c-unicom sm">中国联通</span></div>
-            <div class="trust-logo-card"><span class="trust-logo c-boc sm">中国银行</span></div>
-            <div class="trust-logo-card"><span class="trust-logo c-tencent">腾讯云</span></div>
-            <div class="trust-logo-card"><span class="trust-logo c-huawei">HUAWEI</span></div>
-            <div class="trust-logo-card"><span class="trust-logo c-lenovo">Lenovo</span></div>
-            <div class="trust-logo-card"><span class="trust-logo c-dell">DELL</span></div>
-            <div class="trust-logo-card"><span class="trust-logo c-hp">HP</span></div>
-            <div class="trust-logo-card"><span class="trust-logo c-cmb sm">招商银行</span></div>
-            <div class="trust-logo-card"><span class="trust-logo c-pingan sm">中国平安</span></div>
-            <div class="trust-logo-card"><span class="trust-logo c-byd">BYD</span></div>
-            <div class="trust-logo-card"><span class="trust-logo c-midea">Midea</span></div>
-          </div>
-          <div class="trust-marquee-set" aria-hidden="true">
-            <div class="trust-logo-card"><span class="trust-logo c-aliyun">阿里云</span></div>
-            <div class="trust-logo-card"><span class="trust-logo c-jd">京东</span></div>
-            <div class="trust-logo-card"><span class="trust-logo c-samsung">SAMSUNG</span></div>
-            <div class="trust-logo-card"><span class="trust-logo c-haier lg">Haier</span></div>
-            <div class="trust-logo-card"><span class="trust-logo c-unicom sm">中国联通</span></div>
-            <div class="trust-logo-card"><span class="trust-logo c-boc sm">中国银行</span></div>
-            <div class="trust-logo-card"><span class="trust-logo c-tencent">腾讯云</span></div>
-            <div class="trust-logo-card"><span class="trust-logo c-huawei">HUAWEI</span></div>
-            <div class="trust-logo-card"><span class="trust-logo c-lenovo">Lenovo</span></div>
-            <div class="trust-logo-card"><span class="trust-logo c-dell">DELL</span></div>
-            <div class="trust-logo-card"><span class="trust-logo c-hp">HP</span></div>
-            <div class="trust-logo-card"><span class="trust-logo c-cmb sm">招商银行</span></div>
-            <div class="trust-logo-card"><span class="trust-logo c-pingan sm">中国平安</span></div>
-            <div class="trust-logo-card"><span class="trust-logo c-byd">BYD</span></div>
-            <div class="trust-logo-card"><span class="trust-logo c-midea">Midea</span></div>
-          </div>
-        </div>
-      </div>
-      <div class="trust-marquee-row reverse">
-        <div class="trust-marquee-track">
-          <div class="trust-marquee-set">
-            <div class="trust-logo-card"><span class="trust-logo c-gree sm">格力电器</span></div>
-            <div class="trust-logo-card"><span class="trust-logo c-sgcc sm">国家电网</span></div>
-            <div class="trust-logo-card"><span class="trust-logo c-csg sm">南方电网</span></div>
-            <div class="trust-logo-card"><span class="trust-logo c-citic sm">中信证券</span></div>
-            <div class="trust-logo-card"><span class="trust-logo c-oppo">OPPO</span></div>
-            <div class="trust-logo-card"><span class="trust-logo c-vivo">vivo</span></div>
-            <div class="trust-logo-card"><span class="trust-logo c-xiaomi">小米</span></div>
-            <div class="trust-logo-card"><span class="trust-logo c-baidu">百度</span></div>
-            <div class="trust-logo-card"><span class="trust-logo c-netease sm">网易</span></div>
-            <div class="trust-logo-card"><span class="trust-logo c-bilibili">bilibili</span></div>
-            <div class="trust-logo-card"><span class="trust-logo c-anta">ANTA</span></div>
-            <div class="trust-logo-card"><span class="trust-logo c-wanda sm">万达集团</span></div>
-            <div class="trust-logo-card"><span class="trust-logo c-geely sm">吉利汽车</span></div>
-            <div class="trust-logo-card"><span class="trust-logo c-neusoft sm">东软集团</span></div>
-            <div class="trust-logo-card"><span class="trust-logo c-default sm">某市教育集团</span></div>
-          </div>
-          <div class="trust-marquee-set" aria-hidden="true">
-            <div class="trust-logo-card"><span class="trust-logo c-gree sm">格力电器</span></div>
-            <div class="trust-logo-card"><span class="trust-logo c-sgcc sm">国家电网</span></div>
-            <div class="trust-logo-card"><span class="trust-logo c-csg sm">南方电网</span></div>
-            <div class="trust-logo-card"><span class="trust-logo c-citic sm">中信证券</span></div>
-            <div class="trust-logo-card"><span class="trust-logo c-oppo">OPPO</span></div>
-            <div class="trust-logo-card"><span class="trust-logo c-vivo">vivo</span></div>
-            <div class="trust-logo-card"><span class="trust-logo c-xiaomi">小米</span></div>
-            <div class="trust-logo-card"><span class="trust-logo c-baidu">百度</span></div>
-            <div class="trust-logo-card"><span class="trust-logo c-netease sm">网易</span></div>
-            <div class="trust-logo-card"><span class="trust-logo c-bilibili">bilibili</span></div>
-            <div class="trust-logo-card"><span class="trust-logo c-anta">ANTA</span></div>
-            <div class="trust-logo-card"><span class="trust-logo c-wanda sm">万达集团</span></div>
-            <div class="trust-logo-card"><span class="trust-logo c-geely sm">吉利汽车</span></div>
-            <div class="trust-logo-card"><span class="trust-logo c-neusoft sm">东软集团</span></div>
-            <div class="trust-logo-card"><span class="trust-logo c-default sm">某市教育集团</span></div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- 页脚上方横向广告位 -->
-  <section class="ad-slot ad-slot--banner ad-slot--pre-footer">
+  <!-- 4. 服务网络视频位 -->
+  <section class="ref-media">
     <div class="container">
-      <div class="ad-banner ad-banner--wide" id="adBannerFooter" data-ad-carousel>
-        <button type="button" class="ad-banner-arrow ad-banner-arrow--prev" aria-label="上一张">‹</button>
-        <div class="ad-banner-viewport">
-          <div class="ad-banner-slide active" data-ad-slide>
-            <div class="ad-banner-inner ad-banner-inner--supply">
-              <h3>供应链工厂等硬件展示</h3>
-              <a href="04-单页面.html" class="ad-btn ad-btn--ghost">了解更多</a>
-            </div>
-          </div>
-          <div class="ad-banner-slide" data-ad-slide>
-            <div class="ad-banner-inner ad-banner-inner--supply-2">
-              <h3>全国仓储与交付网络</h3>
-              <a href="04-单页面.html" class="ad-btn ad-btn--ghost">了解更多</a>
-            </div>
-          </div>
+      <div class="ref-media-card ref-media-card--network">
+        <button type="button" class="ref-media-play" aria-label="播放视频">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M8 5v14l11-7z" />
+          </svg>
+        </button>
+        <div class="ref-media-caption">
+          <h3>服务网络 · 覆盖全国</h3>
+          <p>多仓配货，就近交付，快速响应</p>
         </div>
-        <button type="button" class="ad-banner-arrow ad-banner-arrow--next" aria-label="下一张">›</button>
       </div>
     </div>
   </section>
 
-  <div class="footer-consult-bar">
-    <div class="footer-consult-inner">
+  <!-- 5. 企业实力 -->
+  <section class="ref-strength">
+    <div class="container">
+      <div class="ref-strength-card">
+        <div class="ref-strength-left">
+          <div class="ref-strength-badge">15<span>Years</span></div>
+          <h2>企业实力</h2>
+          <p class="ref-strength-name">矮萝卜科技 · 专注企业 IT 设备租赁</p>
+          <div class="ref-strength-stats">
+            <div><strong>3,000+</strong><span>合作客户</span></div>
+            <div><strong>50,000+</strong><span>在租设备</span></div>
+            <div><strong>99.2%</strong><span>客户满意度</span></div>
+          </div>
+          <a href="04-单页面.html" class="btn btn-outline">了解更多</a>
+        </div>
+        <div class="ref-strength-gallery" aria-hidden="true">
+          <div class="ref-strength-shot ref-strength-shot--1"></div>
+          <div class="ref-strength-shot ref-strength-shot--2"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. 全场景行业解决方案：顶部分类 + 2×4 网格 -->
+  <section class="ref-solutions" id="solutions">
+    <div class="container">
+      <div class="ref-solutions-header">
+        <h2>全场景行业解决方案</h2>
+        <p>覆盖数字政府、智慧教育、智慧制造、零售物流等多行业场景</p>
+      </div>
+      <div class="ref-solutions-tabs" role="tablist" aria-label="方案分类">
+        <button type="button" class="ref-sol-tab active" data-filter="all">全部</button>
+        <button type="button" class="ref-sol-tab" data-filter="数字政府">数字政府</button>
+        <button type="button" class="ref-sol-tab" data-filter="智慧教育">智慧教育</button>
+        <button type="button" class="ref-sol-tab" data-filter="智慧制造">智慧制造</button>
+        <button type="button" class="ref-sol-tab" data-filter="零售物流">零售物流</button>
+        <button type="button" class="ref-sol-tab" data-filter="医疗健康">医疗健康</button>
+        <button type="button" class="ref-sol-tab" data-filter="企业办公">企业办公</button>
+      </div>
+      <div class="ref-solutions-grid" id="refSolutionGrid">
+        <a href="07-方案详情页.html?name=%E6%95%B0%E5%AD%97%E6%94%BF%E5%BA%9C" class="ref-sol-card" data-category="数字政府">
+          <div class="ref-sol-img ref-sol-img--gov" aria-hidden="true"></div>
+          <div class="ref-sol-body">
+            <h4>数字政府</h4>
+            <p>政务大厅终端、文印中心统一租赁与运维，合规采购流程可追溯。</p>
+            <span class="ref-sol-more">详情 →</span>
+          </div>
+        </a>
+        <a href="07-方案详情页.html?name=%E6%99%BA%E6%85%A7%E6%95%99%E8%82%B2" class="ref-sol-card" data-category="智慧教育">
+          <div class="ref-sol-img ref-sol-img--edu" aria-hidden="true"></div>
+          <div class="ref-sol-body">
+            <h4>智慧教育</h4>
+            <p>机房批量短租、校园云打印与结业回收，匹配学期与项目周期。</p>
+            <span class="ref-sol-more">详情 →</span>
+          </div>
+        </a>
+        <a href="07-方案详情页.html?name=%E6%99%BA%E6%85%A7%E5%88%B6%E9%80%A0" class="ref-sol-card" data-category="智慧制造">
+          <div class="ref-sol-img ref-sol-img--mfg" aria-hidden="true"></div>
+          <div class="ref-sol-body">
+            <h4>智慧制造</h4>
+            <p>产线终端与质检工位快速部署，匹配产能波动弹性增减。</p>
+            <span class="ref-sol-more">详情 →</span>
+          </div>
+        </a>
+        <a href="07-方案详情页.html?name=%E9%9B%B6%E5%94%AE%E7%89%A9%E6%B5%81" class="ref-sol-card" data-category="零售物流">
+          <div class="ref-sol-img ref-sol-img--retail" aria-hidden="true"></div>
+          <div class="ref-sol-body">
+            <h4>零售物流</h4>
+            <p>门店开业设备包、标签打印与条码终端，支持快速换机扩店。</p>
+            <span class="ref-sol-more">详情 →</span>
+          </div>
+        </a>
+        <a href="07-方案详情页.html?name=%E5%8C%BB%E7%96%97%E5%81%A5%E5%BA%B7" class="ref-sol-card" data-category="医疗健康">
+          <div class="ref-sol-img ref-sol-img--med" aria-hidden="true"></div>
+          <div class="ref-sol-body">
+            <h4>医疗健康</h4>
+            <p>科室工作站与报告打印统一运维，满足稳定性与响应要求。</p>
+            <span class="ref-sol-more">详情 →</span>
+          </div>
+        </a>
+        <a href="07-方案详情页.html?name=%E4%BC%81%E4%B8%9A%E5%8A%9E%E5%85%AC" class="ref-sol-card" data-category="企业办公">
+          <div class="ref-sol-img ref-sol-img--office" aria-hidden="true"></div>
+          <div class="ref-sol-body">
+            <h4>企业协同办公</h4>
+            <p>笔记本、台式与一体机弹性增配，48 小时批量到位。</p>
+            <span class="ref-sol-more">详情 →</span>
+          </div>
+        </a>
+        <a href="07-方案详情页.html?name=%E6%96%87%E5%8D%B0%E4%B8%AD%E5%BF%83" class="ref-sol-card" data-category="企业办公">
+          <div class="ref-sol-img ref-sol-img--print" aria-hidden="true"></div>
+          <div class="ref-sol-body">
+            <h4>文印中心</h4>
+            <p>A3/A4 复合机按印量结算，耗材配送与财务月结一张单。</p>
+            <span class="ref-sol-more">详情 →</span>
+          </div>
+        </a>
+        <a href="07-方案详情页.html?name=%E5%88%86%E6%94%AF%E6%9C%BA%E6%9E%84" class="ref-sol-card" data-category="企业办公">
+          <div class="ref-sol-img ref-sol-img--branch" aria-hidden="true"></div>
+          <div class="ref-sol-body">
+            <h4>分支机构部署</h4>
+            <p>新店开业、项目扩编标准设备包，全国多仓就近发货。</p>
+            <span class="ref-sol-more">详情 →</span>
+          </div>
+        </a>
+      </div>
+      <div class="ref-solutions-more">
+        <a href="06-方案列表页.html" class="btn btn-outline">查看更多方案</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7. 金牌服务地图 -->
+  <section class="ref-map">
+    <div class="ref-map-bg" aria-hidden="true"></div>
+    <div class="container ref-map-inner">
+      <h2>金牌服务 · 全时保障</h2>
+      <p>全国服务网络持续赋能，让企业办公无后顾之忧</p>
+    </div>
+  </section>
+
+  <!-- 8. 橙色 CTA 条 -->
+  <section class="ref-cta">
+    <div class="container ref-cta-inner">
       <div>
-        <h3>需要租赁方案？</h3>
-        <p>提交需求，商务顾问 2 小时内回电（工作日 9:00–18:00）</p>
+        <h3>想要免费试用？</h3>
+        <p>提交需求，商务顾问 2 小时内回电 · 咨询热线 <strong>400-888-6688</strong></p>
       </div>
-      <a href="03-表单页.html" class="btn btn-primary btn-lg">线上咨询</a>
+      <a href="03-表单页.html" class="ref-cta-btn">申请试用</a>
     </div>
-  </div>
+  </section>
 
-  <footer class="site-footer">
+  <!-- 9. 深色页脚 -->
+  <footer class="ref-footer">
     <div class="container">
-      <div class="footer-grid footer-grid--ref">
-        <div class="footer-col">
-          <h4>热门板块</h4>
-          <ul>
-            <li><a href="01-首页.html">首页</a></li>
-            <li><a href="06-方案列表页.html">行业方案</a></li>
-          </ul>
+      <div class="ref-footer-grid">
+        <div class="ref-footer-brand">
+          <div class="logo">
+            <div class="logo-mark">矮</div><span>矮萝卜</span>
+          </div>
+          <p>专注企业 IT 设备租赁。官网为品牌展示，不含在线交易；报价与方案请通过线上咨询或电话沟通。</p>
         </div>
-        <div class="footer-col">
-          <h4>售后服务</h4>
-          <ul>
-            <li><a href="04-单页面.html">设备维修</a></li>
-            <li><a href="04-单页面.html">换机政策</a></li>
-            <li><a href="04-单页面.html">退租流程</a></li>
-          </ul>
-        </div>
-        <div class="footer-col">
+        <div class="ref-footer-col">
           <h4>关于我们</h4>
           <ul>
             <li><a href="04-单页面.html">公司介绍</a></li>
@@ -417,27 +318,57 @@
             <li><a href="04-单页面.html">常见问题</a></li>
           </ul>
         </div>
-        <div class="footer-brand footer-brand--center">
-          <div class="logo"><div class="logo-mark">矮</div><span>矮萝卜</span></div>
-          <p>专注企业 IT 设备租赁。官网为品牌展示，不含在线交易；报价与方案请通过线上咨询或电话沟通。</p>
+        <div class="ref-footer-col">
+          <h4>行业方案</h4>
+          <ul>
+            <li><a href="06-方案列表页.html">全部方案</a></li>
+            <li><a href="07-方案详情页.html?name=%E6%99%BA%E6%85%A7%E6%95%99%E8%82%B2">智慧教育</a></li>
+            <li><a href="07-方案详情页.html?name=%E4%BC%81%E4%B8%9A%E5%8A%9E%E5%85%AC">企业办公</a></li>
+          </ul>
         </div>
-        <div class="footer-col footer-contact">
-          <h4>联系我们</h4>
-          <div class="footer-hotline-box">
-            <span class="footer-phone-label">品牌官方咨询电话</span>
-            <span class="footer-phone">400-888-6688</span>
-            <span class="footer-phone-label">业务咨询 9:00–18:00</span>
+        <div class="ref-footer-col">
+          <h4>客户服务</h4>
+          <ul>
+            <li><a href="04-单页面.html">设备维修</a></li>
+            <li><a href="04-单页面.html">换机政策</a></li>
+            <li><a href="04-单页面.html">退租流程</a></li>
+          </ul>
+        </div>
+        <div class="ref-footer-contact">
+          <span class="ref-footer-phone-label">品牌官方咨询电话</span>
+          <a class="ref-footer-phone" href="tel:4008886688">400-888-6688</a>
+          <div class="ref-footer-qr">
+            <div class="ref-footer-qr-box">
+              <img src="assets/miniapp-qr.svg" alt="矮萝卜小程序码" width="88" height="88">
+            </div>
+            <span>小程序码</span>
           </div>
-          <div class="qr-placeholder">扫码关注<br>矮萝卜小程序</div>
         </div>
       </div>
-      <div class="footer-bottom">
+      <div class="ref-footer-bottom">
         <span>© 2026 矮萝卜科技 · 企业 IT 租赁服务平台</span>
         <span>沪 ICP 备 XXXXXXXX 号 · 仅面向企业客户</span>
       </div>
     </div>
   </footer>
-  <script src="assets/solution-scenes.js"></script>
+
   <script src="assets/site.js"></script>
+  <script>
+    (function () {
+      var tabs = document.querySelectorAll('.ref-sol-tab');
+      var cards = document.querySelectorAll('#refSolutionGrid .ref-sol-card');
+      tabs.forEach(function (tab) {
+        tab.addEventListener('click', function () {
+          var filter = tab.getAttribute('data-filter');
+          tabs.forEach(function (t) { t.classList.toggle('active', t === tab); });
+          cards.forEach(function (card) {
+            var cat = card.getAttribute('data-category');
+            card.style.display = (filter === 'all' || cat === filter) ? '' : 'none';
+          });
+        });
+      });
+    })();
+  </script>
 </body>
+
 </html>

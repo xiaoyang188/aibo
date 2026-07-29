@@ -1,0 +1,56 @@
+import { Controller, Post, Get, Body, Inject } from '@midwayjs/core';
+import { Context } from '@midwayjs/koa';
+import { Rule, RuleType } from '@midwayjs/validate';
+import { ok } from '../common/api-response';
+import { AdminAuthService } from '../service/admin-auth.service';
+import { AuthMiddleware } from '../middleware/auth.middleware';
+
+class SmsLoginDTO {
+  @Rule(RuleType.string().required())
+  phone: string;
+
+  @Rule(RuleType.string().required())
+  code: string;
+}
+
+class LogoutDTO {
+  @Rule(RuleType.string().optional().allow(''))
+  refreshToken?: string;
+}
+
+@Controller('/v1/admin/auth')
+export class AdminAuthController {
+  @Inject()
+  ctx: Context;
+
+  @Inject()
+  adminAuthService: AdminAuthService;
+
+  @Post('/sms-login')
+  async smsLogin(@Body() body: SmsLoginDTO) {
+    const result = await this.adminAuthService.smsLogin({
+      phone: body.phone,
+      code: body.code,
+      ip: this.ctx.ip,
+    });
+    return ok(
+      {
+        ...result.tokens,
+        user: result.user,
+      },
+      this.ctx.requestId
+    );
+  }
+
+  @Get('/me', { middleware: [AuthMiddleware] })
+  async me() {
+    const user = await this.adminAuthService.me(this.ctx.user.userId);
+    return ok(user, this.ctx.requestId);
+  }
+
+  @Post('/logout', { middleware: [AuthMiddleware] })
+  async logout(@Body() body: LogoutDTO) {
+    await this.adminAuthService.logout(body?.refreshToken);
+    return ok({}, this.ctx.requestId);
+  }
+}
