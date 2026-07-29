@@ -5,13 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>方案详情 — 矮萝卜 · 企业 IT 租赁</title>
   <link rel="stylesheet" href="assets/common.css">
-  <link rel="stylesheet" href="assets/home-ref.css">
 </head>
 <body class="page-bg">
 
   <div class="site-topbar">
     <div class="topbar-inner">
-      <span class="topbar-welcome">您好，欢迎来到<strong>矮萝卜</strong>·企业 IT 设备租赁</span>
+      <span class="topbar-welcome">您好，欢迎来到<strong>矮萝卜</strong> · 企业 IT 设备租赁</span>
       <div class="topbar-right">
         <span>业务咨询：<a href="tel:4008886688">400-888-6688</a></span>
         <span>售后服务：<a href="tel:4008886689">400-888-6689</a></span>
@@ -19,29 +18,19 @@
     </div>
   </div>
 
+  <!-- 主导航（仅首页、关于矮萝卜两项，全部）；方案详情页无对应栏目，不设 active -->
   <header class="site-header">
     <div class="header-inner header-inner--clean">
       <a href="01-首页.html" class="logo">
-        <span class="logo-row">
-          <img class="logo-img" src="assets/logo.png" width="120" height="22" alt="Robor">
-          <span class="logo-name">矮萝卜</span>
-        </span>
-        <span class="logo-sub">AI 智能超级文印服务</span>
+        <div class="logo-mark">矮</div>
+        <div><span>矮萝卜</span><span class="logo-sub">企业 IT 租赁</span></div>
       </a>
       <nav class="nav-main" aria-label="主导航">
         <a href="01-首页.html">首页</a>
         <a href="04-单页面.html">关于矮萝卜</a>
       </nav>
       <div class="header-actions">
-        <a href="03-表单页.html" class="btn btn-primary btn-consult">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-            <path d="M21 12a8.5 8.5 0 0 1-8.5 8.5H7l-4 3V12A8.5 8.5 0 1 1 21 12Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
-            <circle cx="9" cy="12" r="1.2" fill="currentColor"/>
-            <circle cx="12.5" cy="12" r="1.2" fill="currentColor"/>
-            <circle cx="16" cy="12" r="1.2" fill="currentColor"/>
-          </svg>
-          在线咨询
-        </a>
+        <a href="03-表单页.html" class="btn btn-primary btn-consult">在线咨询</a>
       </div>
     </div>
   </header>
@@ -72,24 +61,35 @@
     </div>
   </div>
 
-  <section class="ref-cta">
-    <div class="container ref-cta-inner">
+  <div class="footer-consult-bar">
+    <div class="footer-consult-inner">
       <div>
-        <h3>想要免费试用？</h3>
-        <p>提交需求，商务顾问 2 小时内回电 · 咨询热线 <strong>400-888-6688</strong></p>
+        <h3>需要租赁方案？</h3>
+        <p>提交需求，商务顾问 2 小时内回电（工作日 9:00–18:00）</p>
       </div>
-      <a href="03-表单页.html" class="ref-cta-btn">申请试用</a>
+      <a href="03-表单页.html" class="btn btn-primary btn-lg">线上咨询</a>
     </div>
-  </section>
+  </div>
 
-  <footer class="ref-footer">
+  <footer class="site-footer">
     <div class="container">
-      <div class="ref-footer-grid">
-        <div class="ref-footer-brand">
-          <div class="logo"><div class="logo-mark">矮</div><span>矮萝卜</span></div>
-          <p>专注企业 IT 设备租赁。官网为品牌展示，不含在线交易；报价与方案请通过线上咨询或电话沟通。</p>
+      <div class="footer-grid footer-grid--ref">
+        <div class="footer-col">
+          <h4>热门板块</h4>
+          <ul>
+            <li><a href="01-首页.html">首页</a></li>
+            <li><a href="06-方案列表页.html">行业方案</a></li>
+          </ul>
         </div>
-        <div class="ref-footer-col">
+        <div class="footer-col">
+          <h4>售后服务</h4>
+          <ul>
+            <li><a href="04-单页面.html">设备维修</a></li>
+            <li><a href="04-单页面.html">换机政策</a></li>
+            <li><a href="04-单页面.html">退租流程</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
           <h4>关于我们</h4>
           <ul>
             <li><a href="04-单页面.html">公司介绍</a></li>
@@ -97,34 +97,21 @@
             <li><a href="04-单页面.html">常见问题</a></li>
           </ul>
         </div>
-        <div class="ref-footer-col">
-          <h4>行业方案</h4>
-          <ul>
-            <li><a href="06-方案列表页.html">全部方案</a></li>
-            <li><a href="07-方案详情页.html?name=%E6%99%BA%E6%85%A7%E6%95%99%E8%82%B2">智慧教育</a></li>
-            <li><a href="07-方案详情页.html?name=%E4%BC%81%E4%B8%9A%E5%8A%9E%E5%85%AC">企业办公</a></li>
-          </ul>
+        <div class="footer-brand footer-brand--center">
+          <div class="logo"><div class="logo-mark">矮</div><span>矮萝卜</span></div>
+          <p>专注企业 IT 设备租赁。官网为品牌展示，不含在线交易；报价与方案请通过线上咨询或电话沟通。</p>
         </div>
-        <div class="ref-footer-col">
-          <h4>客户服务</h4>
-          <ul>
-            <li><a href="04-单页面.html">设备维修</a></li>
-            <li><a href="04-单页面.html">换机政策</a></li>
-            <li><a href="04-单页面.html">退租流程</a></li>
-          </ul>
-        </div>
-        <div class="ref-footer-contact">
-          <span class="ref-footer-phone-label">品牌官方咨询电话</span>
-          <a class="ref-footer-phone" href="tel:4008886688">400-888-6688</a>
-          <div class="ref-footer-qr">
-            <div class="ref-footer-qr-box">
-              <img src="assets/miniapp-qr.svg" alt="矮萝卜小程序码" width="88" height="88">
-            </div>
-            <span>小程序码</span>
+        <div class="footer-col footer-contact">
+          <h4>联系我们</h4>
+          <div class="footer-hotline-box">
+            <span class="footer-phone-label">品牌官方咨询电话</span>
+            <span class="footer-phone">400-888-6688</span>
+            <span class="footer-phone-label">业务咨询 9:00–18:00</span>
           </div>
+          <div class="qr-placeholder">扫码关注<br>矮萝卜小程序</div>
         </div>
       </div>
-      <div class="ref-footer-bottom">
+      <div class="footer-bottom">
         <span>© 2026 矮萝卜科技 · 企业 IT 租赁服务平台</span>
         <span>沪 ICP 备 XXXXXXXX 号 · 仅面向企业客户</span>
       </div>
@@ -151,14 +138,6 @@
       }
 
       var SOLUTIONS = {
-        '数字政府': {
-          category: '数字政府',
-          title: '数字政府 IT 租赁方案',
-          summary: '政务大厅终端、文印中心统一租赁与运维，合规采购流程可追溯。',
-          overview: '面向政府机关与事业单位，提供符合采购规范的终端与文印设备租赁，支持框架协议、分期结算与资产台账管理，全流程可追溯。',
-          scenes: ['政务大厅窗口终端', '内部办公信息化', '会议与培训临时扩编', '下属单位统一配机'],
-          services: ['合规资质与合同模板', '专属客户经理', '统一维保与备机服务', '资产编号与台账导出']
-        },
         '智慧教育': {
           category: '智慧教育',
           title: '智慧教育 IT 租赁方案',
@@ -167,55 +146,6 @@
           scenes: ['高校机房实训与考试', '中小学信息化教室', '培训机构短期集训', '校园行政办公文印'],
           services: ['批量设备配送与上架', '校园云打印按印量结算', '学期末设备回收与换机', '7×12 工作日运维响应']
         },
-        '智慧制造': {
-          category: '智慧制造',
-          title: '智慧制造产线终端方案',
-          summary: '产线终端与质检工位快速部署，匹配产能波动弹性增减。',
-          overview: '为制造企业提供产线工控终端、质检工位电脑及办公文印设备租赁，随订单峰谷灵活调整设备数量。',
-          scenes: ['产线数据采集工位', '质检与包装终端', '仓库管理与条码打印', '厂区行政办公'],
-          services: ['工业场景设备适配', '批量快速到位', '产线旁上门维护', '淡季退租减配']
-        },
-        '零售物流': {
-          category: '零售物流',
-          title: '零售物流门店设备包',
-          summary: '门店开业设备包、标签打印与条码终端，支持快速换机扩店。',
-          overview: '为连锁零售与物流仓储提供门店收银、后台管理、标签打印与文印设备一站式租赁，新店开业标准包可快速复制。',
-          scenes: ['新店开业 IT 标配', '收银与标签打印', '仓储条码终端', '大促期间临时增配'],
-          services: ['门店标准设备包', '开业前集中配送', '全国门店运维网络', '老店退租与新店调配']
-        },
-        '医疗健康': {
-          category: '医疗健康',
-          title: '医疗科室终端租赁',
-          summary: '科室工作站与报告打印统一运维，满足稳定性与响应要求。',
-          overview: '为医院、诊所及医疗健康机构提供科室工作站、自助终端与文印设备租赁，强调设备稳定性、响应时效与合规管理。',
-          scenes: ['门诊科室工作站', '护士站与导诊终端', '检验科报告打印', '行政与后勤办公'],
-          services: ['高可用设备选型', '4 小时故障响应（市区）', '定期巡检与耗材补充', '合规采购与合同备案支持']
-        },
-        '企业办公': {
-          category: '企业办公',
-          title: '企业协同办公方案',
-          summary: '笔记本、台式与一体机弹性增配，48 小时批量到位。',
-          overview: '面向成长型企业与项目团队，提供办公电脑、显示器、打印设备租赁，随人员变动灵活增减，避免大量固定资产沉淀。',
-          scenes: ['新员工入职批量配机', '项目团队临时扩编', '办公室搬迁过渡', '远程办公设备补充'],
-          services: ['48 小时快速配货', '预装系统与基础软件', '租期内免费换机（非人为损坏）', '退租上门回收与数据擦除']
-        },
-        '文印中心': {
-          category: '企业办公',
-          title: '文印中心解决方案',
-          summary: 'A3/A4 复合机按印量结算，耗材配送与财务月结一张单。',
-          overview: '为企业文印中心与行政部门提供复合机、激光一体机租赁，按实际印量计费，耗材统一配送，财务一张月结单。',
-          scenes: ['企业文印中心', '行政部门集中打印', '多楼层自助打印', '高峰期临时增配'],
-          services: ['设备选型与上门部署', '耗材配送与余量监控', '故障上门维修', '印量报表与费用对账']
-        },
-        '分支机构': {
-          category: '企业办公',
-          title: '分支机构快速部署',
-          summary: '新店开业、项目扩编标准设备包，全国多仓就近发货。',
-          overview: '针对连锁企业与多分支机构，提供标准化设备包与统一采购流程，新开网点可快速复制 IT 配置，缩短开业准备周期。',
-          scenes: ['新分公司/办事处开业', '连锁门店 IT 标准化', '展会与快闪活动', '异地项目组驻场'],
-          services: ['全国仓储就近发货', '标准设备包快速交付', '现场部署与网络调试', '总部统一账单与资产管理']
-        },
-        /* 兼容旧链接 */
         '校园云打印': {
           category: '智慧教育',
           title: '校园云打印解决方案',
@@ -223,6 +153,14 @@
           overview: '为教育集团与院校提供复印机、激光一体机租赁，按实际印量计费，耗材统一配送，财务一张月结单，便于多校区统一管理。',
           scenes: ['教务处文印中心', '图书馆自助打印', '多校区分支机构', '考试季集中文印'],
           services: ['设备选型与上门部署', '耗材配送与余量监控', '故障上门维修', '印量报表与费用对账']
+        },
+        '企业办公': {
+          category: '企业办公',
+          title: '企业办公弹性增配方案',
+          summary: '笔记本、台式与一体机按需租用，支持批量扩容与退租换机。',
+          overview: '面向成长型企业与项目团队，提供办公电脑、显示器、打印设备租赁，随人员变动灵活增减，避免大量固定资产沉淀。',
+          scenes: ['新员工入职批量配机', '项目团队临时扩编', '办公室搬迁过渡', '远程办公设备补充'],
+          services: ['48 小时快速配货', '预装系统与基础软件', '租期内免费换机（非人为损坏）', '退租上门回收与数据擦除']
         },
         '分支机构部署': {
           category: '企业办公',
@@ -232,25 +170,33 @@
           scenes: ['新分公司/办事处开业', '连锁门店 IT 标准化', '展会与快闪活动', '异地项目组驻场'],
           services: ['全国仓储就近发货', '标准设备包一键下单', '现场部署与网络调试', '总部统一账单与资产管理']
         },
+        '医疗健康': {
+          category: '医疗健康',
+          title: '医疗科室终端租赁',
+          summary: '科室终端与打印设备统一运维，满足合规与稳定性要求。',
+          overview: '为医院、诊所及医疗健康机构提供科室工作站、自助终端与文印设备租赁，强调设备稳定性、响应时效与合规管理。',
+          scenes: ['门诊科室工作站', '护士站与导诊终端', '检验科报告打印', '行政与后勤办公'],
+          services: ['高可用设备选型', '4 小时故障响应（市区）', '定期巡检与耗材补充', '合规采购与合同备案支持']
+        },
         '生产制造': {
-          category: '智慧制造',
-          title: '智慧制造产线终端方案',
+          category: '生产制造',
+          title: '产线终端快速部署',
           summary: '产线工位、质检终端按需配置，匹配产能波动。',
           overview: '为制造企业提供产线工控终端、质检工位电脑及办公文印设备租赁，随订单峰谷灵活调整设备数量。',
           scenes: ['产线数据采集工位', '质检与包装终端', '仓库管理与条码打印', '厂区行政办公'],
           services: ['工业场景设备适配', '批量快速到位', '产线旁上门维护', '淡季退租减配']
         },
         '政务机关': {
-          category: '数字政府',
-          title: '数字政府 IT 租赁方案',
+          category: '政务机关',
+          title: '政务机关 IT 租赁',
           summary: '合规采购流程、专属售后响应与统一维保管理。',
           overview: '面向政府机关与事业单位，提供符合采购规范的租赁服务方案，支持框架协议、分期结算与资产台账管理。',
           scenes: ['政务大厅窗口终端', '内部办公信息化', '会议与培训临时扩编', '下属单位统一配机'],
           services: ['合规资质与合同模板', '专属客户经理', '统一维保与备机服务', '资产编号与台账导出']
         },
         '连锁零售': {
-          category: '零售物流',
-          title: '零售物流门店设备包',
+          category: '连锁零售',
+          title: '连锁门店开业设备包',
           summary: '收银、终端、打印一体化配置，支持快速换机与扩店。',
           overview: '为连锁零售品牌提供门店收银、后台管理与文印设备一站式租赁，新店开业标准包可快速复制，老店升级换机无缝衔接。',
           scenes: ['新店开业 IT 标配', '收银系统配套终端', '总部与门店办公', '大促期间临时增配'],

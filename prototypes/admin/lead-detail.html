@@ -41,17 +41,16 @@
             <div class="kv-grid">
               <div><span>来源</span><strong>官网 · 合作咨询</strong></div>
               <div><span>留资时间</span><strong class="td-mono" id="leadTime">2026-07-20 09:42</strong></div>
-              <div><span>如何称呼您</span><strong id="name">黄敏</strong></div>
-              <div><span>联系方式</span><strong id="contact" class="td-mono">139-3344-5566</strong></div>
-              <div><span>企业所在城市</span><strong id="city">广州</strong></div>
-              <div><span>企业每个月打印量</span><strong id="printVolume">20-30包纸</strong></div>
+              <div><span>公司名称</span><strong id="company">广州番禺智能制造协会</strong></div>
+              <div><span>联系人</span><strong id="contact">黄敏 · 139-3344-5566</strong></div>
+              <div><span>所在城市</span><strong id="city">广州</strong></div>
               <div><span>记录状态</span><strong id="statusWrap"><span class="badge badge-follow">跟进中</span></strong></div>
             </div>
           </div>
 
           <div class="form-panel">
-            <h3 class="panel-title">企业所属行业及需求</h3>
-            <p id="industryNeed" style="font-size:14px;line-height:1.75;color:var(--text-primary);margin:0;">
+            <h3 class="panel-title">咨询内容</h3>
+            <p id="message" style="font-size:14px;line-height:1.75;color:var(--text-primary);margin:0;">
               希望了解企业办公设备批量租赁合作方案，含笔记本与打印设备，预计覆盖协会会员单位约 30 家，请安排商务对接。
             </p>
           </div>
@@ -75,30 +74,27 @@
       var demo = {
         'LZ202607200012': {
           time: '2026-07-20 09:42',
-          name: '黄敏',
-          contact: '139-3344-5566',
+          company: '广州番禺智能制造协会',
+          contact: '黄敏 · 139-3344-5566',
           city: '广州',
-          printVolume: '20-30包纸',
           status: '<span class="badge badge-follow">跟进中</span>',
-          industryNeed: '希望了解企业办公设备批量租赁合作方案，含笔记本与打印设备，预计覆盖协会会员单位约 30 家，请安排商务对接。'
+          message: '希望了解企业办公设备批量租赁合作方案，含笔记本与打印设备，预计覆盖协会会员单位约 30 家，请安排商务对接。'
         },
         'LZ202607190003': {
           time: '2026-07-19 11:22',
-          name: '刘建国',
-          contact: '135-9900-1122',
+          company: '惠州大亚湾石化区后勤部',
+          contact: '刘建国 · 135-9900-1122',
           city: '惠州',
-          printVolume: '30包纸以上',
           status: '<span class="badge badge-new">待跟进</span>',
-          industryNeed: '后勤部拟为多家科室配置打印与办公终端，想了解合作咨询流程与报价方式，暂无明确机型。'
+          message: '后勤部拟为多家科室配置打印与办公终端，想了解合作咨询流程与报价方式，暂无明确机型。'
         },
         'LZ202607180004': {
           time: '2026-07-18 09:18',
-          name: '赵鹏',
-          contact: '186-8877-6655',
+          company: '深圳南山科技园孵化器',
+          contact: '赵鹏 · 186-8877-6655',
           city: '深圳',
-          printVolume: '5-10包纸',
           status: '<span class="badge badge-offline">无效线索</span>',
-          industryNeed: '咨询园区入驻企业设备租赁合作，后经确认号码空号，标记为无效。'
+          message: '咨询园区入驻企业设备租赁合作，后经确认号码空号，标记为无效。'
         }
       };
       var p = new URLSearchParams(location.search);
@@ -106,12 +102,11 @@
       var d = demo[lead] || demo['LZ202607200012'];
       document.getElementById('leadNo').textContent = lead;
       document.getElementById('leadTime').textContent = d.time;
-      document.getElementById('name').textContent = d.name;
+      document.getElementById('company').textContent = d.company;
       document.getElementById('contact').textContent = d.contact;
       document.getElementById('city').textContent = d.city;
-      document.getElementById('printVolume').textContent = d.printVolume;
       document.getElementById('statusWrap').innerHTML = d.status;
-      document.getElementById('industryNeed').textContent = d.industryNeed || '未填写';
+      document.getElementById('message').textContent = d.message;
     })();
   </script>
 </body>

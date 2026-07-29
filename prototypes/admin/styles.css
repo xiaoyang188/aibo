@@ -2520,7 +2520,6 @@ textarea.field-auto-code[readonly] {
   grid-template-columns: 1fr 1fr;
   gap: 14px;
 }
-.kv-grid .full { grid-column: 1 / -1; }
 .kv-grid span {
   display: block;
   font-size: 12px;

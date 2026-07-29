@@ -40,3 +40,7 @@ ops/accounts/local/*
 !ops/accounts/local/.gitkeep
 ops/accounts/**/*.env
 ops/accounts/**/credentials.*
+
+# 临时 SQL / 小程序私有配置
+server/sql/_tmp*.sql
+apps/mp/project.private.config.json
