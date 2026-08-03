@@ -1,0 +1,73 @@
+<navbar title="我的" />
+
+<view class="page mine">
+  <view wx:if="{{!profile}}" class="profile-header profile-header--guest" bindtap="goLoginPage">
+    <view class="profile-avatar">
+      <image class="profile-avatar-img" src="/assets/icons/icon-user.png" mode="aspectFit" />
+    </view>
+    <view class="profile-info">
+      <text class="profile-name">微信用户</text>
+      <text class="profile-hint">点击登录</text>
+    </view>
+  </view>
+
+  <view wx:else class="profile-header profile-header--logged">
+    <view class="profile-avatar profile-avatar--logged">
+      <text class="profile-initial">{{ initial }}</text>
+    </view>
+    <view class="profile-info">
+      <text class="profile-name">{{ profile.nickname || '微信用户' }}</text>
+      <text class="profile-id">{{ profile.phoneMask }}</text>
+      <text class="profile-id profile-id--sub" wx:if="{{profile.userId}}">ID: {{ profile.userId }}</text>
+    </view>
+  </view>
+
+  <view class="profile-menu">
+    <view class="profile-menu-item" bindtap="goOrders">
+      <image class="menu-ico-img" src="/assets/icons/menu-order.png" mode="aspectFit" />
+      <text class="menu-label">我的订单</text>
+      <text class="menu-arrow">›</text>
+    </view>
+    <view class="profile-menu-item" bindtap="goSubmissions">
+      <image class="menu-ico-img" src="/assets/icons/menu-submit.png" mode="aspectFit" />
+      <text class="menu-label">我的提交</text>
+      <text class="menu-arrow">›</text>
+    </view>
+    <view class="profile-menu-item" bindtap="goMessages">
+      <image class="menu-ico-img" src="/assets/icons/menu-msg.png" mode="aspectFit" />
+      <text class="menu-label">站内信</text>
+      <view wx:if="{{unreadCount > 0}}" class="menu-badge">{{ unreadLabel }}</view>
+      <text wx:else class="menu-arrow">›</text>
+    </view>
+    <view class="profile-menu-item" bindtap="goCart">
+      <image class="menu-ico-img" src="/assets/icons/menu-cart.png" mode="aspectFit" />
+      <text class="menu-label">待租赁清单</text>
+      <text class="menu-arrow">›</text>
+    </view>
+    <view class="profile-menu-item" bindtap="onCallService">
+      <image class="menu-ico-img" src="/assets/icons/menu-service.png" mode="aspectFit" />
+      <text class="menu-label">联系客服</text>
+      <text class="menu-arrow">›</text>
+    </view>
+  </view>
+
+  <view class="profile-menu">
+    <view class="profile-menu-item" bindtap="goHelp">
+      <image class="menu-ico-img" src="/assets/icons/menu-help.png" mode="aspectFit" />
+      <text class="menu-label">帮助中心</text>
+      <text class="menu-arrow">›</text>
+    </view>
+    <view class="profile-menu-item" bindtap="goAbout">
+      <image class="menu-ico-img" src="/assets/icons/menu-about.png" mode="aspectFit" />
+      <text class="menu-label">关于矮萝卜</text>
+      <text class="menu-arrow">›</text>
+    </view>
+    <view class="profile-menu-item" bindtap="goFeedback">
+      <image class="menu-ico-img" src="/assets/icons/menu-feedback.png" mode="aspectFit" />
+      <text class="menu-label">意见反馈</text>
+      <text class="menu-arrow">›</text>
+    </view>
+  </view>
+
+  <button wx:if="{{profile}}" class="profile-logout" bindtap="onLogout">退出登录</button>
+</view>

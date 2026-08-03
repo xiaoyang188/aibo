@@ -1,0 +1,71 @@
+<navbar title="提交租机需求" show-back="{{true}}" />
+
+<view class="page lead-form" wx:if="{{!success}}">
+  <text class="form-hint">请填写企业信息，区域经理将尽快与您联系确认租赁方案。提交仅产生意向，不会直接生成订单。</text>
+
+  <view class="device-summary">
+    <text class="summary-title">意向设备</text>
+    <view class="summary-row" wx:for="{{devices}}" wx:key="name">
+      <text class="summary-name">{{ item.name }}</text>
+      <text class="summary-meta">×{{ item.qty || 1 }} · ¥{{ item.monthlyRent || 0 }}/月</text>
+    </view>
+  </view>
+
+  <view class="form-card">
+    <view class="field">
+      <text class="label">公司名称 <text class="req">*</text></text>
+      <input
+        class="input"
+        placeholder="请输入企业全称"
+        value="{{companyName}}"
+        bindinput="onCompany"
+      />
+    </view>
+    <view class="field">
+      <text class="label">联系人姓名 <text class="req">*</text></text>
+      <input
+        class="input"
+        placeholder="请输入联系人姓名"
+        value="{{contactName}}"
+        bindinput="onContact"
+      />
+    </view>
+    <view class="field">
+      <text class="label">手机号码 <text class="req">*</text></text>
+      <input
+        class="input"
+        type="number"
+        maxlength="11"
+        placeholder="请输入11位手机号"
+        value="{{phone}}"
+        bindinput="onPhone"
+      />
+      <text class="tip">仅用于租赁沟通，不会泄露给第三方</text>
+    </view>
+    <view class="field field--last">
+      <text class="label">城市</text>
+      <input
+        class="input"
+        placeholder="默认深圳"
+        value="{{city}}"
+        bindinput="onCity"
+      />
+    </view>
+  </view>
+
+  <view class="submit-wrap">
+    <button class="btn btn-primary btn-block" loading="{{submitting}}" bindtap="onSubmit">提交租赁意向</button>
+  </view>
+</view>
+
+<view class="page lead-success" wx:else>
+  <image class="success-icon-img" src="/assets/icons/icon-check.png" mode="aspectFit" />
+  <text class="success-title">提交成功</text>
+  <text class="success-desc">意向编号 <text class="code">{{ leadCode }}</text></text>
+  <text class="success-desc success-desc--sub">
+    商务顾问将在 <text class="em">2 小时内</text> 联系您确认方案，请保持手机畅通。
+  </text>
+  <button class="btn btn-primary btn-block" bindtap="goService">联系客服</button>
+  <button class="btn btn-soft btn-block" bindtap="onViewSubmissions">查看我的提交</button>
+  <button class="btn-text" bindtap="goHome">返回首页</button>
+</view>

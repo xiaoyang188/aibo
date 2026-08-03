@@ -1,0 +1,28 @@
+<navbar title="帮助中心" show-back="{{true}}" />
+
+<view class="page help">
+  <view class="list" wx:if="{{list.length}}">
+    <view
+      class="article-card"
+      wx:for="{{list}}"
+      wx:key="id"
+      data-id="{{item.id}}"
+      bindtap="onTap"
+    >
+      <view class="article-body">
+        <text class="article-title">{{ item.title }}</text>
+        <text class="article-intro" wx:if="{{item.summary}}">{{ item.summary }}</text>
+        <text class="article-meta" wx:if="{{item.createdAtText}}">{{ item.createdAtText }}</text>
+      </view>
+      <image class="article-chevron" src="/assets/icons/icon-chevron.png" mode="aspectFit" />
+    </view>
+  </view>
+  <view wx:elif="{{loading}}" class="page-loading">
+    <view class="page-loading-spinner" />
+    <text class="page-loading-text">加载中…</text>
+  </view>
+  <view wx:elif="{{empty}}" class="state-empty">
+    <image class="state-empty-img" src="/assets/icons/menu-help.png" mode="aspectFit" />
+    <text class="state-empty-text">暂无帮助文章</text>
+  </view>
+</view>

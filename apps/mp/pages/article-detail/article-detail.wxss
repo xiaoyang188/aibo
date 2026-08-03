@@ -1,0 +1,53 @@
+.page.article {
+  padding: 24rpx 32rpx 48rpx;
+  background: var(--aibo-bg);
+  box-sizing: border-box;
+}
+
+.article-head {
+  margin-bottom: 24rpx;
+  padding-bottom: 24rpx;
+  border-bottom: 1rpx solid var(--aibo-border-soft);
+}
+
+.title {
+  display: block;
+  font-size: 40rpx;
+  font-weight: 700;
+  color: var(--aibo-ink);
+  line-height: 1.35;
+  margin-bottom: 12rpx;
+}
+
+.time {
+  display: block;
+  font-size: 22rpx;
+  color: var(--aibo-muted);
+  margin-bottom: 16rpx;
+}
+
+.intro {
+  display: block;
+  font-size: 28rpx;
+  color: var(--aibo-ink-2);
+  line-height: 1.55;
+  padding: 16rpx 0 0 20rpx;
+  border-left: 6rpx solid var(--aibo-accent);
+  background: transparent;
+}
+
+.content {
+  padding: 0;
+  background: var(--aibo-bg);
+  font-size: 28rpx;
+  color: var(--aibo-ink-2);
+  line-height: 1.65;
+  overflow: hidden;
+}
+
+.state {
+  text-align: center;
+  color: var(--aibo-muted);
+  padding: 120rpx 32rpx;
+  background: var(--aibo-bg);
+}

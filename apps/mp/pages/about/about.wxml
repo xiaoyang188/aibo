@@ -1,0 +1,35 @@
+<navbar title="关于矮萝卜" show-back="{{true}}" />
+
+<view class="page about" wx:if="{{!loading}}">
+  <view class="stats" wx:if="{{stats.length}}">
+    <view class="stat" wx:for="{{stats}}" wx:key="label">
+      <text class="stat-value">{{ item.value }}</text>
+      <text class="stat-label">{{ item.label }}</text>
+    </view>
+  </view>
+
+  <view class="card" wx:if="{{content}}">
+    <rich-text nodes="{{content}}" />
+  </view>
+  <view wx:else class="state-empty">
+    <image class="state-empty-img" src="/assets/icons/menu-about.png" mode="aspectFit" />
+    <text class="state-empty-text">暂无关于内容</text>
+  </view>
+
+  <view class="links">
+    <view class="link" data-path="/agreement" bindtap="goCms">
+      <image class="link-ico" src="/assets/icons/icon-file.png" mode="aspectFit" />
+      <text class="link-label">用户协议</text>
+      <image class="link-chevron" src="/assets/icons/icon-chevron.png" mode="aspectFit" />
+    </view>
+    <view class="link" data-path="/privacy" bindtap="goCms">
+      <image class="link-ico" src="/assets/icons/icon-file.png" mode="aspectFit" />
+      <text class="link-label">隐私政策</text>
+      <image class="link-chevron" src="/assets/icons/icon-chevron.png" mode="aspectFit" />
+    </view>
+  </view>
+</view>
+<view wx:else class="page-loading">
+  <view class="page-loading-spinner" />
+  <text class="page-loading-text">加载中…</text>
+</view>

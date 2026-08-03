@@ -1,0 +1,38 @@
+<navbar title="行业方案" show-back="{{true}}" />
+
+<view class="page solutions">
+  <view class="list" wx:if="{{list.length}}">
+    <view
+      class="solution-item"
+      wx:for="{{list}}"
+      wx:key="id"
+      data-id="{{item.id}}"
+      bindtap="onTap"
+    >
+      <image
+        wx:if="{{item.coverUrl}}"
+        class="solution-thumb"
+        src="{{item.coverUrl}}"
+        mode="aspectFill"
+      />
+      <view wx:else class="solution-thumb solution-thumb--ph" />
+      <view class="solution-info">
+        <text class="solution-name">{{ item.title }}</text>
+        <text class="solution-desc">{{ item.summary || item.categoryName || '查看方案说明' }}</text>
+      </view>
+      <image class="solution-chevron" src="/assets/icons/icon-chevron.png" mode="aspectFit" />
+    </view>
+  </view>
+  <view wx:elif="{{loading}}" class="page-loading">
+    <view class="page-loading-spinner" />
+    <text class="page-loading-text">加载中…</text>
+  </view>
+  <view wx:elif="{{empty}}" class="state-empty">
+    <image class="state-empty-img" src="/assets/icons/sol-office.png" mode="aspectFit" />
+    <text class="state-empty-text">暂无方案</text>
+  </view>
+  <view wx:if="{{loadingMore}}" class="page-loading page-loading--more">
+    <view class="page-loading-spinner" />
+    <text class="page-loading-text">加载更多…</text>
+  </view>
+</view>

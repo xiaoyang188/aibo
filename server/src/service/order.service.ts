@@ -100,6 +100,86 @@ export class OrderService {
     };
   }
 
+  /** 小程序：按客户手机号查本人订单（JOIN customer） */
+  async listByCustomerPhone(query: {
+    phone: string;
+    tab?: string;
+    page?: number;
+    pageSize?: number;
+  }) {
+    const phone = String(query.phone || '').trim();
+    if (!/^1\d{10}$/.test(phone)) {
+      throw new BizError(ErrorCode.VALIDATION, '手机号无效');
+    }
+    const page = Math.max(1, Number(query.page || 1));
+    const pageSize = Math.min(50, Math.max(1, Number(query.pageSize || 20)));
+    const where: string[] = ['c.phone = ?'];
+    const params: any[] = [phone];
+
+    const tab = query.tab || 'all';
+    if (tab === 'pending') {
+      where.push(`o.status = 'pending_install'`);
+    } else if (tab === 'installed') {
+      where.push(`o.status IN ('fulfilling','done')`);
+    }
+
+    const whereSql = `WHERE ${where.join(' AND ')}`;
+    const countRows = await this.mysqlService.query<RowDataPacket[]>(
+      `SELECT COUNT(1) AS total
+       FROM lease_order o
+       INNER JOIN customer c ON c.id = o.customer_id
+       ${whereSql}`,
+      params
+    );
+    const total = Number(countRows[0]?.total || 0);
+    const rows = await this.mysqlService.query<OrderRow[]>(
+      `SELECT o.*
+       FROM lease_order o
+       INNER JOIN customer c ON c.id = o.customer_id
+       ${whereSql}
+       ORDER BY o.updated_at DESC
+       LIMIT ? OFFSET ?`,
+      [...params, pageSize, (page - 1) * pageSize]
+    );
+
+    return {
+      list: rows.map((r) => this.toMpPublic(r)),
+      total,
+      page,
+      pageSize,
+    };
+  }
+
+  /** 小程序详情：校验订单归属当前手机号 */
+  async getByIdForPhone(id: string, phone: string) {
+    const phoneNorm = String(phone || '').trim();
+    if (!/^1\d{10}$/.test(phoneNorm)) {
+      throw new BizError(ErrorCode.VALIDATION, '手机号无效');
+    }
+    const rows = await this.mysqlService.query<OrderRow[]>(
+      `SELECT o.*
+       FROM lease_order o
+       INNER JOIN customer c ON c.id = o.customer_id
+       WHERE o.id = ? AND c.phone = ?
+       LIMIT 1`,
+      [id, phoneNorm]
+    );
+    if (!rows.length) {
+      throw new BizError(ErrorCode.NOT_FOUND, '订单不存在');
+    }
+    const pub = this.toMpPublic(rows[0], true);
+    if (pub.salesName) {
+      const sales = await this.mysqlService.query<RowDataPacket[]>(
+        `SELECT phone FROM sales_person WHERE name = ? LIMIT 1`,
+        [pub.salesName]
+      );
+      if (sales.length && sales[0].phone) {
+        pub.salesPhone = String(sales[0].phone);
+      }
+    }
+    return pub;
+  }
+
   async create(input: {
     customerId?: string | null;
     customerName: string;
@@ -460,5 +540,47 @@ export class OrderService {
       createdAt: r.created_at,
       updatedAt: r.updated_at,
     };
+  }
+
+  /** 小程序公开字段：不含客户明文手机号 */
+  private toMpPublic(r: OrderRow, withDetail = false) {
+    const status = r.status as OrderStatus;
+    const base: {
+      id: string;
+      code: string;
+      status: OrderStatus;
+      statusLabel: string;
+      deviceSummary: string;
+      monthlyRent: number | null;
+      leaseMonths: number | null;
+      signedAt: string | Date | null;
+      createdAt: Date;
+      contractNo?: string | null;
+      contractUrl?: string | null;
+      installProofUrl?: string | null;
+      installQty?: number | null;
+      installedAt?: string | Date | null;
+      salesName?: string | null;
+      salesPhone?: string;
+    } = {
+      id: r.id,
+      code: r.code,
+      status,
+      statusLabel: STATUS_LABEL[status] || r.status,
+      deviceSummary: r.device_summary || '',
+      monthlyRent: r.monthly_rent == null ? null : Number(r.monthly_rent),
+      leaseMonths: r.lease_months ?? null,
+      signedAt: r.signed_at,
+      createdAt: r.created_at,
+    };
+    if (withDetail) {
+      base.contractNo = r.contract_no ?? null;
+      base.contractUrl = r.contract_url ?? null;
+      base.installProofUrl = r.install_proof_url ?? null;
+      base.installQty = r.install_qty ?? null;
+      base.installedAt = r.installed_at ?? null;
+      base.salesName = r.sales_name ?? null;
+    }
+    return base;
   }
 }

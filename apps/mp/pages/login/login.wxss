@@ -1,50 +1,130 @@
-.page {
-  padding: 48rpx 40rpx;
+.page.login {
+  min-height: auto;
+  padding: 48rpx 48rpx 80rpx;
+  box-sizing: border-box;
+  background: var(--aibo-bg);
+  display: flex;
+  justify-content: center;
 }
 
-.hero {
-  margin-bottom: 48rpx;
+.login-body {
+  width: 100%;
+  max-width: 640rpx;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
 }
 
-.title {
-  display: block;
-  font-size: 40rpx;
+.login-brand {
+  width: 100%;
+  text-align: center;
+  margin-bottom: 64rpx;
+}
+
+.login-logo {
+  width: 136rpx;
+  height: 136rpx;
+  margin: 0 auto 32rpx;
+  border-radius: 24rpx;
+  background: var(--aibo-ink);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 60rpx;
   font-weight: 700;
+  line-height: 136rpx;
+}
+
+.login-title {
+  display: block;
+  font-size: 48rpx;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--aibo-ink);
   margin-bottom: 12rpx;
 }
 
-.desc {
-  color: var(--aibo-ink-2);
+.login-sub {
+  display: block;
   font-size: 26rpx;
+  color: var(--aibo-muted);
+  line-height: 1.5;
+}
+
+.login-actions {
+  width: 100%;
+}
+
+.login-btn {
+  width: 100% !important;
+  height: 96rpx !important;
+  line-height: 96rpx !important;
+  border-radius: var(--aibo-radius-lg) !important;
+  font-size: 32rpx !important;
+  font-weight: 600 !important;
+}
+
+.login-agree {
+  display: block;
+  margin-top: 24rpx;
+  font-size: 22rpx;
+  color: var(--aibo-muted);
+  text-align: center;
+  line-height: 1.65;
+}
+
+.agree-link {
+  color: var(--aibo-ink-2);
+  text-decoration: underline;
+}
+
+.manual-toggle {
+  margin-top: 64rpx;
+  text-align: center;
+  color: var(--aibo-muted);
+  font-size: 22rpx;
 }
 
 .field {
-  margin-bottom: 32rpx;
-}
-
-.label {
-  display: block;
-  margin-bottom: 12rpx;
-  color: var(--aibo-ink-2);
-  font-size: 24rpx;
+  width: 100%;
+  margin-top: 20rpx;
 }
 
 .input {
-  background: #fff;
-  padding: 20rpx 24rpx;
-  border: 1rpx solid rgba(18, 20, 26, 0.12);
+  width: 100%;
+  box-sizing: border-box;
+  background: var(--aibo-surface);
+  padding: 24rpx;
+  border: 1rpx solid var(--aibo-border);
+  border-radius: var(--aibo-radius);
+  font-size: 28rpx;
+  color: var(--aibo-ink);
 }
 
-.btn {
-  background: var(--aibo-accent);
-  color: #fff;
-  border-radius: 4rpx;
+.manual-btn {
+  width: 100% !important;
+  margin-top: 16rpx !important;
+  height: 80rpx !important;
+  line-height: 80rpx !important;
+  font-size: 28rpx !important;
+  background: var(--aibo-accent-light) !important;
+  color: var(--aibo-accent) !important;
+  border: none !important;
+  border-radius: var(--aibo-radius) !important;
+  font-weight: 600;
+}
+
+.manual-btn::after {
+  border: none;
 }
 
 .tip {
   display: block;
   margin-top: 24rpx;
+  width: 100%;
   color: var(--aibo-ink-2);
   font-size: 24rpx;
+  text-align: center;
   word-break: break-all;
 }

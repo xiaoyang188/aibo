@@ -16,6 +16,11 @@ export interface DeviceCategoryPayload {
   status?: number;
 }
 
+export interface DeviceSpec {
+  label: string;
+  value: string;
+}
+
 export interface DeviceItem {
   id: string;
   name: string;
@@ -27,6 +32,7 @@ export interface DeviceItem {
   coverKey?: string | null;
   coverUrl?: string | null;
   detailHtml?: string | null;
+  specs?: DeviceSpec[];
   createdAt?: string;
   updatedAt?: string;
 }
@@ -47,6 +53,7 @@ export interface DevicePayload {
   coverKey?: string | null;
   coverUrl?: string | null;
   detailHtml?: string | null;
+  specs?: DeviceSpec[];
 }
 
 export async function fetchDeviceCategories(enabledOnly = false) {

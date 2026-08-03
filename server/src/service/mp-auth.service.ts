@@ -109,6 +109,7 @@ export class MpAuthService {
   async bindPhone(input: {
     wxSessionId: string;
     phone?: string;
+    phoneCode?: string;
     encryptedData?: string;
     iv?: string;
   }): Promise<{ tokens: TokenPair; user: Record<string, unknown> }> {
@@ -122,18 +123,28 @@ export class MpAuthService {
       userId: string | null;
     };
 
-    let phone = input.phone;
-    if (!phone) {
-      if (!input.encryptedData || !input.iv) {
-        throw new BizError(ErrorCode.VALIDATION, '缺少手机号或加密数据');
-      }
+    const isProd = (process.env.WECHAT_MODE || 'test') === 'prod';
+    let phone = '';
+
+    if (input.phoneCode?.trim()) {
+      const decrypted = await this.wechat.getPhoneNumberByCode(input.phoneCode.trim());
+      phone = decrypted.phone;
+    } else if (input.encryptedData && input.iv) {
       const decrypted = await this.wechat.decryptPhone(
         session.sessionKey,
         input.encryptedData,
         input.iv
       );
       phone = decrypted.phone;
+    } else if (input.phone?.trim()) {
+      if (isProd) {
+        throw new BizError(ErrorCode.VALIDATION, '请使用微信授权获取手机号');
+      }
+      phone = input.phone.trim();
+    } else {
+      throw new BizError(ErrorCode.VALIDATION, '缺少手机号授权信息');
     }
+
     if (!isMobilePhone(phone)) {
       throw new BizError(ErrorCode.VALIDATION, '手机号格式错误');
     }
@@ -149,7 +160,6 @@ export class MpAuthService {
         [phoneCipher, phoneHash, userId]
       );
     } else {
-      // 若 openid 已有行但无手机
       const exist = await this.mysqlService.query<MpRow[]>(
         'SELECT id FROM mp_user WHERE openid = ? LIMIT 1',
         [session.openid]
@@ -212,5 +222,30 @@ export class MpAuthService {
       nickname: rows[0].nickname || '微信用户',
       phoneMask,
     };
+  }
+
+  /** 解密绑定手机号（供本人资源查询） */
+  async getBoundPhone(userId: string): Promise<string> {
+    const rows = await this.mysqlService.query<MpRow[]>(
+      'SELECT phone_cipher, status FROM mp_user WHERE id = ? LIMIT 1',
+      [userId]
+    );
+    if (!rows.length || rows[0].status !== 1) {
+      throw new BizError(ErrorCode.UNAUTHORIZED);
+    }
+    if (!rows[0].phone_cipher) {
+      throw new BizError(ErrorCode.VALIDATION, '请先绑定手机号');
+    }
+    const { decryptPhone } = await import('../common/crypto');
+    try {
+      const phone = decryptPhone(rows[0].phone_cipher);
+      if (!isMobilePhone(phone)) {
+        throw new BizError(ErrorCode.VALIDATION, '请先绑定手机号');
+      }
+      return phone;
+    } catch (e) {
+      if (e instanceof BizError) throw e;
+      throw new BizError(ErrorCode.VALIDATION, '请先绑定手机号');
+    }
   }
 }

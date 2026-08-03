@@ -6,7 +6,7 @@
 |------|------|--------|------|
 | `@aibo/web` | `web/` | Vue 3 + Vite（MPA） | ✅ 奠基期空壳 |
 | `@aibo/admin` | `admin/` | **Vue Vben Admin 5（web-antd）** · 独立子仓 | ✅ 已接入 |
-| `@aibo/mp` | `mp/` | 微信小程序原生 | ✅ 奠基期空壳 |
+| `@aibo/mp` | `mp/` | 微信小程序原生 | ✅ 登录 / 设备 / 清单 / 留资 / 订单 / 方案 / 帮助 / 站内信 已对接 |
 
 API：`@aibo/server` → 仓库根 `server/`（Midway）
 

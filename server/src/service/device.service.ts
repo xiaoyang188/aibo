@@ -16,6 +16,7 @@ export interface DeviceRow extends RowDataPacket {
   cover_key: string | null;
   cover_url: string | null;
   detail_html: string | null;
+  specs_json: any;
   created_at: Date;
   updated_at: Date;
   category_name?: string;
@@ -33,8 +34,10 @@ export class DeviceService {
     categoryId?: string;
     status?: number;
     keyword?: string;
+    city?: string;
     page?: number;
     pageSize?: number;
+    sort?: string;
   }) {
     const page = Math.max(1, Number(query.page || 1));
     const pageSize = Math.min(100, Math.max(1, Number(query.pageSize || 20)));
@@ -53,8 +56,21 @@ export class DeviceService {
       where.push('d.name LIKE ?');
       params.push(`%${query.keyword.trim()}%`);
     }
+    const city = (query.city || '').trim();
+    if (city) {
+      // regions_json 为城市字符串数组，如 ["深圳","广州"]
+      where.push('JSON_CONTAINS(d.regions_json, CAST(? AS JSON), "$")');
+      params.push(JSON.stringify(city));
+    }
 
     const whereSql = where.length ? `WHERE ${where.join(' AND ')}` : '';
+    const orderBy =
+      query.sort === 'rent_asc'
+        ? 'd.monthly_rent ASC, d.updated_at DESC'
+        : query.sort === 'rent_desc'
+          ? 'd.monthly_rent DESC, d.updated_at DESC'
+          : 'd.updated_at DESC';
+
     const countRows = await this.mysqlService.query<RowDataPacket[]>(
       `SELECT COUNT(1) AS total FROM device d ${whereSql}`,
       params
@@ -67,7 +83,7 @@ export class DeviceService {
        FROM device d
        LEFT JOIN device_category c ON c.id = d.category_id
        ${whereSql}
-       ORDER BY d.updated_at DESC
+       ORDER BY ${orderBy}
        LIMIT ? OFFSET ?`,
       listParams
     );
@@ -101,6 +117,7 @@ export class DeviceService {
     coverKey?: string;
     coverUrl?: string;
     detailHtml?: string;
+    specs?: { label: string; value: string }[];
   }) {
     const name = (input.name || '').trim();
     if (!name) throw new BizError(ErrorCode.VALIDATION, '型号名称不能为空');
@@ -115,11 +132,12 @@ export class DeviceService {
     }
 
     const regions = this.normalizeRegions(input.regions);
+    const specs = this.normalizeSpecs(input.specs);
     const id = newId('dev');
     await this.mysqlService.execute(
       `INSERT INTO device
-        (id, name, category_id, monthly_rent, status, regions_json, cover_key, cover_url, detail_html)
-       VALUES (?, ?, ?, ?, ?, CAST(? AS JSON), ?, ?, ?)`,
+        (id, name, category_id, monthly_rent, status, regions_json, cover_key, cover_url, detail_html, specs_json)
+       VALUES (?, ?, ?, ?, ?, CAST(? AS JSON), ?, ?, ?, CAST(? AS JSON))`,
       [
         id,
         name,
@@ -130,6 +148,7 @@ export class DeviceService {
         input.coverKey || null,
         input.coverUrl || null,
         input.detailHtml || null,
+        JSON.stringify(specs),
       ]
     );
     return this.getById(id);
@@ -146,6 +165,7 @@ export class DeviceService {
       coverKey?: string | null;
       coverUrl?: string | null;
       detailHtml?: string | null;
+      specs?: { label: string; value: string }[] | null;
     }
   ) {
     await this.getById(id);
@@ -191,6 +211,10 @@ export class DeviceService {
       fields.push('detail_html = ?');
       params.push(input.detailHtml);
     }
+    if (input.specs !== undefined) {
+      fields.push('specs_json = CAST(? AS JSON)');
+      params.push(JSON.stringify(this.normalizeSpecs(input.specs || [])));
+    }
 
     if (!fields.length) return this.getById(id);
     params.push(id);
@@ -212,6 +236,17 @@ export class DeviceService {
     return [...new Set(list)];
   }
 
+  private normalizeSpecs(specs?: { label: string; value: string }[] | null) {
+    if (!Array.isArray(specs)) return [];
+    return specs
+      .map((s) => ({
+        label: String(s?.label || '').trim(),
+        value: String(s?.value || '').trim(),
+      }))
+      .filter((s) => s.label && s.value)
+      .slice(0, 40);
+  }
+
   private parseRegions(raw: any): string[] {
     if (Array.isArray(raw)) return raw.map(String);
     if (typeof raw === 'string') {
@@ -223,6 +258,25 @@ export class DeviceService {
       }
     }
     return [];
+  }
+
+  private parseSpecs(raw: any): { label: string; value: string }[] {
+    let list: any[] = [];
+    if (Array.isArray(raw)) list = raw;
+    else if (typeof raw === 'string') {
+      try {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) list = parsed;
+      } catch {
+        return [];
+      }
+    }
+    return this.normalizeSpecs(
+      list.map((s) => ({
+        label: s?.label ?? s?.name ?? '',
+        value: s?.value ?? '',
+      }))
+    );
   }
 
   private toDto(r: DeviceRow) {
@@ -237,6 +291,7 @@ export class DeviceService {
       coverKey: r.cover_key,
       coverUrl: r.cover_url,
       detailHtml: r.detail_html,
+      specs: this.parseSpecs(r.specs_json),
       createdAt: r.created_at,
       updatedAt: r.updated_at,
     };

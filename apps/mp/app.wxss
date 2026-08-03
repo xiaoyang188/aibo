@@ -1,11 +1,295 @@
 page {
+  /* 视觉标准：首页效果图（纯白页底 · 橙强调 · 奶油次级面 · 白卡 · 胶囊搜索） */
   --aibo-accent: #c94c1a;
+  --aibo-accent-light: #fdf3ee;
   --aibo-brand: #0e4b6e;
   --aibo-ink: #12141a;
   --aibo-ink-2: #5c616b;
+  --aibo-muted: #9ca3af;
+  --aibo-bg: #ffffff;
   --aibo-paper: #f4f2ee;
-  background: var(--aibo-paper);
+  --aibo-surface: #ffffff;
+  --aibo-price: #c94c1a;
+  --aibo-success: #1f7a4d;
+  --aibo-success-light: #e6f2ec;
+  --aibo-border: rgba(18, 20, 26, 0.08);
+  --aibo-border-soft: rgba(18, 20, 26, 0.06);
+  --aibo-shadow-sm: 0 2rpx 8rpx rgba(18, 20, 26, 0.04), 0 1rpx 3rpx rgba(18, 20, 26, 0.04);
+  --aibo-shadow-md: 0 8rpx 24rpx rgba(18, 20, 26, 0.06), 0 2rpx 8rpx rgba(18, 20, 26, 0.04);
+  --aibo-radius: 12rpx;
+  --aibo-radius-lg: 20rpx;
+  --aibo-radius-xl: 28rpx;
+  --aibo-radius-pill: 999rpx;
+
+  background: var(--aibo-bg);
   color: var(--aibo-ink);
   font-size: 28rpx;
   line-height: 1.6;
+  box-sizing: border-box;
+}
+
+/* 统一原生 button 默认边框/外边距，避免「不对齐」 */
+button {
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  font-size: inherit;
+  line-height: inherit;
+}
+
+button::after {
+  border: none;
+}
+
+/* ===== 共用：价格 ===== */
+.price {
+  color: var(--aibo-price);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.price-unit {
+  color: var(--aibo-muted);
+  margin-left: 2rpx;
+}
+
+/* ===== 共用：标签 ===== */
+.tag {
+  font-size: 22rpx;
+  color: var(--aibo-ink);
+  background: var(--aibo-paper);
+  padding: 4rpx 14rpx;
+  border-radius: 8rpx;
+  font-weight: 500;
+}
+
+.tag--accent {
+  color: var(--aibo-accent);
+  background: var(--aibo-accent-light);
+}
+
+.tag--success {
+  color: var(--aibo-success);
+  background: var(--aibo-success-light);
+}
+
+.tag--muted {
+  color: var(--aibo-ink-2);
+  background: var(--aibo-paper);
+}
+
+/* ===== 共用：区块标题 ===== */
+.section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding: 8rpx 32rpx 16rpx;
+}
+
+.section-title {
+  font-size: 32rpx;
+  font-weight: 700;
+  color: var(--aibo-ink);
+  letter-spacing: -0.02em;
+}
+
+.section-more {
+  font-size: 24rpx;
+  color: var(--aibo-muted);
+}
+
+/* ===== 共用：胶囊搜索条 ===== */
+.search-pill {
+  display: flex;
+  align-items: center;
+  height: 72rpx;
+  padding: 0 28rpx;
+  background: var(--aibo-paper);
+  border-radius: var(--aibo-radius-pill);
+  box-sizing: border-box;
+}
+
+.search-pill--on-paper {
+  background: var(--aibo-surface);
+  border: 1rpx solid var(--aibo-border);
+  box-shadow: var(--aibo-shadow-sm);
+}
+
+.search-pill-ico {
+  width: 28rpx;
+  height: 28rpx;
+  margin-right: 14rpx;
+  border: 3rpx solid var(--aibo-muted);
+  border-radius: 50%;
+  position: relative;
+  flex-shrink: 0;
+  box-sizing: border-box;
+}
+
+.search-pill-ico::after {
+  content: '';
+  position: absolute;
+  width: 10rpx;
+  height: 3rpx;
+  background: var(--aibo-muted);
+  right: -8rpx;
+  bottom: -4rpx;
+  transform: rotate(45deg);
+  border-radius: 2rpx;
+}
+
+.search-pill-input {
+  flex: 1;
+  height: 72rpx;
+  font-size: 28rpx;
+  color: var(--aibo-ink);
+}
+
+.search-pill-ph {
+  color: var(--aibo-muted);
+}
+
+/* ===== 共用：分类 pill ===== */
+.pill {
+  display: inline-flex;
+  align-items: center;
+  height: 56rpx;
+  padding: 0 28rpx;
+  border-radius: var(--aibo-radius-pill);
+  font-size: 26rpx;
+  color: var(--aibo-ink-2);
+  background: var(--aibo-surface);
+  border: 1rpx solid var(--aibo-border);
+  white-space: nowrap;
+}
+
+.pill--active {
+  color: var(--aibo-accent);
+  background: var(--aibo-accent-light);
+  border-color: rgba(201, 76, 26, 0.35);
+  font-weight: 600;
+}
+
+/* ===== 共用：主/次按钮 ===== */
+.btn {
+  margin: 0 !important;
+  height: 80rpx !important;
+  line-height: 80rpx !important;
+  border-radius: var(--aibo-radius) !important;
+  font-size: 28rpx !important;
+  font-weight: 600;
+  padding: 0 16rpx !important;
+}
+
+.btn::after {
+  border: none;
+}
+
+.btn-ghost {
+  background: var(--aibo-surface) !important;
+  color: var(--aibo-accent) !important;
+  border: 2rpx solid rgba(201, 76, 26, 0.45) !important;
+}
+
+.btn-primary {
+  background: var(--aibo-accent) !important;
+  color: #fff !important;
+  border: none !important;
+}
+
+/* ===== 共用：白底分割线列表（禁止白底再叠白卡阴影） ===== */
+.list-plain {
+  background: var(--aibo-bg);
+}
+
+.list-group {
+  margin: 0 0 24rpx;
+  background: var(--aibo-bg);
+}
+
+.list-group + .list-group {
+  margin-top: 8rpx;
+  padding-top: 8rpx;
+  border-top: 12rpx solid var(--aibo-paper);
+}
+
+.list-row {
+  display: flex;
+  align-items: center;
+  padding: 28rpx 32rpx;
+  background: var(--aibo-bg);
+  border-bottom: 1rpx solid var(--aibo-border-soft);
+  box-sizing: border-box;
+}
+
+.list-row:last-child {
+  border-bottom: none;
+}
+
+.list-row--flush {
+  padding-left: 32rpx;
+  padding-right: 32rpx;
+}
+
+.section-block {
+  padding: 28rpx 32rpx;
+  border-bottom: 1rpx solid var(--aibo-border-soft);
+  box-sizing: border-box;
+}
+
+.section-block:last-child {
+  border-bottom: none;
+}
+
+.section-block-title {
+  display: block;
+  font-size: 28rpx;
+  font-weight: 600;
+  color: var(--aibo-ink);
+  margin-bottom: 16rpx;
+}
+
+/* ===== 共用：列表/详情加载态 ===== */
+.page-loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 120rpx 32rpx;
+  box-sizing: border-box;
+}
+
+.page-loading--more {
+  flex-direction: row;
+  padding: 28rpx 32rpx 40rpx;
+}
+
+.page-loading-spinner {
+  width: 44rpx;
+  height: 44rpx;
+  margin-bottom: 20rpx;
+  border: 4rpx solid var(--aibo-border);
+  border-top-color: var(--aibo-accent);
+  border-radius: 50%;
+  animation: aibo-spin 0.7s linear infinite;
+  box-sizing: border-box;
+}
+
+.page-loading--more .page-loading-spinner {
+  width: 28rpx;
+  height: 28rpx;
+  margin-bottom: 0;
+  margin-right: 12rpx;
+  border-width: 3rpx;
+}
+
+.page-loading-text {
+  font-size: 26rpx;
+  color: var(--aibo-muted);
+}
+
+@keyframes aibo-spin {
+  to {
+    transform: rotate(360deg);
+  }
 }

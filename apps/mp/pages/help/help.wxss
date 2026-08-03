@@ -1,0 +1,91 @@
+.page.help {
+  padding: 0 0 48rpx;
+  background: var(--aibo-bg);
+  box-sizing: border-box;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  margin: 20rpx 32rpx 0;
+  background: var(--aibo-bg);
+  border: 1rpx solid var(--aibo-border);
+  border-radius: var(--aibo-radius-lg);
+  overflow: hidden;
+}
+
+.article-card {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+  padding: 28rpx 24rpx;
+  background: var(--aibo-bg);
+  border-bottom: 1rpx solid var(--aibo-border-soft);
+}
+
+.article-card:last-child {
+  border-bottom: none;
+}
+
+.article-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.article-title {
+  display: block;
+  font-size: 28rpx;
+  font-weight: 600;
+  color: var(--aibo-ink);
+  line-height: 1.4;
+}
+
+.article-intro {
+  display: block;
+  margin-top: 10rpx;
+  font-size: 24rpx;
+  color: var(--aibo-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.article-meta {
+  display: block;
+  margin-top: 12rpx;
+  font-size: 22rpx;
+  color: var(--aibo-muted);
+}
+
+.article-chevron {
+  width: 28rpx;
+  height: 28rpx;
+  opacity: 0.55;
+  flex-shrink: 0;
+}
+
+.state {
+  text-align: center;
+  color: var(--aibo-muted);
+  padding: 80rpx 32rpx;
+  font-size: 26rpx;
+}
+
+.state-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 100rpx 32rpx;
+  gap: 20rpx;
+}
+
+.state-empty-img {
+  width: 80rpx;
+  height: 80rpx;
+  opacity: 0.55;
+}
+
+.state-empty-text {
+  font-size: 26rpx;
+  color: var(--aibo-muted);
+}

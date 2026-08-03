@@ -1,0 +1,67 @@
+.navbar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 100;
+  box-sizing: border-box;
+}
+
+.navbar-inner {
+  position: relative;
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  padding-left: 16rpx;
+}
+
+.navbar-back {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  border-radius: 50%;
+}
+
+.navbar-back--hover {
+  background: rgba(18, 20, 26, 0.06);
+}
+
+.navbar-back-arrow {
+  width: 18rpx;
+  height: 18rpx;
+  border-left: 4rpx solid #12141a;
+  border-bottom: 4rpx solid #12141a;
+  transform: rotate(45deg);
+  margin-left: 6rpx;
+  box-sizing: border-box;
+}
+
+/* 标题与胶囊垂直对齐，水平绝对居中 */
+.navbar-title {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  z-index: 1;
+  padding: 0 120rpx;
+  box-sizing: border-box;
+}
+
+.navbar-title-text {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 32rpx;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0.01em;
+}

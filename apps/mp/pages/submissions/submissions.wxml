@@ -1,0 +1,76 @@
+<navbar title="我的提交" show-back="{{true}}" />
+
+<view class="page submissions" wx:if="{{loggedIn}}">
+  <text class="hint">仅展示意向状态：待跟进 / 已签合同。装机进度请至 <text class="hint-link" bindtap="goOrders">我的订单</text> 查看。</text>
+
+  <view class="tabs">
+    <view
+      class="tab {{tab === 'all' ? 'tab--on' : ''}}"
+      data-tab="all"
+      bindtap="onTab"
+    >全部</view>
+    <view
+      class="tab {{tab === 'waiting' ? 'tab--on' : ''}}"
+      data-tab="waiting"
+      bindtap="onTab"
+    >待跟进</view>
+    <view
+      class="tab {{tab === 'signed' ? 'tab--on' : ''}}"
+      data-tab="signed"
+      bindtap="onTab"
+    >已签合同</view>
+  </view>
+
+  <view class="list" wx:if="{{list.length}}">
+    <view
+      class="card {{item.statusClass === 'signed' ? 'card--link' : ''}}"
+      wx:for="{{list}}"
+      wx:key="id"
+      data-signed="{{item.statusClass === 'signed'}}"
+      bindtap="onCardTap"
+    >
+      <view class="card-header">
+        <text class="code">{{ item.code }}</text>
+        <text class="status status--{{item.statusClass}}">{{ item.followStatusLabel }}</text>
+      </view>
+      <view class="card-body">
+        <text class="devices">{{ item.devicesText }}</text>
+        <view class="meta" wx:if="{{item.companyName || item.city}}">
+          <text wx:if="{{item.companyName}}">{{ item.companyName }}</text>
+          <text wx:if="{{item.city}}"> · {{ item.city }}</text>
+        </view>
+        <text class="time">{{ item.createdAtText }}</text>
+        <text wx:if="{{item.statusClass === 'waiting'}}" class="note">商务顾问将尽快联系您</text>
+        <text wx:elif="{{item.statusClass === 'signed'}}" class="note note--link">查看我的订单 →</text>
+      </view>
+      <view
+        wx:if="{{item.statusClass === 'waiting'}}"
+        class="card-foot"
+        catchtap="goService"
+      >
+        <button class="btn btn-primary btn-sm">联系客服</button>
+      </view>
+    </view>
+  </view>
+
+  <view wx:elif="{{loading}}" class="page-loading">
+    <view class="page-loading-spinner" />
+    <text class="page-loading-text">加载中…</text>
+  </view>
+  <view wx:elif="{{empty}}" class="state-empty">
+    <image class="state-empty-img" src="/assets/icons/menu-submit.png" mode="aspectFit" />
+    <text class="state-empty-text">暂无相关提交</text>
+  </view>
+
+  <view wx:if="{{loadingMore}}" class="page-loading page-loading--more">
+    <view class="page-loading-spinner" />
+    <text class="page-loading-text">加载更多…</text>
+  </view>
+  <view wx:elif="{{list.length && !hasMore}}" class="state state--more">没有更多了</view>
+</view>
+
+<view class="page submissions-guest" wx:else>
+  <text class="guest-title">登录后查看提交</text>
+  <text class="guest-desc">意向按绑定手机号匹配。请先登录并授权手机号。</text>
+  <button class="btn btn-primary btn-block" bindtap="goLogin">去登录</button>
+</view>

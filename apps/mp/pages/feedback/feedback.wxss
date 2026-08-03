@@ -1,0 +1,143 @@
+.page.feedback {
+  padding: 24rpx 32rpx 48rpx;
+  background: var(--aibo-bg);
+  box-sizing: border-box;
+}
+
+.hint {
+  display: block;
+  font-size: 26rpx;
+  color: var(--aibo-ink-2);
+  line-height: 1.55;
+  margin-bottom: 20rpx;
+}
+
+.card {
+  background: var(--aibo-bg);
+  padding: 0;
+}
+
+.label {
+  display: block;
+  font-size: 26rpx;
+  font-weight: 500;
+  color: var(--aibo-ink);
+  margin: 20rpx 0 12rpx;
+}
+
+.label:first-child {
+  margin-top: 0;
+}
+
+.label-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin: 20rpx 0 12rpx;
+}
+
+.label--inline {
+  margin: 0;
+}
+
+.count {
+  font-size: 22rpx;
+  color: var(--aibo-muted);
+}
+
+.req {
+  color: var(--aibo-accent);
+}
+
+.types {
+  display: flex;
+  gap: 12rpx;
+}
+
+.type {
+  flex: 1;
+  text-align: center;
+  height: 64rpx;
+  line-height: 64rpx;
+  font-size: 24rpx;
+  color: var(--aibo-ink-2);
+  background: var(--aibo-paper);
+  border-radius: var(--aibo-radius);
+  border: 1rpx solid transparent;
+}
+
+.type--on {
+  color: var(--aibo-accent);
+  background: var(--aibo-accent-light);
+  border-color: rgba(201, 76, 26, 0.25);
+  font-weight: 600;
+}
+
+.textarea {
+  width: 100%;
+  min-height: 220rpx;
+  padding: 20rpx;
+  box-sizing: border-box;
+  background: var(--aibo-paper);
+  border-radius: var(--aibo-radius);
+  border: 1rpx solid var(--aibo-border);
+  font-size: 28rpx;
+  color: var(--aibo-ink);
+}
+
+.input {
+  height: 80rpx;
+  padding: 0 20rpx;
+  background: var(--aibo-paper);
+  border-radius: var(--aibo-radius);
+  border: 1rpx solid var(--aibo-border);
+  font-size: 28rpx;
+  color: var(--aibo-ink);
+  box-sizing: border-box;
+  width: 100%;
+}
+
+.tip {
+  display: block;
+  margin-top: 10rpx;
+  font-size: 22rpx;
+  color: var(--aibo-muted);
+}
+
+.btn-block {
+  margin-top: 40rpx !important;
+  width: 100% !important;
+  height: 88rpx !important;
+  line-height: 88rpx !important;
+  font-size: 30rpx !important;
+}
+
+.page.feedback-success {
+  padding: 120rpx 48rpx 48rpx;
+  text-align: center;
+  background: var(--aibo-bg);
+  box-sizing: border-box;
+}
+
+.success-icon {
+  width: 112rpx;
+  height: 112rpx;
+  margin: 0 auto 28rpx;
+  display: block;
+}
+
+.success-title {
+  display: block;
+  font-size: 40rpx;
+  font-weight: 700;
+  color: var(--aibo-ink);
+  margin-bottom: 12rpx;
+}
+
+.success-desc {
+  display: block;
+  font-size: 28rpx;
+  color: var(--aibo-ink-2);
+  margin-bottom: 48rpx;
+  line-height: 1.55;
+}

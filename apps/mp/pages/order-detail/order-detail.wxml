@@ -1,0 +1,97 @@
+<navbar title="订单详情" show-back="{{true}}" />
+
+<view class="page detail" wx:if="{{order}}">
+  <view class="banner banner--{{bannerClass}}">
+    <text class="banner-status">{{ order.statusLabel }}</text>
+    <text class="banner-desc">{{ bannerDesc }}</text>
+  </view>
+
+  <view class="section">
+    <text class="section-title">设备信息</text>
+    <text class="body-text">{{ order.deviceSummary || '详见合同附件' }}</text>
+    <view class="row" wx:if="{{order.monthlyRent != null}}">
+      <text class="label">月租</text>
+      <text class="value">¥{{ order.monthlyRent }}/月</text>
+    </view>
+    <view class="row" wx:if="{{order.leaseMonths}}">
+      <text class="label">租期</text>
+      <text class="value">{{ order.leaseMonths }} 个月</text>
+    </view>
+  </view>
+
+  <view class="section">
+    <text class="section-title">订单信息</text>
+    <view class="row">
+      <text class="label">订单号</text>
+      <text class="value">{{ order.code }}</text>
+    </view>
+    <view class="row" wx:if="{{order.signedAtText}}">
+      <text class="label">签约时间</text>
+      <text class="value">{{ order.signedAtText }}</text>
+    </view>
+    <view class="row" wx:if="{{order.createdAtText}}">
+      <text class="label">创建时间</text>
+      <text class="value">{{ order.createdAtText }}</text>
+    </view>
+    <view class="row" wx:if="{{order.contractNo}}">
+      <text class="label">合同编号</text>
+      <text class="value">{{ order.contractNo }}</text>
+    </view>
+  </view>
+
+  <view class="section">
+    <text class="section-title">合同与商务</text>
+    <view class="file-row" wx:if="{{order.contractUrl}}" bindtap="onOpenContract">
+      <image class="file-ico" src="/assets/icons/icon-file.png" mode="aspectFit" />
+      <view class="file-info">
+        <text class="file-name">租赁合同附件</text>
+        <text class="file-meta">点击查看</text>
+      </view>
+      <text class="file-action">查看</text>
+    </view>
+    <text wx:else class="empty-tip">暂无合同附件</text>
+    <view class="row" wx:if="{{order.salesName}}">
+      <text class="label">对账商务</text>
+      <text class="value">{{ order.salesName }}</text>
+    </view>
+    <button
+      wx:if="{{order.salesPhone}}"
+      class="btn btn-ghost btn-block-sm"
+      bindtap="onCallSales"
+    >拨打商务电话</button>
+  </view>
+
+  <view class="section">
+    <text class="section-title">装机凭证</text>
+    <block wx:if="{{order.installProofUrl || order.installedAtText}}">
+      <view class="row" wx:if="{{order.installQty}}">
+        <text class="label">装机数量</text>
+        <text class="value">{{ order.installQty }} 台</text>
+      </view>
+      <view class="row" wx:if="{{order.installedAtText}}">
+        <text class="label">装机时间</text>
+        <text class="value">{{ order.installedAtText }}</text>
+      </view>
+      <image
+        wx:if="{{order.installProofUrl}}"
+        class="proof-img"
+        src="{{order.installProofUrl}}"
+        mode="aspectFill"
+        bindtap="onPreviewProof"
+      />
+    </block>
+    <text wx:else class="empty-tip">装机完成后将展示凭证</text>
+  </view>
+
+  <view class="footer-pad" />
+  <view class="footer">
+    <button class="btn btn-ghost footer-btn" bindtap="goMessages">相关消息</button>
+    <button class="btn btn-primary footer-btn footer-btn--main" bindtap="goService">联系客服</button>
+  </view>
+</view>
+
+<view wx:elif="{{loading}}" class="page-loading">
+  <view class="page-loading-spinner" />
+  <text class="page-loading-text">加载中…</text>
+</view>
+<view wx:else class="state">订单不存在</view>

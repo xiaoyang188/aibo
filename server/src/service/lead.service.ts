@@ -1,6 +1,7 @@
 import { Provide, Inject } from '@midwayjs/core';
 import { RowDataPacket } from 'mysql2';
 import { MysqlService } from './mysql.service';
+import { AdminNoticeService } from './admin-notice.service';
 import { BizError } from '../common/biz-error';
 import { ErrorCode } from '../common/error-codes';
 import { newId, randomDigits } from '../common/crypto';
@@ -57,6 +58,14 @@ const STATUS_LABEL: Record<LeadFollowStatus, string> = {
   invalid: '无效线索',
 };
 
+/** 小程序端对用户展示的状态文案 */
+const MP_STATUS_LABEL: Record<LeadFollowStatus, string> = {
+  pending: '待跟进',
+  following: '待跟进',
+  contracted: '已签合同',
+  invalid: '已关闭',
+};
+
 function ymd(d = new Date()) {
   const y = d.getFullYear();
   const m = String(d.getMonth() + 1).padStart(2, '0');
@@ -74,6 +83,9 @@ function formatDateOnly(input?: string | Date | null) {
 export class LeadService {
   @Inject()
   mysqlService: MysqlService;
+
+  @Inject()
+  adminNoticeService: AdminNoticeService;
 
   async list(query: {
     source?: string;
@@ -121,6 +133,50 @@ export class LeadService {
 
     return {
       list: rows.map((r) => this.toDto(r)),
+      total,
+      page,
+      pageSize,
+    };
+  }
+
+  /** 小程序：按绑定手机号查本人意向（不回传明文 phone） */
+  async listByPhone(query: {
+    phone: string;
+    tab?: string;
+    page?: number;
+    pageSize?: number;
+  }) {
+    const phone = String(query.phone || '').trim();
+    if (!/^1\d{10}$/.test(phone)) {
+      throw new BizError(ErrorCode.VALIDATION, '手机号无效');
+    }
+    const page = Math.max(1, Number(query.page || 1));
+    const pageSize = Math.min(50, Math.max(1, Number(query.pageSize || 20)));
+    const where: string[] = ['phone = ?'];
+    const params: any[] = [phone];
+
+    const tab = query.tab || 'all';
+    if (tab === 'waiting') {
+      where.push(`follow_status IN ('pending','following')`);
+    } else if (tab === 'signed') {
+      where.push(`follow_status = 'contracted'`);
+    }
+
+    const whereSql = `WHERE ${where.join(' AND ')}`;
+    const countRows = await this.mysqlService.query<RowDataPacket[]>(
+      `SELECT COUNT(1) AS total FROM lead_intent ${whereSql}`,
+      params
+    );
+    const total = Number(countRows[0]?.total || 0);
+    const rows = await this.mysqlService.query<LeadRow[]>(
+      `SELECT * FROM lead_intent ${whereSql}
+       ORDER BY created_at DESC
+       LIMIT ? OFFSET ?`,
+      [...params, pageSize, (page - 1) * pageSize]
+    );
+
+    return {
+      list: rows.map((r) => this.toMpPublic(r)),
       total,
       page,
       pageSize,
@@ -205,6 +261,21 @@ export class LeadService {
         readOnly,
       ]
     );
+
+    // 前台留资写入后台消息提醒；手工录入不打扰
+    if (source !== 'admin') {
+      try {
+        await this.adminNoticeService.notifyNewLead({
+          leadId: id,
+          code,
+          contactName,
+          city: input.city,
+          sourceLabel: SOURCE_LABEL[source],
+        });
+      } catch {
+        /* 提醒失败不影响留资主流程 */
+      }
+    }
 
     return this.getById(id);
   }
@@ -495,6 +566,25 @@ export class LeadService {
       signedAt: r.signed_at,
       createdAt: r.created_at,
       updatedAt: r.updated_at,
+    };
+  }
+
+  /** 小程序公开字段：不含明文手机号 */
+  private toMpPublic(r: LeadRow) {
+    const source = r.source as LeadSource;
+    const followStatus = r.follow_status as LeadFollowStatus;
+    return {
+      id: r.id,
+      code: r.code,
+      source,
+      sourceLabel: SOURCE_LABEL[source] || r.source,
+      contactName: r.contact_name,
+      city: r.city || '',
+      companyName: r.industry_need || '',
+      devices: this.parseDevices(r.devices_json),
+      followStatus,
+      followStatusLabel: MP_STATUS_LABEL[followStatus] || r.follow_status,
+      createdAt: r.created_at,
     };
   }
 }

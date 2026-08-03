@@ -18,6 +18,9 @@ class BindPhoneDTO {
   phone?: string;
 
   @Rule(RuleType.string().optional().allow(''))
+  phoneCode?: string;
+
+  @Rule(RuleType.string().optional().allow(''))
   encryptedData?: string;
 
   @Rule(RuleType.string().optional().allow(''))

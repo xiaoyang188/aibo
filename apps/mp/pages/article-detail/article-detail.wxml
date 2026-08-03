@@ -1,0 +1,17 @@
+<navbar title="{{item.title || '文章详情'}}" show-back="{{true}}" />
+
+<view class="page article" wx:if="{{item}}">
+  <view class="article-head">
+    <text class="title">{{ item.title }}</text>
+    <text class="time" wx:if="{{item.createdAtText}}">{{ item.createdAtText }}</text>
+    <text class="intro" wx:if="{{item.summary}}">{{ item.summary }}</text>
+  </view>
+  <view class="content" wx:if="{{item.content}}">
+    <rich-text nodes="{{item.content}}" />
+  </view>
+</view>
+<view wx:elif="{{loading}}" class="page-loading">
+  <view class="page-loading-spinner" />
+  <text class="page-loading-text">加载中…</text>
+</view>
+<view wx:else class="state">内容不存在</view>

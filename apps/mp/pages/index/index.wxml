@@ -1,21 +1,171 @@
-<view class="page">
-  <view class="hero">
-    <image class="brand-logo" src="/assets/logo.png" mode="heightFix" />
-    <text class="brand">矮萝卜</text>
-    <text class="title">企业设备租赁</text>
-    <text class="desc">平台奠基期小程序空壳。登录后可拉取资料；业务页面后续接入。</text>
+<!-- 自定义顶栏：城市左 · 品牌中 · 右侧留给微信胶囊 -->
+<view class="custom-nav" style="padding-top: {{statusBarHeight}}px; height: {{navTotalHeight}}px;">
+  <view
+    class="custom-nav-inner"
+    style="height: {{navBarHeight}}px; padding-right: {{capsulePadRight}}px;"
+  >
+    <view
+      class="nav-loc"
+      style="height: {{menuHeight}}px;"
+      bindtap="onCity"
+    >
+      <view class="nav-loc-pin" />
+      <text class="nav-loc-text">{{ city }}</text>
+    </view>
+    <view class="nav-brand" style="height: {{menuHeight}}px;">
+      <text class="nav-brand-en">Robor</text>
+      <text class="nav-brand-cn">矮萝卜</text>
+    </view>
+  </view>
+</view>
+
+<view style="height: {{navTotalHeight}}px;" />
+
+<view class="page home">
+  <view class="home-search-wrap">
+    <view class="search-pill">
+      <view class="search-pill-ico" />
+      <input
+        class="search-pill-input"
+        placeholder="搜索打印机、复印机型号"
+        placeholder-class="search-pill-ph"
+        value="{{keyword}}"
+        confirm-type="search"
+        bindinput="onKeyword"
+        bindconfirm="onSearch"
+      />
+    </view>
   </view>
 
-  <view class="card">
-    <text class="label">API</text>
-    <text class="value {{healthOk ? 'ok' : 'bad'}}">{{ healthText }}</text>
+  <swiper
+    wx:if="{{banners.length}}"
+    class="home-hero-swiper"
+    indicator-dots
+    indicator-color="rgba(255,255,255,0.35)"
+    indicator-active-color="#ffffff"
+    autoplay
+    circular
+    interval="4500"
+  >
+    <swiper-item wx:for="{{banners}}" wx:key="id">
+      <view class="home-hero" bindtap="onBannerTap" data-url="{{item.linkUrl}}">
+        <image
+          wx:if="{{item.imageUrl}}"
+          class="home-hero-img"
+          src="{{item.imageUrl}}"
+          mode="aspectFill"
+        />
+        <view class="home-hero-mask">
+          <text class="home-hero-tag">{{ item.subtitle || '企业 IT 租赁' }}</text>
+          <text class="home-hero-title">{{ item.title || '免押金租赁·即租即用' }}</text>
+          <view class="home-hero-cta"><text>查看方案</text></view>
+        </view>
+      </view>
+    </swiper-item>
+  </swiper>
+  <view wx:elif="{{!loading}}" class="home-hero home-hero--empty" bindtap="goSolutions">
+    <view class="home-hero-mask">
+      <text class="home-hero-tag">A3 激光数码复合机</text>
+      <text class="home-hero-title">免押金租赁·即租即用</text>
+      <view class="home-hero-cta"><text>查看方案</text></view>
+    </view>
   </view>
 
-  <view class="card" wx:if="{{profile}}">
-    <text class="label">已登录</text>
-    <text class="value">{{ profile.nickname }} · {{ profile.phoneMask }}</text>
+  <view class="home-quick">
+    <view class="home-quick-item" bindtap="goDevices">
+      <view class="home-quick-icon">
+        <image class="home-quick-img" src="/assets/icons/quick-device.png" mode="aspectFit" />
+      </view>
+      <text class="home-quick-label">租设备</text>
+    </view>
+    <view class="home-quick-item" bindtap="goCart">
+      <view class="home-quick-icon">
+        <image class="home-quick-img" src="/assets/icons/quick-cart.png" mode="aspectFit" />
+      </view>
+      <text class="home-quick-label">我的清单</text>
+    </view>
+    <view class="home-quick-item" bindtap="goOrders">
+      <view class="home-quick-icon">
+        <image class="home-quick-img" src="/assets/icons/quick-order.png" mode="aspectFit" />
+      </view>
+      <text class="home-quick-label">订单</text>
+    </view>
+    <view class="home-quick-item" bindtap="goService">
+      <view class="home-quick-icon">
+        <image class="home-quick-img" src="/assets/icons/quick-service.png" mode="aspectFit" />
+      </view>
+      <text class="home-quick-label">客服</text>
+    </view>
   </view>
 
-  <button class="btn" bindtap="goLogin">{{ profile ? '重新登录' : '微信登录联调' }}</button>
-  <button class="btn ghost" wx:if="{{profile}}" bindtap="loadProfile">刷新资料</button>
+  <view class="section-header">
+    <text class="section-title">行业方案</text>
+    <text class="section-more" bindtap="goSolutions">全部 ›</text>
+  </view>
+  <view class="solution-list" wx:if="{{solutions.length}}">
+    <view
+      class="solution-item"
+      wx:for="{{solutions}}"
+      wx:key="id"
+      bindtap="onSolutionTap"
+      data-id="{{item.id}}"
+    >
+      <image
+        wx:if="{{item.coverUrl}}"
+        class="solution-thumb"
+        src="{{item.coverUrl}}"
+        mode="aspectFill"
+      />
+      <view wx:else class="solution-thumb solution-thumb--ph" />
+      <view class="solution-info">
+        <text class="solution-name">{{ item.title }}</text>
+        <text class="solution-desc">{{ item.summary || item.categoryName || '查看方案说明' }}</text>
+      </view>
+      <text class="solution-chevron">›</text>
+    </view>
+  </view>
+  <view wx:elif="{{!loading}}" class="empty-tip">暂无方案</view>
+
+  <view class="section-header" wx:if="{{devices.length || !loading}}">
+    <text class="section-title">推荐设备</text>
+    <text class="section-more" bindtap="goDevices">更多 ›</text>
+  </view>
+  <scroll-view
+    wx:if="{{devices.length}}"
+    class="device-scroll"
+    scroll-x
+    enhanced
+    show-scrollbar="{{false}}"
+  >
+    <view class="device-scroll-inner">
+      <view
+        class="device-card"
+        wx:for="{{devices}}"
+        wx:key="id"
+        bindtap="onDeviceTap"
+        data-id="{{item.id}}"
+      >
+        <image
+          wx:if="{{item.coverUrl}}"
+          class="device-img"
+          src="{{item.coverUrl}}"
+          mode="aspectFill"
+        />
+        <view wx:else class="device-img device-img--ph"><text>设备</text></view>
+        <view class="device-body">
+          <text class="device-name">{{ item.name }}</text>
+          <text class="device-meta">{{ item.categoryName || '办公设备' }}</text>
+          <view class="device-price">
+            <text class="price">¥{{ item.monthlyRent }}</text>
+            <text class="price-unit">/月</text>
+          </view>
+        </view>
+      </view>
+    </view>
+  </scroll-view>
+
+  <view wx:if="{{loading}}" class="page-loading">
+    <view class="page-loading-spinner" />
+    <text class="page-loading-text">加载中…</text>
+  </view>
 </view>

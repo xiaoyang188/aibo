@@ -1,0 +1,205 @@
+.page.submissions {
+  padding: 16rpx 0 48rpx;
+  box-sizing: border-box;
+  background: var(--aibo-bg);
+  min-height: auto;
+}
+
+.hint {
+  display: block;
+  font-size: 24rpx;
+  color: var(--aibo-ink-2);
+  line-height: 1.55;
+  margin: 0 32rpx 20rpx;
+}
+
+.hint-link {
+  color: var(--aibo-accent);
+  font-weight: 500;
+}
+
+.tabs {
+  display: flex;
+  gap: 12rpx;
+  margin: 0 32rpx 16rpx;
+}
+
+.tab {
+  flex: 1;
+  text-align: center;
+  height: 64rpx;
+  line-height: 64rpx;
+  font-size: 26rpx;
+  color: var(--aibo-ink-2);
+  background: var(--aibo-paper);
+  border-radius: var(--aibo-radius-pill);
+  border: 1rpx solid transparent;
+}
+
+.tab--on {
+  color: var(--aibo-accent);
+  font-weight: 600;
+  background: var(--aibo-accent-light);
+  border-color: rgba(201, 76, 26, 0.35);
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 16rpx;
+  padding: 8rpx 32rpx 0;
+  box-sizing: border-box;
+}
+
+.card {
+  background: var(--aibo-bg);
+  border: 1rpx solid var(--aibo-border);
+  border-radius: var(--aibo-radius-lg);
+  overflow: hidden;
+}
+
+.card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16rpx;
+  padding: 24rpx 24rpx 16rpx;
+}
+
+.card-body {
+  padding: 0 24rpx 20rpx;
+}
+
+.card-foot {
+  padding: 0 24rpx 28rpx;
+}
+
+.code {
+  font-size: 26rpx;
+  color: var(--aibo-ink-2);
+  letter-spacing: 0.02em;
+}
+
+.status {
+  font-size: 22rpx;
+  padding: 6rpx 14rpx;
+  border-radius: 8rpx;
+  flex-shrink: 0;
+}
+
+.status--waiting {
+  color: var(--aibo-accent);
+  background: var(--aibo-accent-light);
+}
+
+.status--signed {
+  color: var(--aibo-success);
+  background: var(--aibo-success-light);
+}
+
+.status--closed {
+  color: var(--aibo-muted);
+  background: var(--aibo-paper);
+}
+
+.devices {
+  display: block;
+  font-size: 28rpx;
+  font-weight: 600;
+  color: var(--aibo-ink);
+  line-height: 1.45;
+}
+
+.meta {
+  margin-top: 12rpx;
+  font-size: 24rpx;
+  color: var(--aibo-ink-2);
+}
+
+.time {
+  display: block;
+  margin-top: 12rpx;
+  font-size: 22rpx;
+  color: var(--aibo-muted);
+}
+
+.note {
+  display: block;
+  margin-top: 16rpx;
+  padding-top: 16rpx;
+  border-top: 1rpx dashed var(--aibo-border);
+  font-size: 24rpx;
+  color: var(--aibo-ink-2);
+}
+
+.note--link {
+  color: var(--aibo-accent);
+  font-weight: 500;
+}
+
+.btn-sm {
+  width: 100% !important;
+  height: 72rpx !important;
+  line-height: 72rpx !important;
+  font-size: 28rpx !important;
+}
+
+.btn-block {
+  width: 100% !important;
+  height: 88rpx !important;
+  line-height: 88rpx !important;
+  font-size: 30rpx !important;
+}
+
+.state {
+  text-align: center;
+  color: var(--aibo-muted);
+  font-size: 26rpx;
+  padding: 80rpx 32rpx;
+}
+
+.state--more {
+  padding: 24rpx 32rpx 8rpx;
+}
+
+.state-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 100rpx 32rpx;
+  gap: 20rpx;
+}
+
+.state-empty-img {
+  width: 80rpx;
+  height: 80rpx;
+  opacity: 0.55;
+}
+
+.state-empty-text {
+  font-size: 26rpx;
+  color: var(--aibo-muted);
+}
+
+.page.submissions-guest {
+  padding: 120rpx 48rpx;
+  text-align: center;
+  background: var(--aibo-bg);
+  box-sizing: border-box;
+}
+
+.guest-title {
+  display: block;
+  font-size: 36rpx;
+  font-weight: 700;
+  color: var(--aibo-ink);
+  margin-bottom: 16rpx;
+}
+
+.guest-desc {
+  display: block;
+  font-size: 28rpx;
+  color: var(--aibo-ink-2);
+  line-height: 1.55;
+  margin-bottom: 48rpx;
+}

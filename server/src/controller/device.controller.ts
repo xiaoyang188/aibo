@@ -38,6 +38,9 @@ class DeviceCreateDTO {
 
   @Rule(RuleType.string().optional().allow(''))
   detailHtml?: string;
+
+  @Rule(RuleType.array().items(RuleType.object()).optional())
+  specs?: { label: string; value: string }[];
 }
 
 class DeviceUpdateDTO {
@@ -64,6 +67,9 @@ class DeviceUpdateDTO {
 
   @Rule(RuleType.string().optional().allow(null, ''))
   detailHtml?: string | null;
+
+  @Rule(RuleType.array().items(RuleType.object()).optional().allow(null))
+  specs?: { label: string; value: string }[] | null;
 }
 
 class DeviceStatusDTO {

@@ -49,6 +49,27 @@ function buildCoverFileList(row?: DeviceItem | null): UploadFile[] {
   ];
 }
 
+function specsToText(specs?: { label: string; value: string }[] | null) {
+  if (!Array.isArray(specs) || !specs.length) return '';
+  return specs.map((s) => `${s.label}|${s.value}`).join('\n');
+}
+
+function textToSpecs(text?: string) {
+  const lines = String(text || '').split(/\r?\n/);
+  const specs: { label: string; value: string }[] = [];
+  for (const line of lines) {
+    const raw = line.trim();
+    if (!raw) continue;
+    const sep = raw.includes('|') ? '|' : raw.includes('：') ? '：' : ':';
+    const idx = raw.indexOf(sep);
+    if (idx <= 0) continue;
+    const label = raw.slice(0, idx).trim();
+    const value = raw.slice(idx + sep.length).trim();
+    if (label && value) specs.push({ label, value });
+  }
+  return specs;
+}
+
 function pickCover(fileList?: UploadFile[]) {
   const file = fileList?.[0];
   const response = (file?.response || {}) as {
@@ -80,6 +101,7 @@ const [Drawer, drawerApi] = useVbenDrawer({
         coverKey: cover.coverKey,
         coverUrl: cover.coverUrl,
         detailHtml: (values.detailHtml as string) || null,
+        specs: textToSpecs(values.specsText as string),
       };
 
       if (formData.value?.id) {
@@ -111,6 +133,7 @@ const [Drawer, drawerApi] = useVbenDrawer({
         regions: ['深圳'],
         monthlyRent: 0,
         coverFileList: [],
+        specsText: '',
       });
       return;
     }
@@ -126,6 +149,7 @@ const [Drawer, drawerApi] = useVbenDrawer({
         status: detail.status,
         regions: detail.regions || [],
         detailHtml: detail.detailHtml || '',
+        specsText: specsToText(detail.specs),
         coverFileList: buildCoverFileList(detail),
       });
     } finally {

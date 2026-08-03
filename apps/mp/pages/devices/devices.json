@@ -1,0 +1,7 @@
+{
+  "usingComponents": {
+    "navbar": "/components/navbar/navbar"
+  },
+  "backgroundColor": "#ffffff",
+  "enablePullDownRefresh": true
+}

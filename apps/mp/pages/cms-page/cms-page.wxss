@@ -1,0 +1,43 @@
+.page.cms {
+  padding: 24rpx 32rpx 48rpx;
+  background: var(--aibo-bg);
+  box-sizing: border-box;
+}
+
+.cms-card {
+  padding: 0;
+  background: var(--aibo-bg);
+  font-size: 28rpx;
+  color: var(--aibo-ink-2);
+  line-height: 1.65;
+  overflow: hidden;
+}
+
+.state {
+  text-align: center;
+  color: var(--aibo-muted);
+  padding: 120rpx 32rpx;
+  background: var(--aibo-bg);
+}
+
+.state-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 120rpx 32rpx;
+  gap: 20rpx;
+  background: var(--aibo-bg);
+  min-height: 60vh;
+  box-sizing: border-box;
+}
+
+.state-empty-img {
+  width: 80rpx;
+  height: 80rpx;
+  opacity: 0.55;
+}
+
+.state-empty-text {
+  font-size: 26rpx;
+  color: var(--aibo-muted);
+}

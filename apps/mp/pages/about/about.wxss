@@ -1,0 +1,112 @@
+.page.about {
+  padding: 24rpx 0 48rpx;
+  background: var(--aibo-bg);
+  box-sizing: border-box;
+}
+
+.stats {
+  display: flex;
+  gap: 16rpx;
+  margin: 0 32rpx 24rpx;
+}
+
+.stat {
+  flex: 1;
+  background: var(--aibo-paper);
+  border-radius: var(--aibo-radius);
+  padding: 24rpx 12rpx;
+  text-align: center;
+}
+
+.stat-value {
+  display: block;
+  font-size: 32rpx;
+  font-weight: 700;
+  color: var(--aibo-accent);
+}
+
+.stat-label {
+  display: block;
+  margin-top: 8rpx;
+  font-size: 22rpx;
+  color: var(--aibo-ink-2);
+}
+
+.card {
+  margin: 0 32rpx;
+  padding: 28rpx 24rpx;
+  background: var(--aibo-bg);
+  font-size: 28rpx;
+  color: var(--aibo-ink-2);
+  line-height: 1.65;
+  overflow: hidden;
+  border: 1rpx solid var(--aibo-border);
+  border-radius: var(--aibo-radius-lg);
+  box-sizing: border-box;
+}
+
+.state-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 64rpx 32rpx;
+  gap: 16rpx;
+}
+
+.state-empty-img {
+  width: 72rpx;
+  height: 72rpx;
+  opacity: 0.55;
+}
+
+.state-empty-text {
+  font-size: 26rpx;
+  color: var(--aibo-muted);
+}
+
+.links {
+  margin: 20rpx 32rpx 0;
+  background: var(--aibo-bg);
+  border: 1rpx solid var(--aibo-border);
+  border-radius: var(--aibo-radius-lg);
+  overflow: hidden;
+}
+
+.link {
+  display: flex;
+  align-items: center;
+  padding: 28rpx 24rpx;
+  border-bottom: 1rpx solid var(--aibo-border-soft);
+}
+
+.link:last-child {
+  border-bottom: none;
+}
+
+.link-ico {
+  width: 36rpx;
+  height: 36rpx;
+  margin-right: 16rpx;
+  flex-shrink: 0;
+  opacity: 0.85;
+}
+
+.link-label {
+  flex: 1;
+  font-size: 28rpx;
+  color: var(--aibo-ink);
+}
+
+.link-chevron {
+  width: 28rpx;
+  height: 28rpx;
+  opacity: 0.55;
+  flex-shrink: 0;
+}
+
+.state {
+  text-align: center;
+  color: var(--aibo-muted);
+  padding: 120rpx;
+  background: var(--aibo-bg);
+}

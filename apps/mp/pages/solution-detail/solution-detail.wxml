@@ -1,0 +1,24 @@
+<navbar title="方案详情" show-back="{{true}}" />
+
+<view class="page detail" wx:if="{{item}}">
+  <image
+    wx:if="{{item.coverUrl}}"
+    class="hero"
+    src="{{item.coverUrl}}"
+    mode="aspectFill"
+  />
+  <view class="body">
+    <text class="cat" wx:if="{{item.categoryName}}">{{ item.categoryName }}</text>
+    <text class="title">{{ item.title }}</text>
+    <text class="summary" wx:if="{{item.summary}}">{{ item.summary }}</text>
+    <view class="content" wx:if="{{item.content}}">
+      <rich-text nodes="{{item.content}}" />
+    </view>
+    <button class="btn btn-primary cta" bindtap="goService">咨询方案</button>
+  </view>
+</view>
+<view wx:elif="{{loading}}" class="page-loading">
+  <view class="page-loading-spinner" />
+  <text class="page-loading-text">加载中…</text>
+</view>
+<view wx:else class="state">方案不存在</view>

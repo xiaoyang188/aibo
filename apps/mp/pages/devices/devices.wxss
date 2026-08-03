@@ -1,0 +1,192 @@
+.page.devices {
+  min-height: auto;
+  padding-bottom: calc(24rpx + env(safe-area-inset-bottom));
+  box-sizing: border-box;
+  background: var(--aibo-bg);
+}
+
+.region-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 16rpx 32rpx 0;
+  padding: 20rpx 24rpx;
+  background: var(--aibo-paper);
+  border-radius: var(--aibo-radius);
+}
+
+.region-label {
+  font-size: 24rpx;
+  color: var(--aibo-ink-2);
+}
+
+.region-city-wrap {
+  display: flex;
+  align-items: center;
+  gap: 4rpx;
+}
+
+.region-city {
+  font-size: 26rpx;
+  font-weight: 600;
+  color: var(--aibo-ink);
+}
+
+.region-chevron {
+  font-size: 28rpx;
+  color: var(--aibo-muted);
+  transform: rotate(90deg);
+  line-height: 1;
+}
+
+.search-wrap {
+  padding: 20rpx 32rpx 8rpx;
+}
+
+.pill-scroll {
+  width: 100%;
+  white-space: nowrap;
+  margin-top: 8rpx;
+}
+
+.pill-row {
+  display: inline-flex;
+  padding: 8rpx 32rpx 16rpx;
+  gap: 16rpx;
+}
+
+.sort-bar {
+  display: flex;
+  align-items: center;
+  gap: 32rpx;
+  padding: 4rpx 32rpx 16rpx;
+}
+
+.sort-item {
+  font-size: 24rpx;
+  color: var(--aibo-ink-2);
+  padding: 8rpx 0;
+}
+
+.sort-item--active {
+  color: var(--aibo-ink);
+  font-weight: 700;
+}
+
+.device-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16rpx;
+  padding: 0 32rpx 16rpx;
+}
+
+.device-list-card {
+  display: flex;
+  gap: 24rpx;
+  padding: 24rpx;
+  background: var(--aibo-bg);
+  border: 1rpx solid var(--aibo-border);
+  border-radius: var(--aibo-radius-lg);
+}
+
+.device-list-img {
+  width: 160rpx;
+  height: 160rpx;
+  border-radius: var(--aibo-radius);
+  background: var(--aibo-paper);
+  flex-shrink: 0;
+}
+
+.device-list-img--ph {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--aibo-muted);
+  font-size: 22rpx;
+}
+
+.device-list-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.device-name {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  font-size: 30rpx;
+  font-weight: 600;
+  color: var(--aibo-ink);
+  line-height: 1.35;
+}
+
+.device-meta {
+  display: block;
+  margin-top: 8rpx;
+  font-size: 24rpx;
+  color: var(--aibo-muted);
+}
+
+.device-list-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 12rpx;
+}
+
+.device-price .price {
+  font-size: 32rpx;
+}
+
+.device-price .price-unit {
+  font-size: 22rpx;
+}
+
+.state-tip {
+  text-align: center;
+  color: var(--aibo-muted);
+  font-size: 26rpx;
+  padding: 80rpx 32rpx;
+}
+
+.state-tip--more {
+  padding: 24rpx 32rpx 40rpx;
+}
+
+.state-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 100rpx 32rpx;
+  gap: 20rpx;
+}
+
+.state-empty-icon {
+  width: 112rpx;
+  height: 112rpx;
+  border-radius: 28rpx;
+  background: var(--aibo-paper);
+  position: relative;
+}
+
+.state-empty-icon::before {
+  content: '';
+  position: absolute;
+  left: 34rpx;
+  top: 28rpx;
+  width: 44rpx;
+  height: 56rpx;
+  border: 4rpx solid var(--aibo-muted);
+  border-radius: 8rpx;
+  box-sizing: border-box;
+  opacity: 0.55;
+}
+
+.state-empty-text {
+  font-size: 26rpx;
+  color: var(--aibo-muted);
+}

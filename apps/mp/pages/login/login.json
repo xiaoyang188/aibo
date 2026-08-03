@@ -1,4 +1,5 @@
 {
-  "usingComponents": {},
-  "navigationBarTitleText": "登录联调"
+  "usingComponents": {
+    "navbar": "/components/navbar/navbar"
+  }
 }

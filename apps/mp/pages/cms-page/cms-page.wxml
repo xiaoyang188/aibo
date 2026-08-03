@@ -1,0 +1,15 @@
+<navbar title="{{title}}" show-back="{{true}}" />
+
+<view class="page cms" wx:if="{{!loading && content}}">
+  <view class="cms-card">
+    <rich-text nodes="{{content}}" />
+  </view>
+</view>
+<view wx:elif="{{loading}}" class="page-loading">
+  <view class="page-loading-spinner" />
+  <text class="page-loading-text">加载中…</text>
+</view>
+<view wx:else class="state-empty">
+  <image class="state-empty-img" src="/assets/icons/menu-about.png" mode="aspectFit" />
+  <text class="state-empty-text">内容不存在</text>
+</view>

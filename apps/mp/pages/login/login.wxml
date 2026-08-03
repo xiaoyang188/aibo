@@ -1,14 +1,48 @@
-<view class="page">
-  <view class="hero">
-    <text class="title">登录联调</text>
-    <text class="desc">test 模式：wx.login code → 绑定手机号 → 拿 token。无需真发短信。</text>
-  </view>
+<navbar title="登录" show-back="{{true}}" />
 
-  <view class="field">
-    <text class="label">手机号</text>
-    <input class="input" type="number" maxlength="11" placeholder="13800138000" value="{{phone}}" bindinput="onPhone" />
-  </view>
+<view class="page login">
+  <view class="login-body">
+    <view class="login-brand">
+      <view class="login-logo"><text>矮</text></view>
+      <text class="login-title">矮萝卜</text>
+      <text class="login-sub">企业打印与 IT 设备租赁</text>
+    </view>
 
-  <button class="btn" loading="{{loading}}" bindtap="onLogin">开始联调登录</button>
-  <text class="tip">{{ tip }}</text>
+    <view class="login-actions">
+      <button
+        class="btn btn-primary login-btn"
+        loading="{{loading}}"
+        open-type="getPhoneNumber"
+        bindgetphonenumber="onGetPhoneNumber"
+      >
+        一键登录
+      </button>
+      <view class="login-agree">
+        <text>登录即表示同意</text>
+        <text class="agree-link" data-path="/agreement" bindtap="goCms">《用户协议》</text>
+        <text>与</text>
+        <text class="agree-link" data-path="/privacy" bindtap="goCms">《隐私政策》</text>
+      </view>
+    </view>
+
+    <view class="manual-toggle" bindtap="toggleManual">
+      <text>{{ showManual ? '收起联调' : '开发联调' }}</text>
+    </view>
+
+    <block wx:if="{{showManual}}">
+      <view class="field">
+        <input
+          class="input"
+          type="number"
+          maxlength="11"
+          placeholder="仅 WECHAT_MODE=test 可用"
+          value="{{phone}}"
+          bindinput="onPhone"
+        />
+      </view>
+      <button class="btn btn-soft manual-btn" loading="{{loading}}" bindtap="onManualLogin">手动登录</button>
+    </block>
+
+    <text class="tip" wx:if="{{tip}}">{{ tip }}</text>
+  </view>
 </view>

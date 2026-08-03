@@ -1,0 +1,70 @@
+<navbar title="我的订单" show-back="{{true}}" />
+
+<view class="page orders" wx:if="{{loggedIn}}">
+  <text class="hint">订单由后台签约生成，小程序仅可查看装机进度，不会在此创建订单。</text>
+
+  <view class="tabs">
+    <view
+      class="tab {{tab === 'all' ? 'tab--on' : ''}}"
+      data-tab="all"
+      bindtap="onTab"
+    >全部</view>
+    <view
+      class="tab {{tab === 'pending' ? 'tab--on' : ''}}"
+      data-tab="pending"
+      bindtap="onTab"
+    >待装机</view>
+    <view
+      class="tab {{tab === 'installed' ? 'tab--on' : ''}}"
+      data-tab="installed"
+      bindtap="onTab"
+    >已装机</view>
+  </view>
+
+  <view class="list" wx:if="{{list.length}}">
+    <view
+      class="card"
+      wx:for="{{list}}"
+      wx:key="id"
+      data-id="{{item.id}}"
+      bindtap="onOrderTap"
+    >
+      <view class="card-header">
+        <text class="code">{{ item.code }}</text>
+        <text class="status status--{{item.statusClass}}">{{ item.statusLabel }}</text>
+      </view>
+      <view class="card-body">
+        <text class="devices">{{ item.deviceSummary || '设备明细见合同' }}</text>
+        <view class="meta" wx:if="{{item.rentText || item.leaseMonths}}">
+          <text wx:if="{{item.rentText}}">{{ item.rentText }}</text>
+          <text wx:if="{{item.leaseMonths}}"> · {{ item.leaseMonths }}个月</text>
+        </view>
+        <view class="card-foot-meta">
+          <text class="time" wx:if="{{item.signedAtText}}">签约 {{ item.signedAtText }}</text>
+          <text class="guide">查看详情 →</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <view wx:elif="{{loading}}" class="page-loading">
+    <view class="page-loading-spinner" />
+    <text class="page-loading-text">加载中…</text>
+  </view>
+  <view wx:elif="{{empty}}" class="state-empty">
+    <image class="state-empty-img" src="/assets/icons/menu-order.png" mode="aspectFit" />
+    <text class="state-empty-text">暂无相关订单</text>
+  </view>
+
+  <view wx:if="{{loadingMore}}" class="page-loading page-loading--more">
+    <view class="page-loading-spinner" />
+    <text class="page-loading-text">加载更多…</text>
+  </view>
+  <view wx:elif="{{list.length && !hasMore}}" class="state state--more">没有更多了</view>
+</view>
+
+<view class="page orders-guest" wx:else>
+  <text class="guest-title">登录后查看订单</text>
+  <text class="guest-desc">订单按绑定手机号匹配签约客户。请先登录并授权手机号。</text>
+  <button class="btn btn-primary btn-block" bindtap="goLogin">去登录</button>
+</view>

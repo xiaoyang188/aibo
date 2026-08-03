@@ -1,0 +1,152 @@
+.page.mine {
+  min-height: auto;
+  padding: 0 0 80rpx;
+  box-sizing: border-box;
+  background: var(--aibo-bg);
+}
+
+.profile-header {
+  display: flex;
+  align-items: center;
+  gap: 24rpx;
+  margin: 24rpx 32rpx 0;
+  padding: 32rpx 28rpx;
+  background: var(--aibo-paper);
+  border-radius: var(--aibo-radius-lg);
+}
+
+.profile-avatar {
+  width: 96rpx;
+  height: 96rpx;
+  border-radius: 50%;
+  background: var(--aibo-bg);
+  border: 2rpx solid var(--aibo-border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  box-sizing: border-box;
+}
+
+.profile-avatar--logged {
+  background: var(--aibo-accent);
+  border-color: var(--aibo-accent);
+}
+
+.profile-avatar-img {
+  width: 52rpx;
+  height: 52rpx;
+  opacity: 0.75;
+}
+
+.profile-initial {
+  color: #fff;
+  font-size: 40rpx;
+  font-weight: 700;
+}
+
+.profile-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.profile-name {
+  display: block;
+  font-size: 34rpx;
+  font-weight: 700;
+  color: var(--aibo-ink);
+}
+
+.profile-hint {
+  display: block;
+  margin-top: 8rpx;
+  font-size: 26rpx;
+  color: var(--aibo-ink);
+  font-weight: 500;
+}
+
+.profile-id {
+  display: block;
+  margin-top: 8rpx;
+  font-size: 26rpx;
+  color: var(--aibo-ink-2);
+}
+
+.profile-id--sub {
+  font-size: 22rpx;
+  color: var(--aibo-muted);
+}
+
+.profile-menu {
+  margin: 20rpx 32rpx 0;
+  background: var(--aibo-bg);
+  border: 1rpx solid var(--aibo-border);
+  border-radius: var(--aibo-radius-lg);
+  overflow: hidden;
+}
+
+.profile-menu + .profile-menu {
+  margin-top: 16rpx;
+  border-top: 1rpx solid var(--aibo-border);
+}
+
+.profile-menu-item {
+  display: flex;
+  align-items: center;
+  padding: 28rpx 24rpx;
+  border-bottom: 1rpx solid var(--aibo-border-soft);
+}
+
+.profile-menu-item:last-child {
+  border-bottom: none;
+}
+
+.menu-ico-img {
+  width: 40rpx;
+  height: 40rpx;
+  margin-right: 20rpx;
+  flex-shrink: 0;
+}
+
+.menu-label {
+  flex: 1;
+  font-size: 28rpx;
+  color: var(--aibo-ink);
+}
+
+.menu-arrow {
+  color: #c4c8d0;
+  font-size: 34rpx;
+  line-height: 1;
+}
+
+.menu-badge {
+  min-width: 36rpx;
+  height: 36rpx;
+  padding: 0 10rpx;
+  border-radius: 999rpx;
+  background: var(--aibo-accent);
+  color: #fff;
+  font-size: 20rpx;
+  font-weight: 700;
+  line-height: 36rpx;
+  text-align: center;
+  box-sizing: border-box;
+}
+
+.profile-logout {
+  width: calc(100% - 64rpx) !important;
+  margin: 32rpx 32rpx 0 !important;
+  height: 88rpx;
+  line-height: 88rpx;
+  background: var(--aibo-accent-light) !important;
+  color: var(--aibo-accent) !important;
+  border: none !important;
+  border-radius: var(--aibo-radius) !important;
+  font-size: 30rpx;
+  font-weight: 600;
+}
+
+.profile-logout::after {
+  border: none;
+}

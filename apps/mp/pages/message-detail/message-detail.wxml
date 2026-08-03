@@ -1,0 +1,20 @@
+<navbar title="消息详情" show-back="{{true}}" />
+
+<view class="page detail" wx:if="{{item}}">
+  <view class="detail-head">
+    <text class="title">{{ item.title }}</text>
+    <view class="meta">
+      <text class="tag">{{ item.categoryLabel }}</text>
+      <text class="time">{{ item.sentAtText }}</text>
+    </view>
+  </view>
+  <view class="content" wx:if="{{item.content}}">
+    <rich-text nodes="{{item.content}}" />
+  </view>
+  <button class="btn btn-ghost btn-del" bindtap="onDelete">删除消息</button>
+</view>
+<view wx:elif="{{loading}}" class="page-loading">
+  <view class="page-loading-spinner" />
+  <text class="page-loading-text">加载中…</text>
+</view>
+<view wx:else class="state">消息不存在</view>

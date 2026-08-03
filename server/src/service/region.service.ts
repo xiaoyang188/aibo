@@ -19,6 +19,25 @@ export class RegionService {
   @Inject()
   mysqlService: MysqlService;
 
+  /** 小程序城市切换：启用区域下的城市去重列表 */
+  async listPublicCities() {
+    const rows = await this.list({ status: 1 });
+    const regions = rows.map((r) => ({
+      id: r.id,
+      name: r.name,
+      cities: r.cities || [],
+    }));
+    const citySet = new Set<string>();
+    for (const r of regions) {
+      for (const c of r.cities) {
+        const name = String(c || '').trim();
+        if (name) citySet.add(name);
+      }
+    }
+    const cities = [...citySet].sort((a, b) => a.localeCompare(b, 'zh-CN'));
+    return { cities, regions };
+  }
+
   async list(query: { status?: number; keyword?: string }) {
     const where: string[] = [];
     const params: any[] = [];

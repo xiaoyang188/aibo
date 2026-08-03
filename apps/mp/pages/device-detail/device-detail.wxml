@@ -1,0 +1,66 @@
+<navbar title="设备详情" show-back="{{true}}" />
+
+<view class="page detail" wx:if="{{device}}" style="height: calc(100vh - {{navTotalHeight}}px);">
+  <scroll-view class="detail-scroll" scroll-y enhanced show-scrollbar="{{false}}">
+    <image
+      wx:if="{{device.coverUrl}}"
+      class="detail-hero"
+      src="{{device.coverUrl}}"
+      mode="aspectFill"
+    />
+    <view wx:else class="detail-hero detail-hero--ph"><text>暂无封面</text></view>
+
+    <view class="detail-info">
+      <text class="detail-name">{{ device.name }}</text>
+      <view class="detail-price-row">
+        <text class="price">¥{{ device.monthlyRent }}</text>
+        <text class="price-unit">/月（含维保）</text>
+      </view>
+      <view class="tag-row">
+        <text wx:if="{{device.categoryName}}" class="tag tag--accent">{{ device.categoryName }}</text>
+        <text class="tag tag--success">现货可租</text>
+      </view>
+    </view>
+
+    <view class="section" wx:if="{{device.specs.length}}">
+      <text class="section-title">设备参数</text>
+      <view class="param-table">
+        <view class="param-row" wx:for="{{device.specs}}" wx:key="label">
+          <text class="param-label">{{ item.label }}</text>
+          <text class="param-value">{{ item.value }}</text>
+        </view>
+      </view>
+    </view>
+
+    <view class="section" wx:if="{{device.regions.length}}">
+      <text class="section-title">可租赁区域</text>
+      <view class="region-tags">
+        <text class="tag tag--muted" wx:for="{{device.regions}}" wx:key="*this">{{ item }}</text>
+      </view>
+    </view>
+
+    <view class="section" wx:if="{{detailNodes}}">
+      <text class="section-title">商品详情</text>
+      <view class="detail-html">
+        <rich-text nodes="{{detailNodes}}" />
+      </view>
+    </view>
+
+    <view class="scroll-pad" />
+  </scroll-view>
+
+  <view class="bottom-bar">
+    <view class="action-icon" bindtap="goService">
+      <image class="action-icon-img" src="/assets/icons/service-chat.png" mode="aspectFit" />
+      <text class="action-icon-label">客服</text>
+    </view>
+    <button class="btn btn-ghost" bindtap="onAddCart">加入清单</button>
+    <button class="btn btn-primary" bindtap="onConsult">提交咨询</button>
+  </view>
+</view>
+
+<view wx:elif="{{loading}}" class="page-loading">
+  <view class="page-loading-spinner" />
+  <text class="page-loading-text">加载中…</text>
+</view>
+<view wx:else class="state-tip">设备不存在或已下架</view>

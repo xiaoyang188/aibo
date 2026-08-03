@@ -1,13 +1,15 @@
-const app = getApp();
+const { getAccessToken, clearTokens } = require('./auth');
 
-function request({ path, method = 'GET', data, token }) {
+function request({ path, method = 'GET', data, token, auth = false }) {
   const header = {
     'Content-Type': 'application/json',
   };
-  if (token) {
-    header.Authorization = `Bearer ${token}`;
+  const access = token || (auth ? getAccessToken() : '');
+  if (access) {
+    header.Authorization = `Bearer ${access}`;
   }
   return new Promise((resolve, reject) => {
+    const app = getApp();
     wx.request({
       url: `${app.globalData.apiBase}${path}`,
       method,
@@ -18,6 +20,9 @@ function request({ path, method = 'GET', data, token }) {
         if (body.code === 0) {
           resolve(body.data);
           return;
+        }
+        if (body.code === 40101 || body.code === 40100 || res.statusCode === 401) {
+          clearTokens();
         }
         reject(new Error(body.msg || `业务错误 ${body.code}`));
       },

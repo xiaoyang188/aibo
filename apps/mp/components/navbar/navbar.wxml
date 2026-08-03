@@ -1,0 +1,25 @@
+<view
+  class="navbar"
+  style="padding-top: {{statusBarHeight}}px; height: {{navTotalHeight}}px; background: {{background}};"
+>
+  <view
+    class="navbar-inner"
+    style="height: {{navBarHeight}}px; padding-right: {{capsulePadRight}}px;"
+  >
+    <view
+      wx:if="{{showBack}}"
+      class="navbar-back"
+      style="height: {{menuHeight}}px; width: {{menuHeight}}px;"
+      bindtap="onBack"
+      hover-class="navbar-back--hover"
+    >
+      <view class="navbar-back-arrow" />
+    </view>
+
+    <view class="navbar-title" style="height: {{menuHeight}}px;">
+      <text class="navbar-title-text" style="color: {{color}};">{{ title }}</text>
+    </view>
+  </view>
+</view>
+<!-- 占位，避免内容被挡住 -->
+<view style="height: {{navTotalHeight}}px;" />

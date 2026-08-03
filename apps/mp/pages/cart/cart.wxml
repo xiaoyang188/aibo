@@ -1,0 +1,78 @@
+<navbar title="清单" />
+
+<view class="page cart" wx:if="{{!empty}}">
+  <view class="cart-list">
+    <view class="cart-item" wx:for="{{list}}" wx:key="id">
+      <view
+        class="cart-check {{item.checked ? 'cart-check--on' : ''}}"
+        data-id="{{item.id}}"
+        bindtap="onToggleItem"
+      >
+        <text wx:if="{{item.checked}}" class="cart-check-mark">✓</text>
+      </view>
+      <image
+        wx:if="{{item.coverUrl}}"
+        class="cart-thumb"
+        src="{{item.coverUrl}}"
+        mode="aspectFill"
+      />
+      <view wx:else class="cart-thumb cart-thumb--ph" />
+      <view class="cart-info">
+        <text class="cart-name">{{ item.name }}</text>
+        <text class="cart-spec">{{ item.categoryName || '办公设备' }}</text>
+        <view class="cart-price-row">
+          <view class="cart-price">
+            <text class="price">¥{{ item.monthlyRent }}</text>
+            <text class="price-unit">/月</text>
+          </view>
+          <view class="qty-stepper">
+            <view
+              class="qty-btn"
+              data-id="{{item.id}}"
+              data-delta="-1"
+              catchtap="onQtyChange"
+            >−</view>
+            <text class="qty-num">{{ item.qty }}</text>
+            <view
+              class="qty-btn"
+              data-id="{{item.id}}"
+              data-delta="1"
+              catchtap="onQtyChange"
+            >+</view>
+          </view>
+        </view>
+      </view>
+      <view
+        class="cart-delete"
+        data-id="{{item.id}}"
+        data-name="{{item.name}}"
+        bindtap="onRemove"
+      >
+        <image class="cart-delete-img" src="/assets/icons/icon-trash.png" mode="aspectFit" />
+      </view>
+    </view>
+  </view>
+
+  <view class="cart-footer-pad" />
+  <view class="cart-footer">
+    <view class="select-all" bindtap="onToggleAll">
+      <view class="cart-check {{allChecked ? 'cart-check--on' : ''}}">
+        <text wx:if="{{allChecked}}" class="cart-check-mark">✓</text>
+      </view>
+      <text>全选</text>
+    </view>
+    <view class="cart-total">
+      <text class="cart-total-label">合计</text>
+      <text class="price price--total">¥{{ totalRent }}</text>
+      <text class="price-unit">/月</text>
+    </view>
+    <button class="btn btn-primary btn-submit" bindtap="onSubmit">提交清单</button>
+  </view>
+</view>
+
+<view class="page cart-empty" wx:else>
+  <image class="empty-icon" src="/assets/icons/icon-cart-empty.png" mode="aspectFit" />
+  <text class="empty-title">清单是空的</text>
+  <text class="empty-desc">去挑选意向机型，加入后再提交咨询。</text>
+  <button class="btn btn-primary btn-go" bindtap="goDevices">去选设备</button>
+</view>

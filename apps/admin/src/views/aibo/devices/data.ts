@@ -132,6 +132,16 @@ export function useFormSchema(): VbenFormSchema[] {
       formItemClass: 'col-span-2',
       label: '详情说明',
     },
+    {
+      component: 'Textarea',
+      componentProps: {
+        placeholder: '每行一条，格式：参数名|参数值\n例如：品牌|兄弟\n打印速度|38页/分',
+        rows: 5,
+      },
+      fieldName: 'specsText',
+      formItemClass: 'col-span-2',
+      label: '设备参数',
+    },
   ];
 }
 

@@ -1,55 +1,189 @@
 const { request } = require('../../utils/api');
-const { getAccessToken, clearTokens } = require('../../utils/auth');
+const { getAccessToken, getCachedUser, clearTokens } = require('../../utils/auth');
+const { absUrl } = require('../../utils/url');
+const { computeNavMetrics } = require('../../utils/nav');
+const { waitMinLoading } = require('../../utils/loading');
+const { getStoredCity, fetchCities, pickCity } = require('../../utils/city');
 
 Page({
   data: {
-    healthOk: false,
-    healthText: '检测中…',
+    city: '深圳',
+    keyword: '',
+    banners: [],
+    solutions: [],
+    devices: [],
+    hotline: '400-888-6688',
     profile: null,
+    loading: true,
+    statusBarHeight: 20,
+    navBarHeight: 44,
+    navTotalHeight: 64,
+    menuHeight: 32,
+    capsulePadRight: 100,
+  },
+
+  onLoad() {
+    this.setData({ ...computeNavMetrics(), city: getStoredCity() });
+    this._cities = null;
+    fetchCities().then((cities) => {
+      this._cities = cities;
+    });
   },
 
   onShow() {
-    this.checkHealth();
-    this.loadProfile();
+    const city = getStoredCity();
+    if (city !== this.data.city) this.setData({ city });
+    this.refreshProfile();
+    this.loadHome();
   },
 
-  async checkHealth() {
+  onPullDownRefresh() {
+    Promise.all([this.refreshProfile(), this.loadHome()]).finally(() => {
+      wx.stopPullDownRefresh();
+    });
+  },
+
+  refreshProfile() {
+    const cached = getCachedUser();
+    if (!getAccessToken()) {
+      this.setData({ profile: null });
+      return Promise.resolve();
+    }
+    if (cached) this.setData({ profile: cached });
+    return request({ path: '/v1/mp/user/profile', auth: true })
+      .then((profile) => this.setData({ profile }))
+      .catch(() => {
+        clearTokens();
+        this.setData({ profile: null });
+      });
+  },
+
+  async loadHome() {
+    const startedAt = Date.now();
+    const city = getStoredCity();
+    this.setData({ loading: true, city });
+    const cityQs = city ? `&city=${encodeURIComponent(city)}` : '';
     try {
-      const data = await request({ path: '/v1/common/health' });
-      const ok = data && data.status === 'ok';
+      const [ads, sols, devices, site] = await Promise.all([
+        request({ path: '/v1/web/ads?slot=home_banner' }).catch(() => ({ list: [] })),
+        request({ path: '/v1/web/solutions?page=1&pageSize=3' }).catch(() => ({ list: [] })),
+        request({ path: `/v1/mp/devices?page=1&pageSize=5${cityQs}` }).catch(() => ({
+          list: [],
+        })),
+        request({ path: '/v1/web/site-config' }).catch(() => ({})),
+      ]);
+      await waitMinLoading(startedAt);
       this.setData({
-        healthOk: ok,
-        healthText: ok
-          ? `ok · mysql ${data.checks?.mysql?.status} · redis ${data.checks?.redis?.status}`
-          : '异常',
+        banners: ((ads && ads.list) || []).map((item) => ({
+          ...item,
+          imageUrl: absUrl(item.imageUrl),
+        })),
+        solutions: ((sols && sols.list) || []).map((item) => ({
+          ...item,
+          coverUrl: absUrl(item.coverUrl),
+        })),
+        devices: ((devices && devices.list) || []).map((item) => ({
+          ...item,
+          coverUrl: absUrl(item.coverUrl),
+        })),
+        hotline: (site && site.bizHotline) || '400-888-6688',
+        loading: false,
       });
     } catch (e) {
-      this.setData({
-        healthOk: false,
-        healthText: '不可达（检查 API 与合法域名）',
-      });
+      await waitMinLoading(startedAt);
+      this.setData({ loading: false });
+      wx.showToast({ title: e.message || '加载失败', icon: 'none' });
     }
   },
 
-  async loadProfile() {
-    const token = getAccessToken();
-    if (!token) {
-      this.setData({ profile: null });
+  onKeyword(e) {
+    this.setData({ keyword: e.detail.value });
+  },
+
+  onSearch() {
+    const keyword = (this.data.keyword || '').trim();
+    if (!keyword) {
+      wx.showToast({ title: '请输入型号关键词', icon: 'none' });
       return;
     }
+    getApp().globalData.deviceQuery = { keyword };
+    wx.switchTab({ url: '/pages/devices/devices' });
+  },
+
+  async onCity() {
     try {
-      const profile = await request({
-        path: '/v1/mp/user/profile',
-        token,
-      });
-      this.setData({ profile });
+      const cities = this._cities || (await fetchCities());
+      this._cities = cities;
+      const city = await pickCity(cities);
+      this.setData({ city });
+      this.loadHome();
     } catch (e) {
-      clearTokens();
-      this.setData({ profile: null });
+      /* 用户取消 ActionSheet */
     }
   },
 
-  goLogin() {
-    wx.navigateTo({ url: '/pages/login/login' });
+  onBannerTap(e) {
+    const url = (e.currentTarget.dataset.url || '').trim();
+    if (!url) {
+      this.goSolutions();
+      return;
+    }
+    if (url.startsWith('/pages/')) {
+      if (
+        url.indexOf('/pages/index/') === 0 ||
+        url.indexOf('/pages/devices/') === 0 ||
+        url.indexOf('/pages/cart/') === 0 ||
+        url.indexOf('/pages/service/') === 0 ||
+        url.indexOf('/pages/mine/') === 0
+      ) {
+        wx.switchTab({ url: url.split('?')[0] });
+      } else {
+        wx.navigateTo({ url });
+      }
+      return;
+    }
+    this.goSolutions();
+  },
+
+  goDevices() {
+    wx.switchTab({ url: '/pages/devices/devices' });
+  },
+
+  goCart() {
+    wx.switchTab({ url: '/pages/cart/cart' });
+  },
+
+  goOrders() {
+    wx.navigateTo({ url: '/pages/orders/orders' });
+  },
+
+  goService() {
+    wx.switchTab({ url: '/pages/service/service' });
+  },
+
+  onCallService() {
+    this.goService();
+  },
+
+  onSolutionTap(e) {
+    const id = e.currentTarget.dataset.id;
+    if (!id) {
+      wx.showToast({ title: '方案不存在', icon: 'none' });
+      return;
+    }
+    wx.navigateTo({ url: `/pages/solution-detail/solution-detail?id=${id}` });
+  },
+
+  goSolutions() {
+    wx.navigateTo({ url: '/pages/solutions/solutions' });
+  },
+
+  onDeviceTap(e) {
+    const id = e.currentTarget.dataset.id;
+    if (!id) {
+      wx.showToast({ title: '设备不存在', icon: 'none' });
+      return;
+    }
+    wx.navigateTo({ url: `/pages/device-detail/device-detail?id=${id}` });
   },
 });

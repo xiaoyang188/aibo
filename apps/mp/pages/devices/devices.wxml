@@ -1,0 +1,107 @@
+<navbar title="设备租赁" />
+
+<view class="page devices">
+  <view class="region-bar" bindtap="onCity">
+    <text class="region-label">当前服务区域</text>
+    <view class="region-city-wrap">
+      <text class="region-city">{{ cityLabel }}</text>
+      <text class="region-chevron">›</text>
+    </view>
+  </view>
+
+  <view class="search-wrap">
+    <view class="search-pill">
+      <view class="search-pill-ico" />
+      <input
+        class="search-pill-input"
+        placeholder="搜索打印机、复印机型号"
+        placeholder-class="search-pill-ph"
+        value="{{keyword}}"
+        confirm-type="search"
+        bindinput="onKeyword"
+        bindconfirm="onSearch"
+      />
+    </view>
+  </view>
+
+  <scroll-view class="pill-scroll" scroll-x enhanced show-scrollbar="{{false}}">
+    <view class="pill-row">
+      <view
+        class="pill {{categoryId === '' ? 'pill--active' : ''}}"
+        data-id=""
+        bindtap="onCategory"
+      >全部</view>
+      <view
+        class="pill {{categoryId === item.id ? 'pill--active' : ''}}"
+        wx:for="{{categories}}"
+        wx:key="id"
+        data-id="{{item.id}}"
+        bindtap="onCategory"
+      >{{ item.name }}</view>
+    </view>
+  </scroll-view>
+
+  <view class="sort-bar">
+    <view
+      class="sort-item {{sort === '' ? 'sort-item--active' : ''}}"
+      data-sort=""
+      bindtap="onSort"
+    >综合排序</view>
+    <view
+      class="sort-item {{sort === 'rent_asc' ? 'sort-item--active' : ''}}"
+      data-sort="rent_asc"
+      bindtap="onSort"
+    >价格 ↑</view>
+    <view
+      class="sort-item {{sort === 'rent_desc' ? 'sort-item--active' : ''}}"
+      data-sort="rent_desc"
+      bindtap="onSort"
+    >价格 ↓</view>
+  </view>
+
+  <view class="device-list" wx:if="{{list.length}}">
+    <view
+      class="device-list-card"
+      wx:for="{{list}}"
+      wx:key="id"
+      bindtap="onDeviceTap"
+      data-id="{{item.id}}"
+    >
+      <image
+        wx:if="{{item.coverUrl}}"
+        class="device-list-img"
+        src="{{item.coverUrl}}"
+        mode="aspectFill"
+      />
+      <view wx:else class="device-list-img device-list-img--ph"><text>设备</text></view>
+      <view class="device-list-info">
+        <view>
+          <text class="device-name">{{ item.name }}</text>
+          <text class="device-meta">{{ item.categoryName || '办公设备' }}</text>
+        </view>
+        <view class="device-list-foot">
+          <view class="device-price">
+            <text class="price">¥{{ item.monthlyRent }}</text>
+            <text class="price-unit">/月</text>
+          </view>
+          <text class="tag">可租</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <view wx:elif="{{loading}}" class="page-loading">
+    <view class="page-loading-spinner" />
+    <text class="page-loading-text">加载中…</text>
+  </view>
+  <view wx:elif="{{empty}}" class="state-empty">
+    <view class="state-empty-icon" />
+    <text class="state-empty-text">该分类暂无设备</text>
+  </view>
+
+  <view wx:if="{{loadingMore}}" class="page-loading page-loading--more">
+    <view class="page-loading-spinner" />
+    <text class="page-loading-text">加载更多…</text>
+  </view>
+  <view wx:elif="{{list.length && !hasMore}}" class="state-tip state-tip--more">没有更多了</view>
+</view>
