@@ -320,6 +320,10 @@ export class CmsService {
     const title = String(input.title || '').trim();
     if (!title) throw new BizError(ErrorCode.VALIDATION, '标题不能为空');
     const audience = String(input.audience || 'all');
+    let category = String(input.category || 'platform');
+    if (!['platform', 'system', 'order'].includes(category)) {
+      category = 'platform';
+    }
     const content = input.content ?? null;
     let status = String(input.status || 'draft');
     if (!['draft', 'sent'].includes(status)) status = 'draft';
@@ -333,15 +337,15 @@ export class CmsService {
         );
       }
       await this.mysqlService.execute(
-        `UPDATE inbox_message SET title=?, audience=?, content=?, status=?, sent_at=IFNULL(?, sent_at), updated_at=NOW() WHERE id=?`,
-        [title, audience, content, status, sentAt, id]
+        `UPDATE inbox_message SET title=?, audience=?, category=?, content=?, status=?, sent_at=IFNULL(?, sent_at), updated_at=NOW() WHERE id=?`,
+        [title, audience, category, content, status, sentAt, id]
       );
       return this.getMessage(id);
     }
     const newIdVal = newId('msg');
     await this.mysqlService.execute(
-      `INSERT INTO inbox_message (id,title,audience,content,status,sent_at) VALUES (?,?,?,?,?,?)`,
-      [newIdVal, title, audience, content, status, sentAt]
+      `INSERT INTO inbox_message (id,title,audience,category,content,status,sent_at) VALUES (?,?,?,?,?,?,?)`,
+      [newIdVal, title, audience, category, content, status, sentAt]
     );
     return this.getMessage(newIdVal);
   }
@@ -531,11 +535,19 @@ export class CmsService {
       draft: '草稿',
       sent: '已发送',
     };
+    const categoryLabel: Record<string, string> = {
+      platform: '平台公告',
+      system: '系统通知',
+      order: '订单消息',
+    };
+    const category = r.category || 'platform';
     return {
       id: r.id,
       title: r.title,
       audience: r.audience,
       audienceLabel: audienceLabel[r.audience] || r.audience,
+      category,
+      categoryLabel: categoryLabel[category] || category,
       content: r.content,
       status: r.status,
       statusLabel: statusLabel[r.status] || r.status,

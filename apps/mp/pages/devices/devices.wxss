@@ -84,7 +84,7 @@
   display: flex;
   gap: 24rpx;
   padding: 24rpx;
-  background: var(--aibo-bg);
+  background: var(--aibo-surface);
   border: 1rpx solid var(--aibo-border);
   border-radius: var(--aibo-radius-lg);
 }
@@ -165,25 +165,9 @@
   gap: 20rpx;
 }
 
-.state-empty-icon {
-  width: 112rpx;
-  height: 112rpx;
-  border-radius: 28rpx;
-  background: var(--aibo-paper);
-  position: relative;
-}
-
-.state-empty-icon::before {
-  content: '';
-  position: absolute;
-  left: 34rpx;
-  top: 28rpx;
-  width: 44rpx;
-  height: 56rpx;
-  border: 4rpx solid var(--aibo-muted);
-  border-radius: 8rpx;
-  box-sizing: border-box;
-  opacity: 0.55;
+.state-empty-img {
+  width: 280rpx;
+  height: 280rpx;
 }
 
 .state-empty-text {

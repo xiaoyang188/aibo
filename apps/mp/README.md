@@ -10,6 +10,7 @@
 - **交互**：对齐 `prototypes/mp-h5/`；规则见 `.cursor/rules/mp-visual-style.mdc`
 - **城市**：`GET /v1/mp/regions` + 本地持久化；设备列表 `?city=` 按可租区域过滤
 - **设备参数**：详情 `specs` 有数据才展示；需执行 `server/sql/025_device_specs.sql`
+- **云端清单**：登录后 `GET/POST /v1/mp/cart*`；需执行 `server/sql/026_mp_cart.sql`
 
 ### 新增页面约定
 
@@ -26,6 +27,7 @@
 4. 详情 → 本地设置 → **不校验合法域名**（local 联调）
 5. 站内信需执行 SQL：`server/sql/020_inbox_message_user.sql`
 6. 设备参数需执行 SQL：`server/sql/025_device_specs.sql`
+7. 云端清单需执行 SQL：`server/sql/026_mp_cart.sql`
 
 默认 `apiBase`：`http://127.0.0.1:7001`（见 `app.js`）。真机调试请改为电脑局域网 IP。
 
@@ -50,6 +52,7 @@
 - 认证：`/v1/mp/auth/*` · `/v1/mp/user/profile`
 - 设备：`/v1/mp/devices*` · `/v1/mp/device-categories` · `/v1/mp/regions`
 - 留资/提交：`POST/GET /v1/mp/leads`
+- 清单：`GET/POST/PUT /v1/mp/cart*`（需登录）
 - 订单：`GET /v1/mp/orders*`
 - 反馈：`POST /v1/mp/feedback`
 - 站内信：`GET/POST /v1/mp/messages*`

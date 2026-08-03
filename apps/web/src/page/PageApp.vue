@@ -4,6 +4,7 @@ import SiteChrome from '@/shared/SiteChrome.vue';
 import SiteFooter from '@/shared/SiteFooter.vue';
 import RefCtaStrip from '@/shared/RefCtaStrip.vue';
 import RichContent from '@/shared/RichContent.vue';
+import EmptyState from '@/shared/EmptyState.vue';
 import { fetchCmsPage, type CmsPage } from '@/shared/api';
 
 function normalizePath(raw: string | null) {
@@ -46,7 +47,7 @@ onMounted(async () => {
 
     <div class="container ref-page-body ref-page-body--narrow">
       <p v-if="loading" style="color: #999">加载中…</p>
-      <p v-else-if="error" style="color: #b42318">{{ error }}</p>
+      <EmptyState v-else-if="error" :text="error" />
       <div v-else class="ref-panel">
         <RichContent :content="page?.content || ''" empty-text="暂无正文" />
       </div>

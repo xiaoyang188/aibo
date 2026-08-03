@@ -3,7 +3,7 @@ const { getAccessToken, getCachedUser, clearTokens } = require('../../utils/auth
 const { absUrl } = require('../../utils/url');
 const { computeNavMetrics } = require('../../utils/nav');
 const { waitMinLoading } = require('../../utils/loading');
-const { getStoredCity, fetchCities, pickCity } = require('../../utils/city');
+const { getStoredCity, locateByGetLocation, chooseCityByMap } = require('../../utils/city');
 
 Page({
   data: {
@@ -24,10 +24,7 @@ Page({
 
   onLoad() {
     this.setData({ ...computeNavMetrics(), city: getStoredCity() });
-    this._cities = null;
-    fetchCities().then((cities) => {
-      this._cities = cities;
-    });
+    this.bootstrapLocation();
   },
 
   onShow() {
@@ -37,8 +34,21 @@ Page({
     this.loadHome();
   },
 
+  /** 进入首页用内置 getLocation 拿坐标；城市名来自上次地图选点或默认 */
+  bootstrapLocation() {
+    locateByGetLocation().then((res) => {
+      if (res && res.city && res.city !== this.data.city) {
+        this.setData({ city: res.city });
+        this.loadHome();
+      }
+    });
+  },
+
   onPullDownRefresh() {
-    Promise.all([this.refreshProfile(), this.loadHome()]).finally(() => {
+    Promise.all([
+      this.refreshProfile(),
+      locateByGetLocation().then(() => this.loadHome()),
+    ]).finally(() => {
       wx.stopPullDownRefresh();
     });
   },
@@ -110,15 +120,14 @@ Page({
     wx.switchTab({ url: '/pages/devices/devices' });
   },
 
+  /** 点击左上角：微信内置地图选点 chooseLocation */
   async onCity() {
     try {
-      const cities = this._cities || (await fetchCities());
-      this._cities = cities;
-      const city = await pickCity(cities);
+      const city = await chooseCityByMap();
       this.setData({ city });
       this.loadHome();
     } catch (e) {
-      /* 用户取消 ActionSheet */
+      /* 用户取消 */
     }
   },
 

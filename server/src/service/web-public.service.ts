@@ -5,16 +5,10 @@ import { SettingService } from './setting.service';
 import { CaptchaService } from './captcha.service';
 import { RedisService } from './redis.service';
 import { UploadService } from './upload.service';
+import { LeadService } from './lead.service';
 import { BizError } from '../common/biz-error';
 import { ErrorCode } from '../common/error-codes';
-import { isMobilePhone, newId, randomDigits } from '../common/crypto';
-
-function ymd(d = new Date()) {
-  const y = d.getFullYear();
-  const m = String(d.getMonth() + 1).padStart(2, '0');
-  const day = String(d.getDate()).padStart(2, '0');
-  return `${y}${m}${day}`;
-}
+import { isMobilePhone } from '../common/crypto';
 
 @Provide()
 export class WebPublicService {
@@ -32,6 +26,9 @@ export class WebPublicService {
 
   @Inject()
   uploadService: UploadService;
+
+  @Inject()
+  leadService: LeadService;
 
   async getSiteConfig() {
     const raw = (await this.settingService.get('site_config')) || {};
@@ -433,15 +430,14 @@ export class WebPublicService {
       throw new BizError(ErrorCode.RATE_LIMIT, '提交过于频繁，请稍后再试');
     }
 
-    const code = await this.nextLeadCode();
-    const id = newId('lead');
-    await this.mysqlService.execute(
-      `INSERT INTO lead_intent
-        (id, code, source, contact_name, phone, city, monthly_volume, industry_need, devices_json,
-         follow_status, read_only)
-       VALUES (?, ?, 'web_coop', ?, ?, ?, ?, ?, NULL, 'pending', 1)`,
-      [id, code, contactName, phone, city, monthlyVolume, industryNeed]
-    );
+    const lead = await this.leadService.create({
+      source: 'web_coop',
+      contactName,
+      phone,
+      city,
+      monthlyVolume,
+      industryNeed,
+    });
 
     if (count === 0) {
       await this.redisService.setex(limitKey, 3600, '1');
@@ -449,18 +445,6 @@ export class WebPublicService {
       await this.redisService.incr(limitKey);
     }
 
-    return { id, code };
-  }
-
-  private async nextLeadCode() {
-    for (let i = 0; i < 5; i++) {
-      const code = `LZ${ymd()}${randomDigits(4)}`;
-      const rows = await this.mysqlService.query<RowDataPacket[]>(
-        `SELECT id FROM lead_intent WHERE code = ? LIMIT 1`,
-        [code]
-      );
-      if (!rows.length) return code;
-    }
-    return `LZ${ymd()}${randomDigits(6)}`;
+    return { id: lead.id, code: lead.code };
   }
 }

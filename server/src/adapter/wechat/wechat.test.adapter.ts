@@ -8,6 +8,7 @@ import { ErrorCode } from '../../common/error-codes';
  * WECHAT_MODE=test：
  * - code 任意非空 → 稳定 openid
  * - decryptPhone 可用 plain:13800138000 形式，或直接传测试手机号到 bind 接口
+ * - getPhoneNumberByCode：phoneCode = plain:手机号
  */
 @Provide()
 @Scope(ScopeEnum.Singleton)
@@ -26,7 +27,6 @@ export class WechatTestAdapter implements WechatAuthPort {
     encryptedData: string,
     _iv: string
   ): Promise<{ phone: string }> {
-    // test：允许 encryptedData = plain:13800138000
     if (encryptedData?.startsWith('plain:')) {
       const phone = encryptedData.slice('plain:'.length);
       if (!/^1\d{10}$/.test(phone)) {
@@ -37,6 +37,20 @@ export class WechatTestAdapter implements WechatAuthPort {
     throw new BizError(
       ErrorCode.VALIDATION,
       'test 模式请使用 encryptedData=plain:手机号'
+    );
+  }
+
+  async getPhoneNumberByCode(phoneCode: string): Promise<{ phone: string }> {
+    if (phoneCode?.startsWith('plain:')) {
+      const phone = phoneCode.slice('plain:'.length);
+      if (!/^1\d{10}$/.test(phone)) {
+        throw new BizError(ErrorCode.VALIDATION, '手机号格式错误');
+      }
+      return { phone };
+    }
+    throw new BizError(
+      ErrorCode.VALIDATION,
+      'test 模式请使用 phoneCode=plain:手机号，或直接传 phone'
     );
   }
 }

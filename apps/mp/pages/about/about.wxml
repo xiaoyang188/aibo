@@ -12,7 +12,7 @@
     <rich-text nodes="{{content}}" />
   </view>
   <view wx:else class="state-empty">
-    <image class="state-empty-img" src="/assets/icons/menu-about.png" mode="aspectFit" />
+    <image class="state-empty-img" src="/assets/icons/quexingtu.png" mode="aspectFit" />
     <text class="state-empty-text">暂无关于内容</text>
   </view>
 

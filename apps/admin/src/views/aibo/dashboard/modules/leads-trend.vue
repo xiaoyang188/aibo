@@ -1,16 +1,28 @@
 <script lang="ts" setup>
 import type { EchartsUIType } from '@vben/plugins/echarts';
 
-import { onMounted, ref } from 'vue';
+import { watch } from 'vue';
+import { ref } from 'vue';
 
 import { EchartsUI, useEcharts } from '@vben/plugins/echarts';
 
-import { mockLeadsTrend } from '../mock-data';
+import type { DashboardTrend } from '#/api/core/dashboard';
+
+const props = defineProps<{
+  data?: DashboardTrend | null;
+  loading?: boolean;
+}>();
 
 const chartRef = ref<EchartsUIType>();
 const { renderEcharts } = useEcharts(chartRef);
 
-onMounted(() => {
+function render(trend?: DashboardTrend | null) {
+  const categories = trend?.categories?.length
+    ? trend.categories
+    : ['周一', '周二', '周三', '周四', '周五', '周六', '周日'];
+  const leads = trend?.leads || categories.map(() => 0);
+  const orders = trend?.orders || categories.map(() => 0);
+
   renderEcharts({
     grid: {
       bottom: 24,
@@ -27,7 +39,7 @@ onMounted(() => {
     series: [
       {
         areaStyle: { opacity: 0.15 },
-        data: mockLeadsTrend.leads,
+        data: leads,
         itemStyle: { color: '#5ab1ef' },
         name: '留资线索',
         smooth: true,
@@ -35,7 +47,7 @@ onMounted(() => {
       },
       {
         areaStyle: { opacity: 0.1 },
-        data: mockLeadsTrend.orders,
+        data: orders,
         itemStyle: { color: '#019680' },
         name: '成交订单',
         smooth: true,
@@ -47,7 +59,7 @@ onMounted(() => {
     },
     xAxis: {
       boundaryGap: false,
-      data: mockLeadsTrend.categories,
+      data: categories,
       type: 'category',
     },
     yAxis: {
@@ -55,7 +67,15 @@ onMounted(() => {
       type: 'value',
     },
   });
-});
+}
+
+watch(
+  () => [props.data, props.loading] as const,
+  ([data, loading]) => {
+    if (!loading) render(data);
+  },
+  { immediate: true, deep: true },
+);
 </script>
 
 <template>

@@ -1,16 +1,22 @@
 <script lang="ts" setup>
 import type { EchartsUIType } from '@vben/plugins/echarts';
 
-import { onMounted, ref } from 'vue';
+import { ref, watch } from 'vue';
 
 import { EchartsUI, useEcharts } from '@vben/plugins/echarts';
 
-import { mockLeadSources } from '../mock-data';
+import type { DashboardLeadSourceItem } from '#/api/core/dashboard';
+
+const props = defineProps<{
+  data?: DashboardLeadSourceItem[] | null;
+  loading?: boolean;
+}>();
 
 const chartRef = ref<EchartsUIType>();
 const { renderEcharts } = useEcharts(chartRef);
 
-onMounted(() => {
+function render(items?: DashboardLeadSourceItem[] | null) {
+  const sources = items?.length ? items : [{ name: '暂无数据', value: 0 }];
   renderEcharts({
     legend: {
       bottom: '2%',
@@ -19,8 +25,8 @@ onMounted(() => {
     series: [
       {
         avoidLabelOverlap: false,
-        color: ['#5ab1ef', '#b6a2de', '#67e0e3', '#2ec7c9'],
-        data: mockLeadSources,
+        color: ['#5ab1ef', '#b6a2de', '#67e0e3', '#2ec7c9', '#ffb980'],
+        data: sources,
         emphasis: {
           label: {
             fontSize: 12,
@@ -44,7 +50,15 @@ onMounted(() => {
       trigger: 'item',
     },
   });
-});
+}
+
+watch(
+  () => [props.data, props.loading] as const,
+  ([data, loading]) => {
+    if (!loading) render(data);
+  },
+  { immediate: true, deep: true },
+);
 </script>
 
 <template>

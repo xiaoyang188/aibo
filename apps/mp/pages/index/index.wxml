@@ -37,6 +37,41 @@
     </view>
   </view>
 
+  <!-- 骨架屏：对齐首页结构 -->
+  <view wx:if="{{loading}}" class="home-skel" aria-busy="true">
+    <view class="skel-block skel-hero skel-shine" />
+    <view class="skel-quick">
+      <view class="skel-quick-item" wx:for="{{[1,2,3,4]}}" wx:key="*this">
+        <view class="skel-block skel-quick-ico skel-shine" />
+        <view class="skel-block skel-quick-label skel-shine" />
+      </view>
+    </view>
+    <view class="skel-section-head">
+      <view class="skel-block skel-title skel-shine" />
+      <view class="skel-block skel-more skel-shine" />
+    </view>
+    <view class="skel-solution" wx:for="{{[1,2,3]}}" wx:key="*this">
+      <view class="skel-block skel-thumb skel-shine" />
+      <view class="skel-solution-info">
+        <view class="skel-block skel-line skel-line--lg skel-shine" />
+        <view class="skel-block skel-line skel-line--sm skel-shine" />
+      </view>
+    </view>
+    <view class="skel-section-head">
+      <view class="skel-block skel-title skel-shine" />
+      <view class="skel-block skel-more skel-shine" />
+    </view>
+    <view class="skel-devices">
+      <view class="skel-device" wx:for="{{[1,2,3]}}" wx:key="*this">
+        <view class="skel-block skel-device-img skel-shine" />
+        <view class="skel-block skel-line skel-line--md skel-shine" />
+        <view class="skel-block skel-line skel-line--xs skel-shine" />
+        <view class="skel-block skel-line skel-line--price skel-shine" />
+      </view>
+    </view>
+  </view>
+
+  <block wx:else>
   <swiper
     wx:if="{{banners.length}}"
     class="home-hero-swiper"
@@ -63,7 +98,7 @@
       </view>
     </swiper-item>
   </swiper>
-  <view wx:elif="{{!loading}}" class="home-hero home-hero--empty" bindtap="goSolutions">
+  <view wx:else class="home-hero home-hero--empty" bindtap="goSolutions">
     <view class="home-hero-mask">
       <text class="home-hero-tag">A3 激光数码复合机</text>
       <text class="home-hero-title">免押金租赁·即租即用</text>
@@ -124,9 +159,9 @@
       <text class="solution-chevron">›</text>
     </view>
   </view>
-  <view wx:elif="{{!loading}}" class="empty-tip">暂无方案</view>
+  <view wx:else class="empty-tip">暂无方案</view>
 
-  <view class="section-header" wx:if="{{devices.length || !loading}}">
+  <view class="section-header">
     <text class="section-title">推荐设备</text>
     <text class="section-more" bindtap="goDevices">更多 ›</text>
   </view>
@@ -163,9 +198,5 @@
       </view>
     </view>
   </scroll-view>
-
-  <view wx:if="{{loading}}" class="page-loading">
-    <view class="page-loading-spinner" />
-    <text class="page-loading-text">加载中…</text>
-  </view>
+  </block>
 </view>

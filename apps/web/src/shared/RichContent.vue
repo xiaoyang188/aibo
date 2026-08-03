@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import DOMPurify from 'dompurify';
+import EmptyState from '@/shared/EmptyState.vue';
 
 const props = withDefaults(
   defineProps<{
@@ -47,6 +48,6 @@ const paragraphs = computed(() => {
     <template v-else-if="mode === 'plain'">
       <p v-for="(p, i) in paragraphs" :key="i">{{ p }}</p>
     </template>
-    <p v-else>{{ emptyText }}</p>
+    <EmptyState v-else :text="emptyText" :size="140" />
   </article>
 </template>

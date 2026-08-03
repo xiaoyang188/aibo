@@ -32,9 +32,8 @@
 }
 
 .state-empty-img {
-  width: 80rpx;
-  height: 80rpx;
-  opacity: 0.55;
+  width: 280rpx;
+  height: 280rpx;
 }
 
 .state-empty-text {

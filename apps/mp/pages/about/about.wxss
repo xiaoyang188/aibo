@@ -54,9 +54,8 @@
 }
 
 .state-empty-img {
-  width: 72rpx;
-  height: 72rpx;
-  opacity: 0.55;
+  width: 280rpx;
+  height: 280rpx;
 }
 
 .state-empty-text {

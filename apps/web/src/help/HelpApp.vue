@@ -4,6 +4,7 @@ import SiteChrome from '@/shared/SiteChrome.vue';
 import SiteFooter from '@/shared/SiteFooter.vue';
 import RefCtaStrip from '@/shared/RefCtaStrip.vue';
 import RichContent from '@/shared/RichContent.vue';
+import EmptyState from '@/shared/EmptyState.vue';
 import { fetchArticle, fetchArticles, type ArticleItem } from '@/shared/api';
 
 const list = ref<ArticleItem[]>([]);
@@ -64,9 +65,11 @@ onMounted(async () => {
           >
             {{ a.title }}
           </button>
-          <p v-if="!loading && !list.length" style="color: #999; padding: 8px">
-            暂无帮助文章
-          </p>
+          <EmptyState
+            v-if="!loading && !list.length"
+            text="暂无帮助文章"
+            :size="120"
+          />
         </aside>
 
         <section class="help-article">
@@ -76,6 +79,7 @@ onMounted(async () => {
             <h2>{{ current.title }}</h2>
             <RichContent :content="current.content" empty-text="暂无正文" />
           </article>
+          <EmptyState v-else-if="list.length" text="请选择左侧文章" :size="140" />
         </section>
       </div>
     </div>

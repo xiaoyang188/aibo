@@ -49,6 +49,20 @@ const [Form, formApi] = useVbenForm({
       label: '受众',
     },
     {
+      component: 'Select',
+      componentProps: {
+        class: 'w-full',
+        options: [
+          { label: '平台公告', value: 'platform' },
+          { label: '系统通知', value: 'system' },
+          { label: '订单消息', value: 'order' },
+        ],
+      },
+      defaultValue: 'platform',
+      fieldName: 'category',
+      label: '类型',
+    },
+    {
       component: 'RichText',
       componentProps: { height: 280 },
       fieldName: 'content',
@@ -88,7 +102,7 @@ const [Drawer, drawerApi] = useVbenDrawer({
     }
     const data = drawerApi.getData<any>();
     if (!data?.id) {
-      await formApi.setValues({ status: 'draft', audience: 'all' });
+      await formApi.setValues({ status: 'draft', audience: 'all', category: 'platform' });
       formApi.setState({
         commonConfig: { componentProps: { class: 'w-full', disabled: false } },
       });
@@ -151,6 +165,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
     columns: [
       { type: 'seq', width: 56 },
       { field: 'title', title: '标题', minWidth: 180, align: 'left' },
+      { field: 'categoryLabel', title: '类型', width: 110 },
       { field: 'audienceLabel', title: '受众', width: 120 },
       {
         field: 'sentAt',

@@ -1,6 +1,20 @@
 <navbar title="清单" />
 
-<view class="page cart" wx:if="{{!empty}}">
+<view class="page cart-empty" wx:if="{{needLogin}}">
+  <image class="empty-icon" src="/assets/icons/quexingtu.png" mode="aspectFit" />
+  <text class="empty-title">登录后查看清单</text>
+  <text class="empty-desc">登录可将待租设备同步到云端，换机也能继续提交。</text>
+  <button class="btn btn-primary btn-go" bindtap="onLogin">去登录</button>
+</view>
+
+<view class="page cart-empty" wx:elif="{{loading}}">
+  <view class="page-loading">
+    <view class="page-loading-spinner" />
+    <text class="page-loading-text">加载中</text>
+  </view>
+</view>
+
+<view class="page cart" wx:elif="{{!empty}}">
   <view class="cart-list">
     <view class="cart-item" wx:for="{{list}}" wx:key="id">
       <view
@@ -18,37 +32,22 @@
       />
       <view wx:else class="cart-thumb cart-thumb--ph" />
       <view class="cart-info">
-        <text class="cart-name">{{ item.name }}</text>
-        <text class="cart-spec">{{ item.categoryName || '办公设备' }}</text>
-        <view class="cart-price-row">
+        <view class="cart-main">
+          <text class="cart-name">{{ item.name }}</text>
+          <text class="cart-spec">{{ item.categoryName || '办公设备' }}</text>
+        </view>
+        <view class="cart-foot">
           <view class="cart-price">
             <text class="price">¥{{ item.monthlyRent }}</text>
             <text class="price-unit">/月</text>
           </view>
-          <view class="qty-stepper">
-            <view
-              class="qty-btn"
-              data-id="{{item.id}}"
-              data-delta="-1"
-              catchtap="onQtyChange"
-            >−</view>
-            <text class="qty-num">{{ item.qty }}</text>
-            <view
-              class="qty-btn"
-              data-id="{{item.id}}"
-              data-delta="1"
-              catchtap="onQtyChange"
-            >+</view>
-          </view>
+          <view
+            class="cart-delete-btn"
+            data-id="{{item.id}}"
+            data-name="{{item.name}}"
+            catchtap="onRemove"
+          >删除</view>
         </view>
-      </view>
-      <view
-        class="cart-delete"
-        data-id="{{item.id}}"
-        data-name="{{item.name}}"
-        bindtap="onRemove"
-      >
-        <image class="cart-delete-img" src="/assets/icons/icon-trash.png" mode="aspectFit" />
       </view>
     </view>
   </view>
@@ -71,7 +70,7 @@
 </view>
 
 <view class="page cart-empty" wx:else>
-  <image class="empty-icon" src="/assets/icons/icon-cart-empty.png" mode="aspectFit" />
+  <image class="empty-icon" src="/assets/icons/quexingtu.png" mode="aspectFit" />
   <text class="empty-title">清单是空的</text>
   <text class="empty-desc">去挑选意向机型，加入后再提交咨询。</text>
   <button class="btn btn-primary btn-go" bindtap="goDevices">去选设备</button>

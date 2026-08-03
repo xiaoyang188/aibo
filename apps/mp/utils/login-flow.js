@@ -65,8 +65,23 @@ function goHomeAfterLogin() {
   const redirect = app.globalData && app.globalData.loginRedirect;
   if (redirect) {
     app.globalData.loginRedirect = null;
+    const path = String(redirect).split('?')[0].replace(/^\//, '');
+    const tabPages = [
+      'pages/index/index',
+      'pages/devices/devices',
+      'pages/cart/cart',
+      'pages/service/service',
+      'pages/mine/mine',
+    ];
+    if (tabPages.indexOf(path) >= 0) {
+      wx.switchTab({
+        url: `/${path}`,
+        fail: () => wx.switchTab({ url: '/pages/mine/mine' }),
+      });
+      return;
+    }
     wx.redirectTo({
-      url: redirect,
+      url: redirect.startsWith('/') ? redirect : `/${redirect}`,
       fail: () => wx.switchTab({ url: '/pages/mine/mine' }),
     });
     return;

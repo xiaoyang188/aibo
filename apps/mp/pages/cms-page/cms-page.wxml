@@ -10,6 +10,6 @@
   <text class="page-loading-text">加载中…</text>
 </view>
 <view wx:else class="state-empty">
-  <image class="state-empty-img" src="/assets/icons/menu-about.png" mode="aspectFit" />
+  <image class="state-empty-img" src="/assets/icons/quexingtu.png" mode="aspectFit" />
   <text class="state-empty-text">内容不存在</text>
 </view>

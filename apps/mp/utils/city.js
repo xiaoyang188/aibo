@@ -1,10 +1,9 @@
-const { request } = require('./api');
-
 const STORAGE_KEY = 'aibo_city';
-const FALLBACK_CITIES = ['深圳', '广州', '上海', '北京'];
+const STORAGE_LOC = 'aibo_location';
+const DEFAULT_CITY = '深圳';
 
 function cityLabel(city) {
-  const name = String(city || '').trim() || '深圳';
+  const name = String(city || '').trim() || DEFAULT_CITY;
   if (/[市州盟]$/.test(name) || name.endsWith('地区')) return name;
   return `${name}市`;
 }
@@ -12,14 +11,14 @@ function cityLabel(city) {
 function getStoredCity() {
   try {
     const v = wx.getStorageSync(STORAGE_KEY);
-    return (v && String(v).trim()) || '深圳';
+    return (v && String(v).trim()) || DEFAULT_CITY;
   } catch (e) {
-    return '深圳';
+    return DEFAULT_CITY;
   }
 }
 
 function setStoredCity(city) {
-  const name = String(city || '').trim() || '深圳';
+  const name = String(city || '').trim() || DEFAULT_CITY;
   try {
     wx.setStorageSync(STORAGE_KEY, name);
   } catch (e) {
@@ -28,36 +27,173 @@ function setStoredCity(city) {
   return name;
 }
 
-/** 拉取启用服务区域下的城市列表；失败时回退本地默认 */
-function fetchCities() {
-  return request({ path: '/v1/mp/regions' })
-    .then((data) => {
-      const list = (data && data.cities) || [];
-      const cities = list.map((c) => String(c || '').trim()).filter(Boolean);
-      return cities.length ? cities : FALLBACK_CITIES.slice();
-    })
-    .catch(() => FALLBACK_CITIES.slice());
+function getStoredLocation() {
+  try {
+    return wx.getStorageSync(STORAGE_LOC) || null;
+  } catch (e) {
+    return null;
+  }
 }
 
-function pickCity(cities) {
+function setStoredLocation(loc) {
+  try {
+    wx.setStorageSync(STORAGE_LOC, loc || null);
+  } catch (e) {
+    /* ignore */
+  }
+}
+
+/** 从微信返回的地址文案里解析城市名 */
+function parseCityFromAddress(address) {
+  const s = String(address || '').trim();
+  if (!s) return '';
+
+  const direct = s.match(/^(北京|上海|天津|重庆)市?/);
+  if (direct) return direct[1];
+
+  const withProv = s.match(
+    /(?:省|自治区|特别行政区)([\u4e00-\u9fa5]{2,12}?)(?:市|州|盟|地区)/
+  );
+  if (withProv) return withProv[1];
+
+  const cityOnly = s.match(/([\u4e00-\u9fa5]{2,12}?)(?:市|州|盟|地区)/);
+  if (cityOnly) {
+    const name = cityOnly[1]
+      .replace(/^(?:内蒙古|广西|西藏|宁夏|新疆)/, '')
+      .replace(/.+(?:省|自治区)$/, '');
+    return name || cityOnly[1];
+  }
+  return '';
+}
+
+function requireLocationAuth() {
   return new Promise((resolve, reject) => {
-    const list = cities && cities.length ? cities : FALLBACK_CITIES;
-    wx.showActionSheet({
-      itemList: list,
-      success: (res) => {
-        const city = list[res.tapIndex] || list[0];
-        resolve(setStoredCity(city));
+    wx.getSetting({
+      success(setting) {
+        const ok = setting.authSetting && setting.authSetting['scope.userLocation'];
+        if (ok) {
+          resolve(true);
+          return;
+        }
+        wx.authorize({
+          scope: 'scope.userLocation',
+          success: () => resolve(true),
+          fail: () => {
+            wx.showModal({
+              title: '需要位置权限',
+              content: '用于匹配您所在城市的可租设备，请在设置中开启位置权限。',
+              confirmText: '去设置',
+              success(res) {
+                if (!res.confirm) {
+                  reject(new Error('未授权位置'));
+                  return;
+                }
+                wx.openSetting({
+                  success(s) {
+                    if (s.authSetting && s.authSetting['scope.userLocation']) {
+                      resolve(true);
+                    } else {
+                      reject(new Error('未授权位置'));
+                    }
+                  },
+                  fail: () => reject(new Error('未授权位置')),
+                });
+              },
+            });
+          },
+        });
       },
-      fail: (err) => reject(err),
+      fail: () => reject(new Error('无法读取权限')),
     });
   });
 }
 
+/** 自动定位：wx.getLocation（仅坐标；城市名沿用已选或默认） */
+function locateByGetLocation() {
+  return requireLocationAuth()
+    .then(
+      () =>
+        new Promise((resolve, reject) => {
+          wx.getLocation({
+            type: 'gcj02',
+            isHighAccuracy: true,
+            success(res) {
+              setStoredLocation({
+                latitude: res.latitude,
+                longitude: res.longitude,
+                updatedAt: Date.now(),
+              });
+              resolve({
+                city: getStoredCity(),
+                latitude: res.latitude,
+                longitude: res.longitude,
+              });
+            },
+            fail: (err) => reject(err || new Error('定位失败')),
+          });
+        })
+    )
+    .catch((err) => {
+      return {
+        city: getStoredCity(),
+        error: err,
+      };
+    });
+}
+
+/**
+ * 地图选点：wx.chooseLocation（内置地图）
+ * 从 address 解析城市并持久化，供设备列表 city 筛选
+ */
+function chooseCityByMap() {
+  return requireLocationAuth().then(
+    () =>
+      new Promise((resolve, reject) => {
+        const last = getStoredLocation();
+        const opts = {
+          success(res) {
+            const city =
+              parseCityFromAddress(res.address) ||
+              parseCityFromAddress(res.name) ||
+              getStoredCity();
+            setStoredCity(city);
+            setStoredLocation({
+              latitude: res.latitude,
+              longitude: res.longitude,
+              name: res.name || '',
+              address: res.address || '',
+              updatedAt: Date.now(),
+            });
+            resolve(city);
+          },
+          fail(err) {
+            if (err && /cancel|取消/i.test(err.errMsg || '')) {
+              reject(err);
+              return;
+            }
+            wx.showToast({
+              title: (err && err.errMsg) || '选点失败',
+              icon: 'none',
+            });
+            reject(err || new Error('选点失败'));
+          },
+        };
+        if (last && last.latitude != null && last.longitude != null) {
+          opts.latitude = last.latitude;
+          opts.longitude = last.longitude;
+        }
+        wx.chooseLocation(opts);
+      })
+  );
+}
+
 module.exports = {
-  FALLBACK_CITIES,
+  DEFAULT_CITY,
   cityLabel,
   getStoredCity,
   setStoredCity,
-  fetchCities,
-  pickCity,
+  getStoredLocation,
+  parseCityFromAddress,
+  locateByGetLocation,
+  chooseCityByMap,
 };

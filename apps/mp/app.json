@@ -31,7 +31,7 @@
   },
   "tabBar": {
     "color": "#5c616b",
-    "selectedColor": "#c94c1a",
+    "selectedColor": "#EC6501",
     "backgroundColor": "#ffffff",
     "borderStyle": "black",
     "list": [
@@ -67,6 +67,12 @@
       }
     ]
   },
+  "permission": {
+    "scope.userLocation": {
+      "desc": "用于确定您所在城市，匹配可租设备与服务区域"
+    }
+  },
+  "requiredPrivateInfos": ["getLocation", "chooseLocation"],
   "style": "v2",
   "sitemapLocation": "sitemap.json"
 }

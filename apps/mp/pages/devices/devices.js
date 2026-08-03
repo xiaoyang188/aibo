@@ -4,8 +4,8 @@ const { waitMinLoading } = require('../../utils/loading');
 const {
   getStoredCity,
   cityLabel,
-  fetchCities,
-  pickCity,
+  locateByGetLocation,
+  chooseCityByMap,
 } = require('../../utils/city');
 
 const PAGE_SIZE = 10;
@@ -30,10 +30,7 @@ Page({
   onLoad() {
     const city = getStoredCity();
     this.setData({ city, cityLabel: cityLabel(city) });
-    this._cities = null;
-    fetchCities().then((cities) => {
-      this._cities = cities;
-    });
+    locateByGetLocation();
     this.loadCategories();
   },
 
@@ -57,7 +54,6 @@ Page({
     this.loadList({ append: true });
   },
 
-  /** 首页 switchTab 带入的 keyword */
   applyPendingQuery() {
     const app = getApp();
     const q = (app.globalData && app.globalData.deviceQuery) || null;
@@ -162,9 +158,7 @@ Page({
 
   async onCity() {
     try {
-      const cities = this._cities || (await fetchCities());
-      this._cities = cities;
-      const city = await pickCity(cities);
+      const city = await chooseCityByMap();
       this.setData({ city, cityLabel: cityLabel(city) });
       this.reload();
     } catch (e) {

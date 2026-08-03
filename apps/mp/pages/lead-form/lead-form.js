@@ -108,15 +108,18 @@ Page({
       },
     })
       .then((data) => {
-        if (this.data.scene === 'list' && this.data.clearIds.length) {
-          cart.clearByIds(this.data.clearIds);
+        const finish = () => {
+          if (getApp().globalData) getApp().globalData.leadDraft = null;
+          this.setData({
+            success: true,
+            leadCode: (data && data.code) || '',
+            submitting: false,
+          });
+        };
+        if (this.data.scene === 'list' && this.data.clearIds.length && getAccessToken()) {
+          return cart.clearByIds(this.data.clearIds).then(finish).catch(finish);
         }
-        if (getApp().globalData) getApp().globalData.leadDraft = null;
-        this.setData({
-          success: true,
-          leadCode: (data && data.code) || '',
-          submitting: false,
-        });
+        finish();
       })
       .catch((e) => {
         this.setData({ submitting: false });

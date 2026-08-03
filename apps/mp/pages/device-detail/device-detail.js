@@ -2,6 +2,7 @@ const { request } = require('../../utils/api');
 const { absUrl } = require('../../utils/url');
 const { computeNavMetrics } = require('../../utils/nav');
 const { waitMinLoading } = require('../../utils/loading');
+const { getAccessToken } = require('../../utils/auth');
 const cart = require('../../utils/cart');
 
 Page({
@@ -12,6 +13,7 @@ Page({
     loading: true,
     device: null,
     detailNodes: '',
+    adding: false,
   },
 
   onLoad(query) {
@@ -65,24 +67,54 @@ Page({
       wx.showToast({ title: '设备未加载', icon: 'none' });
       return;
     }
-    cart.add({
-      id: d.id,
-      name: d.name,
-      categoryName: d.categoryName,
-      monthlyRent: d.monthlyRent,
-      coverUrl: d.coverUrl,
-    });
-    wx.showModal({
-      title: '已加入清单',
-      content: `「${d.name}」已加入待租赁清单`,
-      confirmText: '去清单',
-      cancelText: '继续浏览',
-      success: (res) => {
-        if (res.confirm) {
-          wx.switchTab({ url: '/pages/cart/cart' });
+    if (!getAccessToken()) {
+      wx.showModal({
+        title: '需要登录',
+        content: '登录后可将设备同步到云端清单，换机也能查看。',
+        confirmText: '去登录',
+        success: (res) => {
+          if (res.confirm) {
+            cart.goLogin(`/pages/device-detail/device-detail?id=${encodeURIComponent(d.id)}`);
+          }
+        },
+      });
+      return;
+    }
+    if (this.data.adding) return;
+    this.setData({ adding: true });
+    wx.showLoading({ title: '加入中', mask: true });
+    cart
+      .add({
+        id: d.id,
+        name: d.name,
+        categoryName: d.categoryName,
+        monthlyRent: d.monthlyRent,
+        coverUrl: d.coverUrl,
+      })
+      .then(() => {
+        wx.showModal({
+          title: '已加入清单',
+          content: `「${d.name}」已加入待租赁清单`,
+          confirmText: '去清单',
+          cancelText: '继续浏览',
+          success: (res) => {
+            if (res.confirm) {
+              wx.switchTab({ url: '/pages/cart/cart' });
+            }
+          },
+        });
+      })
+      .catch((e) => {
+        if (e && e.code === 'NEED_LOGIN') {
+          cart.goLogin(`/pages/device-detail/device-detail?id=${encodeURIComponent(d.id)}`);
+          return;
         }
-      },
-    });
+        wx.showToast({ title: (e && e.message) || '加入失败', icon: 'none' });
+      })
+      .finally(() => {
+        this.setData({ adding: false });
+        wx.hideLoading();
+      });
   },
 
   onConsult() {

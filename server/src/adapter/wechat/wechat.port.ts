@@ -5,6 +5,8 @@ export interface WechatAuthPort {
     encryptedData: string,
     iv: string
   ): Promise<{ phone: string }>;
+  /** 新版 getPhoneNumber 返回的动态 code → 换取手机号 */
+  getPhoneNumberByCode(phoneCode: string): Promise<{ phone: string }>;
 }
 
 export const WECHAT_AUTH_PORT = 'WechatAuthPort';

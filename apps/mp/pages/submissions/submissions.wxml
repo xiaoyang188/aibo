@@ -58,7 +58,7 @@
     <text class="page-loading-text">加载中…</text>
   </view>
   <view wx:elif="{{empty}}" class="state-empty">
-    <image class="state-empty-img" src="/assets/icons/menu-submit.png" mode="aspectFit" />
+    <image class="state-empty-img" src="/assets/icons/quexingtu.png" mode="aspectFit" />
     <text class="state-empty-text">暂无相关提交</text>
   </view>
 

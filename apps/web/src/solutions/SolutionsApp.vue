@@ -3,6 +3,7 @@ import { computed, onMounted, ref } from 'vue';
 import SiteChrome from '@/shared/SiteChrome.vue';
 import SiteFooter from '@/shared/SiteFooter.vue';
 import RefCtaStrip from '@/shared/RefCtaStrip.vue';
+import EmptyState from '@/shared/EmptyState.vue';
 import {
   fetchSolutionCategories,
   fetchSolutions,
@@ -286,9 +287,10 @@ onMounted(async () => {
             </div>
           </a>
         </div>
-        <p v-if="!list.length" class="solution-state">
-          {{ keyword ? '未找到匹配方案' : '该分类下暂无方案' }}
-        </p>
+        <EmptyState
+          v-if="!list.length"
+          :text="keyword ? '未找到匹配方案' : '该分类下暂无方案'"
+        />
 
         <nav
           v-if="totalPages > 1"

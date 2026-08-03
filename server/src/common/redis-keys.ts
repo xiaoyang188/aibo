@@ -8,4 +8,7 @@ export const RedisKey = {
   refresh: (token: string) => `refresh:${token}`,
   loginLockIp: (ip: string) => `login:lock:ip:${ip}`,
   wxSession: (id: string) => `wx:session:${id}`,
+  wxAccessToken: () => `wx:access_token`,
+  mpLeadIp: (ip: string) => `mp:lead:ip:${ip}`,
+  mpFeedbackIp: (ip: string) => `mp:feedback:ip:${ip}`,
 };

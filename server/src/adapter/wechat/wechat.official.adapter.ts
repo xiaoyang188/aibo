@@ -1,20 +1,153 @@
-import { Provide, Scope, ScopeEnum } from '@midwayjs/core';
+import { createDecipheriv } from 'crypto';
+import { Provide, Scope, ScopeEnum, Inject } from '@midwayjs/core';
 import { WechatAuthPort } from './wechat.port';
+import { RedisService } from '../../service/redis.service';
+import { RedisKey } from '../../common/redis-keys';
 import { BizError } from '../../common/biz-error';
 import { ErrorCode } from '../../common/error-codes';
 
-/** 正式微信：奠基期占位，配置 AppId 后可再接 jscode2session */
+type WxJson = Record<string, any>;
+
 @Provide()
 @Scope(ScopeEnum.Singleton)
 export class WechatOfficialAdapter implements WechatAuthPort {
-  async code2Session(_code: string): Promise<{ openid: string; sessionKey: string }> {
-    throw new BizError(
-      ErrorCode.WX_UNAVAILABLE,
-      '微信正式登录尚未接入，请使用 WECHAT_MODE=test'
-    );
+  @Inject()
+  redisService: RedisService;
+
+  private getCredentials() {
+    const appId = (process.env.WECHAT_APP_ID || '').trim();
+    const secret = (process.env.WECHAT_APP_SECRET || '').trim();
+    if (!appId || !secret) {
+      throw new BizError(
+        ErrorCode.WX_UNAVAILABLE,
+        '未配置 WECHAT_APP_ID / WECHAT_APP_SECRET'
+      );
+    }
+    return { appId, secret };
   }
 
-  async decryptPhone(): Promise<{ phone: string }> {
-    throw new BizError(ErrorCode.WX_UNAVAILABLE, '微信手机号解密尚未接入');
+  private async getJson(url: string, init?: RequestInit): Promise<WxJson> {
+    let res: Response;
+    try {
+      res = await fetch(url, init);
+    } catch {
+      throw new BizError(ErrorCode.WX_UNAVAILABLE);
+    }
+    let body: WxJson = {};
+    try {
+      body = (await res.json()) as WxJson;
+    } catch {
+      throw new BizError(ErrorCode.WX_UNAVAILABLE, '微信接口响应异常');
+    }
+    return body;
+  }
+
+  async code2Session(code: string): Promise<{ openid: string; sessionKey: string }> {
+    if (!code?.trim()) {
+      throw new BizError(ErrorCode.WX_LOGIN_FAILED);
+    }
+    const { appId, secret } = this.getCredentials();
+    const qs = new URLSearchParams({
+      appid: appId,
+      secret,
+      js_code: code.trim(),
+      grant_type: 'authorization_code',
+    });
+    const body = await this.getJson(
+      `https://api.weixin.qq.com/sns/jscode2session?${qs.toString()}`
+    );
+    if (body.errcode) {
+      throw new BizError(
+        ErrorCode.WX_LOGIN_FAILED,
+        body.errmsg || '微信登录失败，请重试'
+      );
+    }
+    if (!body.openid || !body.session_key) {
+      throw new BizError(ErrorCode.WX_LOGIN_FAILED);
+    }
+    return {
+      openid: String(body.openid),
+      sessionKey: String(body.session_key),
+    };
+  }
+
+  async decryptPhone(
+    sessionKey: string,
+    encryptedData: string,
+    iv: string
+  ): Promise<{ phone: string }> {
+    try {
+      const sessionKeyBuf = Buffer.from(sessionKey, 'base64');
+      const ivBuf = Buffer.from(iv, 'base64');
+      const encryptedBuf = Buffer.from(encryptedData, 'base64');
+      const decipher = createDecipheriv('aes-128-cbc', sessionKeyBuf, ivBuf);
+      decipher.setAutoPadding(true);
+      const decoded = Buffer.concat([
+        decipher.update(encryptedBuf),
+        decipher.final(),
+      ]).toString('utf8');
+      const data = JSON.parse(decoded) as WxJson;
+      const phone = String(data.purePhoneNumber || data.phoneNumber || '').trim();
+      if (!/^1\d{10}$/.test(phone)) {
+        throw new BizError(ErrorCode.VALIDATION, '微信返回手机号无效');
+      }
+      return { phone };
+    } catch (err) {
+      if (err instanceof BizError) throw err;
+      throw new BizError(ErrorCode.WX_LOGIN_FAILED, '手机号解密失败');
+    }
+  }
+
+  async getPhoneNumberByCode(phoneCode: string): Promise<{ phone: string }> {
+    if (!phoneCode?.trim()) {
+      throw new BizError(ErrorCode.VALIDATION, '缺少手机号授权 code');
+    }
+    const accessToken = await this.getAccessToken();
+    const body = await this.getJson(
+      `https://api.weixin.qq.com/wxa/business/getuserphonenumber?access_token=${encodeURIComponent(accessToken)}`,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ code: phoneCode.trim() }),
+      }
+    );
+    if (body.errcode) {
+      throw new BizError(
+        ErrorCode.WX_LOGIN_FAILED,
+        body.errmsg || '获取手机号失败'
+      );
+    }
+    const info = body.phone_info || {};
+    const phone = String(info.purePhoneNumber || info.phoneNumber || '').trim();
+    if (!/^1\d{10}$/.test(phone)) {
+      throw new BizError(ErrorCode.VALIDATION, '微信返回手机号无效');
+    }
+    return { phone };
+  }
+
+  private async getAccessToken(): Promise<string> {
+    const cached = await this.redisService.get(RedisKey.wxAccessToken());
+    if (cached) return cached;
+
+    const { appId, secret } = this.getCredentials();
+    const qs = new URLSearchParams({
+      grant_type: 'client_credential',
+      appid: appId,
+      secret,
+    });
+    const body = await this.getJson(
+      `https://api.weixin.qq.com/cgi-bin/token?${qs.toString()}`
+    );
+    if (body.errcode || !body.access_token) {
+      throw new BizError(
+        ErrorCode.WX_UNAVAILABLE,
+        body.errmsg || '获取微信 access_token 失败'
+      );
+    }
+    const token = String(body.access_token);
+    const expiresIn = Number(body.expires_in || 7200);
+    const ttl = Math.max(60, Math.min(7000, expiresIn - 200));
+    await this.redisService.setex(RedisKey.wxAccessToken(), ttl, token);
+    return token;
   }
 }

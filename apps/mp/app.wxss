@@ -1,5 +1,5 @@
 page {
-  /* 视觉标准：首页效果图（纯白页底 · 橙强调 · 奶油次级面 · 白卡 · 胶囊搜索） */
+  /* 视觉标准：纯白页底 · 橙强调 · 奶油次级面 · 白卡 · 胶囊搜索 */
   --aibo-accent: #c94c1a;
   --aibo-accent-light: #fdf3ee;
   --aibo-brand: #0e4b6e;

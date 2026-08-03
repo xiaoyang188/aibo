@@ -1,37 +1,41 @@
 <script lang="ts" setup>
 import type { TabOption } from '@vben/types';
+import type { AnalysisOverviewItem } from '@vben/common-ui';
 
-import { computed, ref } from 'vue';
+import { computed, onMounted, ref } from 'vue';
 import { useRouter } from 'vue-router';
 
 import {
-  AnalysisChartCard,
   AnalysisChartsTabs,
   AnalysisOverview,
   WorkbenchHeader,
   WorkbenchQuickNav,
-  WorkbenchTodo,
-  WorkbenchTrends,
 } from '@vben/common-ui';
+import {
+  SvgBellIcon,
+  SvgCakeIcon,
+  SvgCardIcon,
+  SvgDownloadIcon,
+} from '@vben/icons';
 import { preferences } from '@vben/preferences';
 import { useUserStore } from '@vben/stores';
 
-import FunnelBar from './modules/funnel-bar.vue';
-import LeadSource from './modules/lead-source.vue';
-import LeadsTrend from './modules/leads-trend.vue';
 import {
-  DASHBOARD_USING_MOCK,
-  mockHeaderStats,
-  mockOverviewItems,
-  mockQuickNavItems,
-  mockTodoItems,
-  mockTrendItems,
-} from './mock-data';
+  fetchDashboardSummary,
+  type DashboardSummary,
+} from '#/api/core/dashboard';
+
+import FunnelBar from './modules/funnel-bar.vue';
+import LeadsTrend from './modules/leads-trend.vue';
+import { quickNavItems } from './quick-nav';
 
 defineOptions({ name: 'AiboDashboard' });
 
 const router = useRouter();
 const userStore = useUserStore();
+
+const loading = ref(true);
+const summary = ref<DashboardSummary | null>(null);
 
 const greeting = computed(() => {
   const hour = new Date().getHours();
@@ -40,10 +44,48 @@ const greeting = computed(() => {
   return '晚上好';
 });
 
-const overviewItems = mockOverviewItems;
-const quickNavItems = mockQuickNavItems;
-const todoItems = ref(mockTodoItems);
-const trendItems = mockTrendItems;
+const headerStats = computed(() => {
+  const h = summary.value?.header;
+  return [
+    { label: '待跟进', value: h?.pendingLeads ?? '-' },
+    { label: '待装机', value: h?.pendingOrders ?? '-' },
+    { label: '履约中', value: h?.fulfillingOrders ?? '-' },
+  ];
+});
+
+const overviewItems = computed<AnalysisOverviewItem[]>(() => {
+  const o = summary.value?.overview;
+  return [
+    {
+      icon: SvgCardIcon,
+      title: '今日新增留资',
+      totalTitle: '本月累计',
+      totalValue: o?.leadsMonth ?? 0,
+      value: o?.leadsToday ?? 0,
+    },
+    {
+      icon: SvgBellIcon,
+      title: '待装机订单',
+      totalTitle: '本月订单',
+      totalValue: o?.ordersMonth ?? 0,
+      value: o?.pendingOrders ?? 0,
+    },
+    {
+      icon: SvgCakeIcon,
+      title: '履约中合同',
+      totalTitle: '累计订单',
+      totalValue: o?.ordersTotal ?? 0,
+      value: o?.fulfillingOrders ?? 0,
+    },
+    {
+      icon: SvgDownloadIcon,
+      title: '本月成交额(万)',
+      totalTitle: '年度成交(万)',
+      totalValue: o?.yearDealWan ?? 0,
+      value: o?.monthDealWan ?? 0,
+    },
+  ];
+});
 
 const chartTabs: TabOption[] = [
   { label: '近7日趋势', value: 'trend' },
@@ -55,24 +97,32 @@ function navTo(nav: (typeof quickNavItems)[number]) {
     router.push(nav.url);
   }
 }
+
+async function loadSummary() {
+  loading.value = true;
+  try {
+    summary.value = await fetchDashboardSummary();
+  } catch {
+    summary.value = null;
+  } finally {
+    loading.value = false;
+  }
+}
+
+onMounted(loadSummary);
 </script>
 
 <template>
   <div class="p-5">
     <WorkbenchHeader
       :avatar="userStore.userInfo?.avatar || preferences.app.defaultAvatar"
-      :stats="mockHeaderStats"
+      :stats="headerStats"
     >
       <template #title>
         {{ greeting }}，{{ userStore.userInfo?.realName || '运营同学' }}，开始今天的履约工作
       </template>
       <template #description>
-        <span v-if="DASHBOARD_USING_MOCK">
-          指标为演示占位（mock）；优先处理待跟进线索与待装机订单，接入统计 API 后自动刷新
-        </span>
-        <span v-else>
-          优先处理待跟进线索与待装机订单
-        </span>
+        优先处理待跟进线索与待装机订单
       </template>
     </WorkbenchHeader>
 
@@ -80,32 +130,18 @@ function navTo(nav: (typeof quickNavItems)[number]) {
 
     <AnalysisChartsTabs :tabs="chartTabs" class="mt-5">
       <template #trend>
-        <LeadsTrend />
+        <LeadsTrend :data="summary?.trend" :loading="loading" />
       </template>
       <template #funnel>
-        <FunnelBar />
+        <FunnelBar :data="summary?.funnel" :loading="loading" />
       </template>
     </AnalysisChartsTabs>
 
-    <div class="mt-5 flex flex-col lg:flex-row">
-      <div class="mr-0 w-full lg:mr-4 lg:w-3/5">
-        <WorkbenchTodo :items="todoItems" title="待办事项" />
-        <WorkbenchTrends
-          :items="trendItems"
-          class="mt-5"
-          title="业务动态"
-        />
-      </div>
-      <div class="mt-5 w-full lg:mt-0 lg:w-2/5">
-        <WorkbenchQuickNav
-          :items="quickNavItems"
-          title="快捷入口"
-          @click="navTo"
-        />
-        <AnalysisChartCard class="mt-5" title="留资来源">
-          <LeadSource />
-        </AnalysisChartCard>
-      </div>
-    </div>
+    <WorkbenchQuickNav
+      class="mt-5"
+      :items="quickNavItems"
+      title="快捷入口"
+      @click="navTo"
+    />
   </div>
 </template>

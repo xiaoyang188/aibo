@@ -2,32 +2,32 @@
   min-height: auto;
   padding: 0;
   box-sizing: border-box;
-  background: #ffffff;
   background: var(--aibo-bg);
 }
 
 .cart-list {
   display: flex;
   flex-direction: column;
-  gap: 16rpx;
-  padding: 20rpx 32rpx 0;
+  gap: 20rpx;
+  padding: 24rpx 32rpx 0;
 }
 
 .cart-item {
   display: flex;
-  align-items: flex-start;
+  align-items: stretch;
   gap: 20rpx;
-  padding: 24rpx;
-  background: var(--aibo-bg);
-  border: 1rpx solid var(--aibo-border);
+  padding: 28rpx 24rpx;
+  background: var(--aibo-surface);
+  border: 1rpx solid var(--aibo-border-soft);
   border-radius: var(--aibo-radius-lg);
+  box-sizing: border-box;
 }
 
 .cart-check {
-  width: 40rpx;
-  height: 40rpx;
-  margin-top: 40rpx;
-  border-radius: 10rpx;
+  width: 36rpx;
+  height: 36rpx;
+  align-self: center;
+  border-radius: 8rpx;
   border: 2rpx solid #c4c8d0;
   box-sizing: border-box;
   display: flex;
@@ -43,14 +43,14 @@
 
 .cart-check-mark {
   color: #fff;
-  font-size: 22rpx;
+  font-size: 20rpx;
   line-height: 1;
   font-weight: 700;
 }
 
 .cart-thumb {
-  width: 120rpx;
-  height: 120rpx;
+  width: 148rpx;
+  height: 148rpx;
   border-radius: var(--aibo-radius);
   background: var(--aibo-paper);
   flex-shrink: 0;
@@ -86,17 +86,25 @@
 .cart-info {
   flex: 1;
   min-width: 0;
-  padding-top: 4rpx;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 2rpx 0;
+}
+
+.cart-main {
+  min-width: 0;
 }
 
 .cart-name {
-  display: block;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
   font-size: 28rpx;
   font-weight: 600;
   color: var(--aibo-ink);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  line-height: 1.35;
 }
 
 .cart-spec {
@@ -104,70 +112,48 @@
   margin-top: 8rpx;
   font-size: 22rpx;
   color: var(--aibo-muted);
+  line-height: 1.3;
 }
 
-.cart-price {
-  margin-top: 0;
-}
-
-.cart-price-row {
+.cart-foot {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 16rpx;
-  margin-top: 12rpx;
+  margin-top: 16rpx;
+}
+
+.cart-price {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: nowrap;
+  min-width: 0;
 }
 
 .cart-price .price {
-  font-size: 30rpx;
+  font-size: 32rpx;
+  line-height: 1;
 }
 
 .cart-price .price-unit {
-  font-size: 20rpx;
+  font-size: 22rpx;
+  margin-left: 4rpx;
+  line-height: 1;
 }
 
-.qty-stepper {
-  display: flex;
-  align-items: center;
-  gap: 4rpx;
+.cart-delete-btn {
   flex-shrink: 0;
-}
-
-.qty-btn {
-  width: 52rpx;
-  height: 52rpx;
-  border-radius: 10rpx;
+  padding: 0 20rpx;
+  height: 48rpx;
+  line-height: 46rpx;
+  font-size: 22rpx;
+  font-weight: 500;
+  color: var(--aibo-ink-2);
+  background: transparent;
   border: 1rpx solid var(--aibo-border);
-  background: var(--aibo-paper);
-  color: var(--aibo-ink);
-  font-size: 32rpx;
-  line-height: 48rpx;
-  text-align: center;
+  border-radius: 999rpx;
   box-sizing: border-box;
-}
-
-.qty-num {
-  min-width: 48rpx;
   text-align: center;
-  font-size: 28rpx;
-  font-weight: 600;
-  color: var(--aibo-ink);
-}
-
-.cart-delete {
-  width: 56rpx;
-  height: 56rpx;
-  margin-top: 32rpx;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-}
-
-.cart-delete-img {
-  width: 36rpx;
-  height: 36rpx;
-  opacity: 0.65;
 }
 
 .cart-footer-pad {
@@ -184,8 +170,7 @@
   align-items: center;
   gap: 16rpx;
   padding: 16rpx 24rpx;
-  background: #ffffff;
-  background: var(--aibo-bg);
+  background: var(--aibo-surface);
   border-top: 1rpx solid var(--aibo-border);
   box-sizing: border-box;
 }
@@ -235,7 +220,6 @@
 .page.cart-empty {
   padding: 160rpx 48rpx;
   text-align: center;
-  background: #ffffff;
   background: var(--aibo-bg);
   box-sizing: border-box;
   display: flex;
@@ -244,13 +228,9 @@
 }
 
 .empty-icon {
-  width: 128rpx;
-  height: 128rpx;
-  margin-bottom: 28rpx;
-  padding: 28rpx;
-  box-sizing: border-box;
-  background: var(--aibo-paper);
-  border-radius: 32rpx;
+  width: 280rpx;
+  height: 280rpx;
+  margin-bottom: 16rpx;
 }
 
 .empty-title {
