@@ -8,5 +8,8 @@
 | `accounts/local/` | **本地私密台账**（已 `.gitignore`） |
 | `nginx/` | `api` / `admin` / `www` 站点配置模板 |
 | `pm2/` | API 进程 `ecosystem.config.cjs` |
+| `sql-checklist.md` | 上线前 SQL 按序核对 |
+| `web-content-checklist.md` | 官网 CMS / 广告位配齐清单 |
+| `internal-test-guide.md` | **内部验收测试说明**（给非开发同学） |
 
 架构规范：[`docs/platform-foundation/`](../docs/platform-foundation/README.md)

@@ -1,5 +1,9 @@
 import { Catch } from '@midwayjs/core';
 import { Context } from '@midwayjs/koa';
+import {
+  MultipartInvalidFilenameError,
+  MultipartInvalidFileTypeError,
+} from '@midwayjs/upload';
 import { ErrorCode, ErrorMessage } from '../common/error-codes';
 import { BizError } from '../common/biz-error';
 import { fail } from '../common/api-response';
@@ -12,8 +16,38 @@ export class DefaultErrorFilter {
       return fail(err.code, err.message, ctx.requestId || 'req_unknown');
     }
 
+    const anyErr = err as Error & { status?: number; cause?: unknown; code?: string };
+
+    // Midway upload 扩展名 / MIME 白名单（须在落到 50001 之前映射）
+    if (
+      err instanceof MultipartInvalidFilenameError ||
+      err instanceof MultipartInvalidFileTypeError ||
+      anyErr.name === 'MultipartInvalidFilenameError' ||
+      anyErr.name === 'MultipartInvalidFileTypeError'
+    ) {
+      ctx.status = 400;
+      return fail(
+        ErrorCode.FILE_TYPE,
+        ErrorMessage[ErrorCode.FILE_TYPE],
+        ctx.requestId || 'req_unknown'
+      );
+    }
+
+    // 体积超限（raw-body / koa body）
+    if (
+      anyErr.status === 413 ||
+      anyErr.name === 'PayloadTooLargeError' ||
+      /request entity too large|file size|exceeded.*size/i.test(err.message || '')
+    ) {
+      ctx.status = 400;
+      return fail(
+        ErrorCode.FILE_SIZE,
+        ErrorMessage[ErrorCode.FILE_SIZE],
+        ctx.requestId || 'req_unknown'
+      );
+    }
+
     // Midway validate 错误
-    const anyErr = err as Error & { status?: number; cause?: unknown };
     if (anyErr.name === 'MidwayValidationError' || anyErr.status === 422) {
       ctx.status = 400;
       return fail(

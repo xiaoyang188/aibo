@@ -1,12 +1,14 @@
 import { config as loadEnv } from 'dotenv';
 import { join } from 'path';
 import { MidwayConfig } from '@midwayjs/core';
-import { uploadWhiteList } from '@midwayjs/upload';
 
 // local / production 均从 server/.env 读取（勿提交 Git）
 loadEnv({ path: join(__dirname, '../../.env') });
 
 const port = Number(process.env.MIDWAY_SERVER_PORT || 7001);
+
+/** 与 UploadService.ALLOWED_MIME 对齐；勿用系统 TEMP（易被清理导致 ENOENT） */
+const uploadTmpDir = join(__dirname, '../../.data/upload-tmp');
 
 export default {
   keys: process.env.APP_KEYS || 'aibo-local-change-me',
@@ -44,7 +46,8 @@ export default {
   upload: {
     mode: 'file',
     fileSize: `${Number(process.env.OSS_UPLOAD_MAX_MB || 10)}mb`,
-    whitelist: uploadWhiteList,
+    whitelist: ['.jpg', '.jpeg', '.png', '.webp', '.gif', '.pdf'],
+    tmpdir: uploadTmpDir,
     // 仅解析上传接口，避免任意 POST 被当成 multipart 写临时盘
     match: /\/v1\/common\/upload/,
   },
