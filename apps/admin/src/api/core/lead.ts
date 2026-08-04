@@ -101,6 +101,41 @@ export async function fetchLeads(params: {
   });
 }
 
+/** 下载线索 CSV（带当前筛选；绕过 JSON 拦截器） */
+export async function exportLeadsCsv(params: {
+  source?: string;
+  followStatus?: string;
+  keyword?: string;
+} = {}) {
+  const { useAccessStore } = await import('@vben/stores');
+  const { useAppConfig } = await import('@vben/hooks');
+  const { apiURL } = useAppConfig(import.meta.env, import.meta.env.PROD);
+  const accessStore = useAccessStore();
+  const qs = new URLSearchParams();
+  if (params.source) qs.set('source', params.source);
+  if (params.followStatus) qs.set('followStatus', params.followStatus);
+  if (params.keyword) qs.set('keyword', params.keyword);
+  const url = `${apiURL}/v1/admin/leads/export${qs.toString() ? `?${qs}` : ''}`;
+  const res = await fetch(url, {
+    headers: {
+      Authorization: accessStore.accessToken
+        ? `Bearer ${accessStore.accessToken}`
+        : '',
+    },
+  });
+  if (!res.ok) {
+    throw new Error(`export failed: ${res.status}`);
+  }
+  const blob = await res.blob();
+  const stamp = new Date().toISOString().slice(0, 10);
+  const objectUrl = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = objectUrl;
+  a.download = `leads-${stamp}.csv`;
+  a.click();
+  URL.revokeObjectURL(objectUrl);
+}
+
 export async function fetchLead(id: string) {
   return requestClient.get<LeadItem>(`/v1/admin/leads/${id}`);
 }

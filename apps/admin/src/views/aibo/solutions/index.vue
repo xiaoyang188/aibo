@@ -18,6 +18,8 @@ import {
   uploadAdminFile,
 } from '#/api';
 
+import { DrawerBody, DrawerSection } from '../modules/drawer';
+
 defineOptions({ name: 'SolutionsPage' });
 
 const editing = ref<any>();
@@ -241,7 +243,11 @@ const [Grid, gridApi] = useVbenVxeGrid({
 <template>
   <Page auto-content-height>
     <Drawer :title="title" resizable>
-      <Form />
+      <DrawerBody>
+        <DrawerSection title="方案内容">
+          <Form />
+        </DrawerSection>
+      </DrawerBody>
     </Drawer>
     <Grid table-title="方案列表">
       <template #toolbar-actions>

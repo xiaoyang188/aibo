@@ -117,6 +117,7 @@ const [Form, formApi] = useTableForm({
       props.api.reload(formValues);
     }
   },
+  actionLayout: 'rowEnd',
   commonConfig: {
     componentProps: {
       class: 'w-full',
@@ -126,7 +127,9 @@ const [Form, formApi] = useTableForm({
   submitButtonOptions: {
     content: computed(() => $t('common.search')),
   },
-  wrapperClass: 'grid-cols-1 md:grid-cols-2 lg:grid-cols-3',
+  submitOnEnter: true,
+  // 4 列：≤3 个筛选项时与重置/查询按钮同一行
+  wrapperClass: 'grid-cols-1 md:grid-cols-2 lg:grid-cols-4',
 });
 
 const showTableTitle = computed(() => {
@@ -377,14 +380,16 @@ onUnmounted(() => {
       <!-- 左侧操作区域或者title -->
       <template v-if="showToolbar" #toolbar-actions="slotProps">
         <slot v-if="showTableTitle" name="table-title">
-          <div class="mr-1 pl-1 text-[1rem]">
+          <div class="mr-3 pl-1 text-[1rem] font-medium leading-none">
             {{ tableTitle }}
             <VbenHelpTooltip v-if="tableTitleHelp" trigger-class="pb-1">
               {{ tableTitleHelp }}
             </VbenHelpTooltip>
           </div>
         </slot>
-        <slot name="toolbar-actions" v-bind="slotProps"> </slot>
+        <div class="flex items-center gap-2">
+          <slot name="toolbar-actions" v-bind="slotProps"></slot>
+        </div>
       </template>
 
       <!-- 继承默认的slot -->
@@ -418,8 +423,8 @@ onUnmounted(() => {
               'relative rounded py-3',
               isCompactForm
                 ? isSeparator
-                  ? 'pb-8'
-                  : 'pb-4'
+                  ? 'pb-6'
+                  : 'pb-3'
                 : isSeparator
                   ? 'pb-4'
                   : 'pb-0',

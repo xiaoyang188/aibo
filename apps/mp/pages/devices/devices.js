@@ -4,6 +4,7 @@ const { waitMinLoading } = require('../../utils/loading');
 const {
   getStoredCity,
   cityLabel,
+  cityQueryValue,
   locateByGetLocation,
   chooseCityByMap,
 } = require('../../utils/city');
@@ -12,8 +13,8 @@ const PAGE_SIZE = 10;
 
 Page({
   data: {
-    city: '深圳',
-    cityLabel: '深圳市',
+    city: '全国',
+    cityLabel: '全国',
     keyword: '',
     categoryId: '',
     categories: [],
@@ -94,7 +95,7 @@ Page({
       parts.push(`categoryId=${encodeURIComponent(this.data.categoryId)}`);
     }
     if (this.data.sort) parts.push(`sort=${encodeURIComponent(this.data.sort)}`);
-    const city = (this.data.city || getStoredCity() || '').trim();
+    const city = cityQueryValue(this.data.city || getStoredCity());
     if (city) parts.push(`city=${encodeURIComponent(city)}`);
     return parts.join('&');
   },

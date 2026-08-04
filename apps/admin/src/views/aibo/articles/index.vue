@@ -19,6 +19,15 @@ import {
   type ArticleCategoryItem,
 } from '#/api';
 
+import {
+  DrawerBody,
+  DrawerHint,
+  DrawerList,
+  DrawerListItem,
+  DrawerPanel,
+  DrawerSection,
+} from '../modules/drawer';
+
 defineOptions({ name: 'ArticlesPage' });
 
 const catOptions = ref<{ label: string; value: string }[]>([]);
@@ -170,6 +179,10 @@ async function handleAddCat() {
   }
 }
 
+function onNewCatLabel(v: string) {
+  newCat.label = v;
+}
+
 async function handleRemoveCat(item: ArticleCategoryItem) {
   if (item.builtin) {
     message.warning('内置分类不可删除');
@@ -258,42 +271,55 @@ onMounted(() => {
 <template>
   <Page auto-content-height>
     <Drawer :title="title" resizable>
-      <Form />
+      <DrawerBody>
+        <DrawerSection title="文章内容">
+          <Form />
+        </DrawerSection>
+      </DrawerBody>
     </Drawer>
 
     <CatDrawer title="管理文章分类">
-      <div class="space-y-3">
-        <p class="text-muted-foreground text-sm">
+      <DrawerBody gap="6">
+        <DrawerHint>
           新增后可在「新建/编辑文章」中选择。内置分类不可删除。
-        </p>
-        <div class="flex items-end gap-2">
-          <div class="flex-1">
-            <div class="mb-1 text-sm">分类名称</div>
-            <Input
-              :value="newCat.label"
-              placeholder="例如：新闻动态"
-              @update:value="(v: string) => (newCat.label = v)"
-            />
+        </DrawerHint>
+        <DrawerPanel>
+          <div class="flex items-end gap-3">
+            <div class="flex-1">
+              <div class="mb-2 text-sm font-medium">分类名称</div>
+              <Input
+                :value="newCat.label"
+                placeholder="例如：新闻动态"
+                @update:value="onNewCatLabel"
+              />
+            </div>
+            <Button type="primary" @click="handleAddCat">新增</Button>
           </div>
-          <Button type="primary" @click="handleAddCat">新增</Button>
-        </div>
-        <div class="divide-border divide-y rounded border">
-          <div
+        </DrawerPanel>
+        <DrawerList>
+          <DrawerListItem
             v-for="item in catList"
             :key="item.value"
-            class="flex items-center justify-between gap-2 px-3 py-1.5 text-sm"
+            :title="item.label"
+            :subtitle="item.value"
           >
-            <div class="min-w-0">
-              <span class="font-medium">{{ item.label }}</span>
-              <span class="text-muted-foreground ml-2 text-xs">{{ item.value }}</span>
-            </div>
-            <span v-if="item.builtin" class="text-muted-foreground text-xs">内置</span>
-            <Button v-else type="link" danger size="small" @click="handleRemoveCat(item)">
-              删除
-            </Button>
-          </div>
-        </div>
-      </div>
+            <template #action>
+              <span v-if="item.builtin" class="text-muted-foreground text-xs"
+                >内置</span
+              >
+              <Button
+                v-else
+                type="link"
+                danger
+                size="small"
+                @click="handleRemoveCat(item)"
+              >
+                删除
+              </Button>
+            </template>
+          </DrawerListItem>
+        </DrawerList>
+      </DrawerBody>
     </CatDrawer>
 
     <Grid table-title="文章管理">

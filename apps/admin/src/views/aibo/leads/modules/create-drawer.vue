@@ -7,6 +7,7 @@ import { useVbenForm, z } from '#/adapter/form';
 import { createLead, fetchSales } from '#/api';
 
 import { LEAD_SOURCE_OPTIONS } from '../data';
+import { DrawerBody, DrawerHint } from '../../modules/drawer';
 
 const CITY_OPTIONS = ['深圳', '广州', '东莞', '佛山', '惠州', '珠海'].map(
   (v) => ({ label: v, value: v }),
@@ -142,9 +143,11 @@ const [Drawer, drawerApi] = useVbenDrawer({
     resizable
     title="录入线索"
   >
-    <p class="text-muted-foreground mb-5 text-sm leading-6">
-      前台留资未接通前，可用此入口手工建线索，再跟进 / 签合同转入订单。
-    </p>
-    <Form />
+    <DrawerBody>
+      <DrawerHint>
+        前台留资未接通前，可用此入口手工建线索，再跟进 / 签合同转入订单。
+      </DrawerHint>
+      <Form />
+    </DrawerBody>
   </Drawer>
 </template>

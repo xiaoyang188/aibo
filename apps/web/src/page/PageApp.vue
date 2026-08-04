@@ -40,7 +40,11 @@ onMounted(async () => {
 
     <div class="ref-page-hero">
       <div class="container">
-        <div class="breadcrumb"><a href="/">首页</a> / {{ title }}</div>
+        <nav class="breadcrumb" aria-label="面包屑">
+          <a href="/">首页</a>
+          <span class="breadcrumb-sep" aria-hidden="true">/</span>
+          <span class="breadcrumb-current">{{ title }}</span>
+        </nav>
         <h1>{{ title }}</h1>
       </div>
     </div>

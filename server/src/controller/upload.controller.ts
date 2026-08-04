@@ -55,11 +55,23 @@ export class UploadController {
     this.uploadService.verifyLocalSign(key, exp, sign);
     const buf = await this.uploadService.readLocal(key);
     const name = key.split('/').pop() || 'file';
-    this.ctx.set('Content-Type', 'application/octet-stream');
+    const ext = (name.split('.').pop() || '').toLowerCase();
+    const mimeMap: Record<string, string> = {
+      jpg: 'image/jpeg',
+      jpeg: 'image/jpeg',
+      png: 'image/png',
+      webp: 'image/webp',
+      gif: 'image/gif',
+      pdf: 'application/pdf',
+    };
+    const mime = mimeMap[ext] || 'application/octet-stream';
+    const inline = mime.startsWith('image/') || mime === 'application/pdf';
+    this.ctx.set('Content-Type', mime);
     this.ctx.set(
       'Content-Disposition',
-      `attachment; filename="${encodeURIComponent(name)}"`
+      `${inline ? 'inline' : 'attachment'}; filename="${encodeURIComponent(name)}"`
     );
+    this.ctx.set('Cache-Control', 'private, max-age=3600');
     this.ctx.body = buf;
   }
 

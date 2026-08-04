@@ -18,16 +18,16 @@
 .ref-page-hero {
   background: linear-gradient(180deg, #f7f7f7 0%, #fff 100%);
   border-bottom: 1px solid var(--border);
-  padding: 40px 0 44px;
+  padding: 36px 0 40px;
 }
 .ref-page-hero .breadcrumb {
-  margin-bottom: 14px;
+  margin-bottom: 16px;
 }
 .ref-page-hero h1 {
   font-size: clamp(28px, 3.2vw, 36px);
   font-weight: 700;
   letter-spacing: -0.02em;
-  margin-bottom: 10px;
+  margin: 0 0 10px;
   color: var(--text);
 }
 .ref-page-hero p {
@@ -315,7 +315,7 @@
   border-radius: 12px;
   background:
     linear-gradient(160deg, rgba(255, 255, 255, 0.12), transparent),
-    url("/assets/mock/product-printer-2.jpg") center / cover;
+    linear-gradient(145deg, #3a3f4b, #1a1d24);
   border: 1px solid rgba(255, 255, 255, 0.12);
 }
 .solution-detail-visual.has-cover {

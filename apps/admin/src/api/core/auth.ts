@@ -80,7 +80,7 @@ export async function logoutApi(refreshToken?: string | null) {
 }
 
 /**
- * 获取用户权限码（奠基期前端模式：固定 admin）
+ * 获取用户权限码（首发单运营账号：固定 admin，暂不接 RBAC）
  */
 export async function getAccessCodesApi() {
   return Promise.resolve(['admin']);

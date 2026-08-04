@@ -1093,15 +1093,36 @@ html.official-site-only .header-search {
   color: var(--text-secondary);
 }
 .breadcrumb {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
   font-size: 13px;
+  line-height: 1.4;
   color: var(--text-muted);
-  margin-bottom: 16px;
+  margin-bottom: 18px;
 }
 .breadcrumb a {
-  color: var(--text-muted);
+  color: var(--text-secondary);
+  text-decoration: none;
+  transition: color 0.15s var(--ease, ease);
 }
 .breadcrumb a:hover {
   color: var(--orange);
+}
+.breadcrumb-sep {
+  color: #c8c8c8;
+  font-size: 12px;
+  line-height: 1;
+  user-select: none;
+}
+.breadcrumb-current {
+  color: var(--text);
+  font-weight: 500;
+  max-width: min(52vw, 420px);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .solution-filter-bar {

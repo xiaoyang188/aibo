@@ -180,24 +180,26 @@ export class WebPublicService {
       params.push(slot.trim());
     }
     const rows = await this.mysqlService.query<RowDataPacket[]>(
-      `SELECT id, title, slot, image_url, link_url, video_url, start_at, end_at, sort
+      `SELECT id, title, slot, image_url, image_key, link_url, video_url, start_at, end_at, sort
        FROM ad_item
        WHERE ${where.join(' AND ')}
        ORDER BY sort ASC, updated_at DESC`
     , params);
     const slotLabel = await this.settingService.getAdSlotLabelMap();
-    return rows.map((r) => ({
-      id: r.id,
-      title: r.title,
-      slot: r.slot,
-      slotLabel: slotLabel[r.slot] || r.slot,
-      imageUrl: r.image_url,
-      linkUrl: r.link_url,
-      videoUrl: r.video_url || null,
-      startAt: r.start_at,
-      endAt: r.end_at,
-      sort: r.sort,
-    }));
+    return Promise.all(
+      rows.map(async (r) => ({
+        id: r.id,
+        title: r.title,
+        slot: r.slot,
+        slotLabel: slotLabel[r.slot] || r.slot,
+        imageUrl: await this.uploadService.resolveUrl(r.image_key, r.image_url),
+        linkUrl: r.link_url,
+        videoUrl: r.video_url || null,
+        startAt: r.start_at,
+        endAt: r.end_at,
+        sort: r.sort,
+      }))
+    );
   }
 
   async listSolutionCategories() {
@@ -248,17 +250,10 @@ export class WebPublicService {
     );
     const list = [];
     for (const r of rows) {
-      let coverUrl = r.cover_url || null;
-      if (r.cover_key) {
-        try {
-          coverUrl = await this.uploadService.signUrl(
-            String(r.cover_key),
-            7 * 24 * 3600
-          );
-        } catch {
-          /* keep cover_url */
-        }
-      }
+      const coverUrl = await this.uploadService.resolveUrl(
+        r.cover_key,
+        r.cover_url
+      );
       list.push({
         id: r.id,
         title: r.title,
@@ -288,17 +283,10 @@ export class WebPublicService {
     );
     if (!rows.length) throw new BizError(ErrorCode.NOT_FOUND, '方案不存在或未发布');
     const r = rows[0];
-    let coverUrl = r.cover_url || null;
-    if (r.cover_key) {
-      try {
-        coverUrl = await this.uploadService.signUrl(
-          String(r.cover_key),
-          7 * 24 * 3600
-        );
-      } catch {
-        /* keep */
-      }
-    }
+    const coverUrl = await this.uploadService.resolveUrl(
+      r.cover_key,
+      r.cover_url
+    );
     return {
       id: r.id,
       title: r.title,

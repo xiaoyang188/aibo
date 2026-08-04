@@ -7,7 +7,7 @@ import { Page, useVbenDrawer } from '@vben/common-ui';
 import { Button, Tag, message } from 'ant-design-vue';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
-import { fetchLeads } from '#/api';
+import { fetchLeads, exportLeadsCsv } from '#/api';
 
 import { LEAD_STATUS_COLOR, useGridColumns, useGridFormSchema } from './data';
 import CreateDrawer from './modules/create-drawer.vue';
@@ -37,8 +37,18 @@ function handleOpen(row: LeadItem) {
   followDrawerApi.setData(row).open();
 }
 
-function handleExport() {
-  message.info('导出功能开发中');
+async function handleExport() {
+  try {
+    const values = (await gridApi.formApi?.getValues?.()) || {};
+    await exportLeadsCsv({
+      source: values.source,
+      followStatus: values.followStatus,
+      keyword: values.keyword,
+    });
+    message.success('已开始下载');
+  } catch {
+    message.error('导出失败');
+  }
 }
 
 const [Grid, gridApi] = useVbenVxeGrid({

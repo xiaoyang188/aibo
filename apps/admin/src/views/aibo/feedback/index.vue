@@ -1,19 +1,57 @@
 ﻿<script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 
-import { ref } from 'vue';
+import { computed, ref } from 'vue';
 
 import { Page, useVbenDrawer } from '@vben/common-ui';
 
-import { Button, Tag, message } from 'ant-design-vue';
+import { Button, Divider, Tag, message } from 'ant-design-vue';
 
 import { useVbenForm } from '#/adapter/form';
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { fetchFeedback, handleFeedback } from '#/api';
 
+import {
+  DrawerBody,
+  DrawerMeta,
+  DrawerPanel,
+  DrawerSection,
+  type DrawerMetaItem,
+} from '../modules/drawer';
+
 defineOptions({ name: 'FeedbackPage' });
 
 const current = ref<any>();
+
+const drawerTitle = computed(() =>
+  current.value?.status === 'done' ? '查看反馈' : '处理反馈',
+);
+
+function formatTime(value?: string) {
+  if (!value) return '—';
+  return String(value).replace('T', ' ').slice(0, 19);
+}
+
+const metaItems = computed<DrawerMetaItem[]>(() => {
+  const row = current.value;
+  if (!row) return [];
+  return [
+    {
+      label: '来源',
+      value: row.sourceLabel || '—',
+      tag: true,
+      color: row.source === 'mp' ? 'blue' : 'orange',
+    },
+    {
+      label: '状态',
+      value: row.statusLabel || '—',
+      tag: true,
+      color: row.status === 'done' ? 'success' : 'warning',
+    },
+    { label: '联系', value: row.contact || '—', span: 2 },
+    { label: '时间', value: formatTime(row.createdAt), span: 2, tabular: true },
+  ];
+});
 
 const [Form, formApi] = useVbenForm({
   commonConfig: { componentProps: { class: 'w-full' } },
@@ -34,9 +72,13 @@ const [Form, formApi] = useVbenForm({
     },
     {
       component: 'Textarea',
-      componentProps: { rows: 4, placeholder: '处理备注' },
+      componentProps: {
+        rows: 4,
+        placeholder: '填写处理说明，例如回复要点、跟进结果',
+        class: 'w-full',
+      },
       fieldName: 'replyNote',
-      formItemClass: 'col-span-2',
+      formItemClass: 'col-span-2 items-start',
       label: '处理备注',
     },
   ],
@@ -119,8 +161,19 @@ const [Grid, gridApi] = useVbenVxeGrid({
         align: 'left',
         showOverflow: true,
       },
-      { field: 'status', title: '状态', width: 100, slots: { default: 'status' } },
-      { title: '操作', width: 100, fixed: 'right', showOverflow: false, slots: { default: 'actions' } },
+      {
+        field: 'status',
+        title: '状态',
+        width: 100,
+        slots: { default: 'status' },
+      },
+      {
+        title: '操作',
+        width: 100,
+        fixed: 'right',
+        showOverflow: false,
+        slots: { default: 'actions' },
+      },
     ],
     height: 'auto',
     pagerConfig: {},
@@ -145,14 +198,24 @@ const [Grid, gridApi] = useVbenVxeGrid({
 
 <template>
   <Page auto-content-height>
-    <Drawer :title="current?.status === 'done' ? '查看反馈' : '处理反馈'" resizable>
-      <div v-if="current" class="mb-4 space-y-2 text-sm">
-        <div><span class="text-muted-foreground">来源：</span>{{ current.sourceLabel }}</div>
-        <div><span class="text-muted-foreground">联系：</span>{{ current.contact || '—' }}</div>
-        <div class="leading-relaxed">{{ current.content }}</div>
-      </div>
-      <Form />
+    <Drawer :title="drawerTitle" resizable>
+      <DrawerBody v-if="current">
+        <DrawerMeta :items="metaItems" />
+
+        <DrawerSection title="反馈内容">
+          <DrawerPanel pre-wrap>
+            {{ current.content || '—' }}
+          </DrawerPanel>
+        </DrawerSection>
+
+        <Divider class="!my-0" />
+
+        <DrawerSection title="处理结果">
+          <Form />
+        </DrawerSection>
+      </DrawerBody>
     </Drawer>
+
     <Grid table-title="意见反馈">
       <template #status="{ row }">
         <Tag :color="row.status === 'done' ? 'success' : 'warning'">

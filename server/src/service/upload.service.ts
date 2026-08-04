@@ -54,16 +54,8 @@ export class UploadService {
     const mime = (input.mime || 'application/octet-stream').toLowerCase();
     const ext = (extname(input.filename || '').replace('.', '') || 'bin').toLowerCase();
 
-    // 奠基期：白名单优先；其它类型放行但打日志（业务期再收紧）
     if (!ALLOWED_MIME.has(mime)) {
-      console.info(
-        JSON.stringify({
-          level: 'info',
-          msg: 'upload loose mime allowed (foundation)',
-          mime,
-          ext,
-        })
-      );
+      throw new BizError(ErrorCode.FILE_TYPE);
     }
 
     const category = (input.category || 'upload').replace(/[^a-zA-Z0-9_-]/g, '');
@@ -81,6 +73,38 @@ export class UploadService {
 
   async signUrl(key: string, expiresSec?: number) {
     return this.adapter.getSignedUrl(key, expiresSec);
+  }
+
+  /** 从签名下载 URL 里提取 key（兼容只存了 url、未存 key 的旧数据） */
+  extractKeyFromUrl(url?: string | null): string | null {
+    if (!url) return null;
+    try {
+      const u = new URL(url, 'http://127.0.0.1');
+      const key = u.searchParams.get('key');
+      return key && !key.includes('..') ? key : null;
+    } catch {
+      return null;
+    }
+  }
+
+  /**
+   * 读取展示用 URL：优先用 key 重新签名（避免入库的 15 分钟签名过期）。
+   * 默认有效期 7 天。
+   */
+  async resolveUrl(
+    key?: string | null,
+    fallbackUrl?: string | null,
+    expiresSec = 7 * 24 * 3600
+  ): Promise<string | null> {
+    const resolvedKey = (key && String(key).trim()) || this.extractKeyFromUrl(fallbackUrl);
+    if (resolvedKey) {
+      try {
+        return await this.signUrl(resolvedKey, expiresSec);
+      } catch {
+        /* keep fallback */
+      }
+    }
+    return fallbackUrl || null;
   }
 
   async readLocal(key: string) {

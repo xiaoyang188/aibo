@@ -125,6 +125,7 @@ export class CmsController {
   @Get('/ads')
   async listAds(
     @Query('slot') slot?: string,
+    @Query('channel') channel?: string,
     @Query('status') status?: string,
     @Query('keyword') keyword?: string,
     @Query('page') page?: string,
@@ -133,6 +134,7 @@ export class CmsController {
     return ok(
       await this.cmsService.listAds({
         slot,
+        channel: channel === 'web' || channel === 'mp' ? channel : undefined,
         status: status === '0' || status === '1' ? Number(status) : undefined,
         keyword,
         page: page ? Number(page) : 1,

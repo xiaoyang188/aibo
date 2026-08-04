@@ -11,13 +11,15 @@ import { Page, useVbenDrawer } from '@vben/common-ui';
 
 import { Button, Switch, message } from 'ant-design-vue';
 
-import { useVbenForm, z } from '#/adapter/form';
+import { useVbenForm } from '#/adapter/form';
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import {
   fetchSolutionCategories,
   saveSolutionCategory,
   setSolutionCategoryStatus,
 } from '#/api';
+
+import { DrawerBody } from '../modules/drawer';
 
 defineOptions({ name: 'SolutionCategoriesPage' });
 
@@ -118,7 +120,9 @@ async function toggle(row: any, checked: any) {
 <template>
   <Page auto-content-height>
     <Drawer :title="title" resizable>
-      <Form />
+      <DrawerBody>
+        <Form />
+      </DrawerBody>
     </Drawer>
     <Grid table-title="行业分类">
       <template #toolbar-actions>

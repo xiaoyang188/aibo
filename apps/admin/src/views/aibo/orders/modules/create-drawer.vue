@@ -6,6 +6,8 @@ import { message } from 'ant-design-vue';
 import { useVbenForm, z } from '#/adapter/form';
 import { createOrder, fetchSales } from '#/api';
 
+import { DrawerBody, DrawerHint, DrawerSection } from '../../modules/drawer';
+
 const CITY_OPTIONS = ['深圳', '广州', '东莞', '佛山', '惠州', '珠海'].map(
   (v) => ({ label: v, value: v }),
 );
@@ -169,9 +171,13 @@ const [Drawer, drawerApi] = useVbenDrawer({
 
 <template>
   <Drawer resizable title="手工建单">
-    <p class="text-muted-foreground mb-4 text-sm">
-      少数场景手工录入。创建后自动关联/新建签约客户，订单状态为「待装机」。
-    </p>
-    <Form />
+    <DrawerBody>
+      <DrawerHint>
+        少数场景手工录入。创建后自动关联/新建签约客户，订单状态为「待装机」。
+      </DrawerHint>
+      <DrawerSection title="订单信息">
+        <Form />
+      </DrawerSection>
+    </DrawerBody>
   </Drawer>
 </template>

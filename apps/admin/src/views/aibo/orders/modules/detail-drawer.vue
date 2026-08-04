@@ -10,7 +10,6 @@ import {
   Descriptions,
   DescriptionsItem,
   Divider,
-  Tag,
   Upload,
   message,
 } from 'ant-design-vue';
@@ -29,6 +28,13 @@ import {
   useProofFormSchema,
   useSalesFormSchema,
 } from '../data';
+import {
+  DrawerBody,
+  DrawerHint,
+  DrawerMeta,
+  DrawerSection,
+  type DrawerMetaItem,
+} from '../../modules/drawer';
 
 const emit = defineEmits<{ success: [] }>();
 
@@ -42,6 +48,21 @@ const proofFile = ref<{ key?: string; url: string; name: string } | null>(
 const title = computed(() =>
   detail.value ? `订单 ${detail.value.code}` : '订单详情',
 );
+
+const metaItems = computed<DrawerMetaItem[]>(() => {
+  const d = detail.value;
+  if (!d) return [];
+  return [
+    {
+      label: '状态',
+      value: d.statusLabel,
+      tag: true,
+      color: ORDER_STATUS_COLOR[d.status] || 'default',
+    },
+    { label: '客户', value: d.customerName || '—' },
+    { label: '设备', value: d.deviceSummary || '—', span: 2 },
+  ];
+});
 
 const canProof = computed(
   () => detail.value?.status === 'pending_install',
@@ -202,76 +223,73 @@ async function handleCancel() {
 
 <template>
   <Drawer :title="title" resizable confirm-text="关闭" :show-cancel-button="false">
-    <div v-if="detail" class="flex flex-col gap-5 pb-4">
-      <div class="flex flex-wrap items-center gap-2">
-        <Tag :color="ORDER_STATUS_COLOR[detail.status] || 'default'">
-          {{ detail.statusLabel }}
-        </Tag>
-        <span class="text-muted-foreground text-sm">
-          {{ detail.customerName }} · {{ detail.deviceSummary }}
-        </span>
-      </div>
+    <DrawerBody v-if="detail" gap="6">
+      <DrawerMeta :items="metaItems" />
 
-      <Descriptions :column="2" bordered size="small" title="订单来源">
-        <DescriptionsItem label="创建方式">
-          {{ detail.createSourceLabel || '—' }}
-        </DescriptionsItem>
-        <DescriptionsItem label="来源线索">
-          <span class="font-mono">{{ detail.leadCode || '—' }}</span>
-        </DescriptionsItem>
-        <DescriptionsItem label="签约日">
-          {{
-            detail.signedAt ? String(detail.signedAt).slice(0, 10) : '—'
-          }}
-        </DescriptionsItem>
-        <DescriptionsItem label="合同编号">
-          {{ detail.contractNo || '—' }}
-        </DescriptionsItem>
-      </Descriptions>
+      <DrawerSection title="订单来源">
+        <Descriptions :column="2" bordered size="small">
+          <DescriptionsItem label="创建方式">
+            {{ detail.createSourceLabel || '—' }}
+          </DescriptionsItem>
+          <DescriptionsItem label="来源线索">
+            <span class="font-mono">{{ detail.leadCode || '—' }}</span>
+          </DescriptionsItem>
+          <DescriptionsItem label="签约日">
+            {{
+              detail.signedAt ? String(detail.signedAt).slice(0, 10) : '—'
+            }}
+          </DescriptionsItem>
+          <DescriptionsItem label="合同编号">
+            {{ detail.contractNo || '—' }}
+          </DescriptionsItem>
+        </Descriptions>
+      </DrawerSection>
 
-      <Descriptions :column="2" bordered size="small" title="客户与设备">
-        <DescriptionsItem label="客户">
-          {{ detail.customerName }}
-        </DescriptionsItem>
-        <DescriptionsItem label="联系人">
-          {{ detail.customerContactName || '—' }}
-          <span v-if="detail.customerPhone">
-            · {{ detail.customerPhone }}
-          </span>
-        </DescriptionsItem>
-        <DescriptionsItem label="城市">
-          {{ detail.customerCity || '—' }}
-        </DescriptionsItem>
-        <DescriptionsItem label="设备">
-          {{ detail.deviceSummary }}
-        </DescriptionsItem>
-        <DescriptionsItem label="月租">
-          <span v-if="detail.monthlyRent != null" class="tabular-nums">
-            ¥{{ detail.monthlyRent }}/月
-          </span>
-          <span v-else>—</span>
-        </DescriptionsItem>
-        <DescriptionsItem label="租期">
-          {{ detail.leaseMonths ? `${detail.leaseMonths} 个月` : '—' }}
-        </DescriptionsItem>
-      </Descriptions>
+      <DrawerSection title="客户与设备">
+        <Descriptions :column="2" bordered size="small">
+          <DescriptionsItem label="客户">
+            {{ detail.customerName }}
+          </DescriptionsItem>
+          <DescriptionsItem label="联系人">
+            {{ detail.customerContactName || '—' }}
+            <span v-if="detail.customerPhone">
+              · {{ detail.customerPhone }}
+            </span>
+          </DescriptionsItem>
+          <DescriptionsItem label="城市">
+            {{ detail.customerCity || '—' }}
+          </DescriptionsItem>
+          <DescriptionsItem label="设备">
+            {{ detail.deviceSummary }}
+          </DescriptionsItem>
+          <DescriptionsItem label="月租">
+            <span v-if="detail.monthlyRent != null" class="tabular-nums">
+              ¥{{ detail.monthlyRent }}/月
+            </span>
+            <span v-else>—</span>
+          </DescriptionsItem>
+          <DescriptionsItem label="租期">
+            {{ detail.leaseMonths ? `${detail.leaseMonths} 个月` : '—' }}
+          </DescriptionsItem>
+        </Descriptions>
+        <div v-if="detail.contractUrl" class="mt-3">
+          <a
+            :href="detail.contractUrl"
+            class="text-primary text-sm"
+            target="_blank"
+            rel="noreferrer"
+          >
+            查看合同文件
+          </a>
+        </div>
+      </DrawerSection>
 
-      <div v-if="detail.contractUrl">
-        <a
-          :href="detail.contractUrl"
-          class="text-primary text-sm"
-          target="_blank"
-          rel="noreferrer"
-        >
-          查看合同文件
-        </a>
-      </div>
+      <Divider class="!my-0" />
 
-      <div>
-        <Divider class="!my-1">关联商务</Divider>
-        <p class="text-muted-foreground mb-3 text-xs">
+      <DrawerSection title="关联商务">
+        <DrawerHint class="mb-3 !text-xs">
           商务人员须先在「商务列表」录入，此处选择关联到本订单。
-        </p>
+        </DrawerHint>
         <SalesForm />
         <div v-if="canBindSales" class="mt-3">
           <Button :loading="submitting" type="primary" @click="handleBindSales">
@@ -281,11 +299,9 @@ async function handleCancel() {
         <div v-else class="text-muted-foreground mt-2 text-xs">
           当前商务：{{ detail.salesName || '—' }}
         </div>
-      </div>
+      </DrawerSection>
 
-      <div>
-        <Divider class="!my-1">装机凭证</Divider>
-
+      <DrawerSection title="装机凭证">
         <template v-if="detail.status === 'fulfilling' || detail.status === 'done'">
           <Descriptions :column="2" bordered size="small">
             <DescriptionsItem label="装机数量">
@@ -312,9 +328,9 @@ async function handleCancel() {
         </template>
 
         <template v-else-if="canProof">
-          <p class="text-muted-foreground mb-3 text-xs leading-relaxed">
+          <DrawerHint class="mb-3 !text-xs">
             上传装机凭证后，订单变为「已装机」，用户可在「我的订单」查看凭证。
-          </p>
+          </DrawerHint>
           <ProofForm />
           <div class="mt-3">
             <Upload
@@ -350,16 +366,16 @@ async function handleCancel() {
         <template v-else>
           <p class="text-muted-foreground text-xs">当前状态不可上传装机凭证。</p>
         </template>
-      </div>
+      </DrawerSection>
 
       <div
         v-if="detail.status === 'pending_install' || detail.status === 'fulfilling'"
-        class="border-border border-t pt-3"
+        class="border-border border-t pt-1"
       >
         <Button :loading="submitting" danger @click="handleCancel">
           取消订单
         </Button>
       </div>
-    </div>
+    </DrawerBody>
   </Drawer>
 </template>

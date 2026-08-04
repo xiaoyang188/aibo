@@ -16,6 +16,8 @@ import {
   setCmsPageStatus,
 } from '#/api';
 
+import { DrawerBody, DrawerSection } from '../modules/drawer';
+
 defineOptions({ name: 'CmsPagesPage' });
 
 const editing = ref<any>();
@@ -147,7 +149,11 @@ const [Grid, gridApi] = useVbenVxeGrid({
 <template>
   <Page auto-content-height>
     <Drawer :title="title" resizable>
-      <Form />
+      <DrawerBody>
+        <DrawerSection title="单页内容">
+          <Form />
+        </DrawerSection>
+      </DrawerBody>
     </Drawer>
     <Grid table-title="单页管理">
       <template #toolbar-actions>

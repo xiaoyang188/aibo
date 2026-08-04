@@ -13,6 +13,7 @@ import { useVbenForm } from '#/adapter/form';
 import { createDevice, fetchDevice, updateDevice } from '#/api';
 
 import { useFormSchema } from '../data';
+import { DrawerBody, DrawerSection } from '../../modules/drawer';
 
 const emit = defineEmits<{ success: [] }>();
 
@@ -161,6 +162,10 @@ const [Drawer, drawerApi] = useVbenDrawer({
 
 <template>
   <Drawer :title="getTitle" resizable>
-    <Form />
+    <DrawerBody>
+      <DrawerSection title="基本信息">
+        <Form />
+      </DrawerSection>
+    </DrawerBody>
   </Drawer>
 </template>

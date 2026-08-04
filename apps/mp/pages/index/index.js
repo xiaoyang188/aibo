@@ -3,11 +3,19 @@ const { getAccessToken, getCachedUser, clearTokens } = require('../../utils/auth
 const { absUrl } = require('../../utils/url');
 const { computeNavMetrics } = require('../../utils/nav');
 const { waitMinLoading } = require('../../utils/loading');
-const { getStoredCity, locateByGetLocation, chooseCityByMap } = require('../../utils/city');
+const {
+  getStoredCity,
+  cityQueryValue,
+  locateByGetLocation,
+  chooseCityByMap,
+  shouldShowCityTip,
+  dismissCityTip,
+} = require('../../utils/city');
 
 Page({
   data: {
-    city: '深圳',
+    city: '全国',
+    cityTip: false,
     keyword: '',
     banners: [],
     solutions: [],
@@ -23,18 +31,25 @@ Page({
   },
 
   onLoad() {
-    this.setData({ ...computeNavMetrics(), city: getStoredCity() });
+    this.setData({
+      ...computeNavMetrics(),
+      city: getStoredCity(),
+      cityTip: shouldShowCityTip(),
+    });
     this.bootstrapLocation();
   },
 
   onShow() {
     const city = getStoredCity();
-    if (city !== this.data.city) this.setData({ city });
+    const tip = shouldShowCityTip();
+    if (city !== this.data.city || tip !== this.data.cityTip) {
+      this.setData({ city, cityTip: tip });
+    }
     this.refreshProfile();
     this.loadHome();
   },
 
-  /** 进入首页用内置 getLocation 拿坐标；城市名来自上次地图选点或默认 */
+  /** 进入首页用内置 getLocation 拿坐标；城市名来自上次地图选点或默认全国 */
   bootstrapLocation() {
     locateByGetLocation().then((res) => {
       if (res && res.city && res.city !== this.data.city) {
@@ -72,10 +87,11 @@ Page({
     const startedAt = Date.now();
     const city = getStoredCity();
     this.setData({ loading: true, city });
-    const cityQs = city ? `&city=${encodeURIComponent(city)}` : '';
+    const cityFilter = cityQueryValue(city);
+    const cityQs = cityFilter ? `&city=${encodeURIComponent(cityFilter)}` : '';
     try {
       const [ads, sols, devices, site] = await Promise.all([
-        request({ path: '/v1/web/ads?slot=home_banner' }).catch(() => ({ list: [] })),
+        request({ path: '/v1/web/ads?slot=mp_home_banner' }).catch(() => ({ list: [] })),
         request({ path: '/v1/web/solutions?page=1&pageSize=3' }).catch(() => ({ list: [] })),
         request({ path: `/v1/mp/devices?page=1&pageSize=5${cityQs}` }).catch(() => ({
           list: [],
@@ -122,9 +138,11 @@ Page({
 
   /** 点击左上角：微信内置地图选点 chooseLocation */
   async onCity() {
+    dismissCityTip();
+    this.setData({ cityTip: false });
     try {
       const city = await chooseCityByMap();
-      this.setData({ city });
+      this.setData({ city, cityTip: false });
       this.loadHome();
     } catch (e) {
       /* 用户取消 */

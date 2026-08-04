@@ -115,6 +115,26 @@ export class LeadController {
     return ok(data, this.ctx.requestId);
   }
 
+  @Get('/export')
+  async exportCsv(
+    @Query('source') source?: string,
+    @Query('followStatus') followStatus?: string,
+    @Query('keyword') keyword?: string
+  ) {
+    const csv = await this.leadService.exportCsv({
+      source,
+      followStatus,
+      keyword,
+    });
+    const stamp = new Date().toISOString().slice(0, 10);
+    this.ctx.set('Content-Type', 'text/csv; charset=utf-8');
+    this.ctx.set(
+      'Content-Disposition',
+      `attachment; filename="leads-${stamp}.csv"`
+    );
+    this.ctx.body = Buffer.from(csv, 'utf8');
+  }
+
   @Get('/:id')
   async detail(@Param('id') id: string) {
     const item = await this.leadService.getById(id);

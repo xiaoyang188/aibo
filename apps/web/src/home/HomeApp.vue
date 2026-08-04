@@ -5,7 +5,6 @@ import SiteFooter from '@/shared/SiteFooter.vue';
 import {
   fetchAds,
   fetchHomeConfig,
-  fetchSolutionCategories,
   fetchSolutions,
   fetchSiteConfig,
   type AdItem,
@@ -14,92 +13,22 @@ import {
   type AboutStat,
 } from '@/shared/api';
 
+const PLACEHOLDER_IMG = '/assets/quexingtu.png';
+
 const DEFAULT_STRENGTH_STATS: AboutStat[] = [
   { value: '3,000+', label: '服务企业' },
   { value: '50,000+', label: '在租设备' },
   { value: '99.2%', label: '客户满意度' },
 ];
 
+/** 无 CMS 广告时仅保留一条缺省 Banner，避免满屏 mock */
 const FALLBACK_BANNERS: AdItem[] = [
   {
     id: 'fb1',
     title: '免押金租赁·即租即用',
     slot: 'home_banner',
-    imageUrl: '/assets/mock/hero-banner-01.png',
+    imageUrl: PLACEHOLDER_IMG,
     linkUrl: '/consult.html',
-  },
-  {
-    id: 'fb2',
-    title: '笔记本免押租赁',
-    slot: 'home_banner',
-    imageUrl: '/assets/mock/hero-banner-02.png',
-    linkUrl: '/consult.html',
-  },
-  {
-    id: 'fb3',
-    title: '打印机免押租赁',
-    slot: 'home_banner',
-    imageUrl: '/assets/mock/hero-banner-03.png',
-    linkUrl: '/consult.html',
-  },
-  {
-    id: 'fb4',
-    title: '台式机整机租赁',
-    slot: 'home_banner',
-    imageUrl: '/assets/mock/hero-banner-04.png',
-    linkUrl: '/consult.html',
-  },
-];
-
-const FALLBACK_PROMO: AdItem[] = [
-  {
-    id: 'p1',
-    title: '办公 · 耗材租赁',
-    slot: 'promo_banner',
-    imageUrl: '/assets/mock/dual-office.jpg',
-    linkUrl: '/consult.html',
-  },
-  {
-    id: 'p2',
-    title: '标签云打印',
-    slot: 'promo_banner',
-    imageUrl: '/assets/mock/dual-label.jpg',
-    linkUrl: '/consult.html',
-  },
-];
-
-const PRODUCT_IMGS = [
-  '/assets/mock/product-printer-1.jpg',
-  '/assets/mock/product-printer-2.jpg',
-  '/assets/mock/printer-desktop.jpg',
-  '/assets/mock/product-laptop.jpg',
-  '/assets/mock/product-scanner.jpg',
-  '/assets/mock/pos-terminal.jpg',
-  '/assets/mock/hero-printer.jpg',
-  '/assets/mock/dual-label.jpg',
-];
-
-const FALLBACK_MAP: AdItem[] = [
-  {
-    id: 'map1',
-    title: '全国仓储与交付网络',
-    slot: 'map_banner',
-    imageUrl: '/assets/mock/map-banner-01.png',
-    linkUrl: '/about.html',
-  },
-  {
-    id: 'map2',
-    title: '全球服务与支持网点',
-    slot: 'map_banner',
-    imageUrl: '/assets/mock/map-banner-02.png',
-    linkUrl: '/about.html',
-  },
-  {
-    id: 'map3',
-    title: '金牌服务 · 全时保障',
-    slot: 'map_banner',
-    imageUrl: '/assets/mock/map-banner-03.png',
-    linkUrl: '/about.html',
   },
 ];
 
@@ -133,10 +62,11 @@ const promoAds = ref<AdItem[]>([]);
 const mediaAd = ref<AdItem | null>(null);
 const strengthAd = ref<AdItem | null>(null);
 const mapAds = ref<AdItem[]>([]);
-const categories = ref<{ id: string; name: string }[]>([]);
 const solutions = ref<SolutionItem[]>([]);
-const activeCat = ref('');
 const slide = ref(0);
+/** 含首尾克隆的轨道下标；真实页对应 1..n */
+const railIndex = ref(0);
+const railAnimating = ref(false);
 const mapSlide = ref(0);
 const loading = ref(true);
 const error = ref('');
@@ -144,17 +74,131 @@ let timer: ReturnType<typeof setInterval> | null = null;
 let mapTimer: ReturnType<typeof setInterval> | null = null;
 
 const dualAds = computed(() =>
-  promoAds.value.length >= 2 ? promoAds.value.slice(0, 2) : FALLBACK_PROMO
+  promoAds.value.length >= 2 ? promoAds.value.slice(0, 2) : [],
 );
 
-const filteredSolutions = computed(() => {
-  if (!activeCat.value) return solutions.value.slice(0, 8);
-  return solutions.value.filter((s) => s.categoryId === activeCat.value).slice(0, 8);
+const homeSolutions = computed(() => solutions.value.slice(0, 8));
+
+/** 首尾各克隆一张，实现单向无缝循环 */
+const railBanners = computed(() => {
+  const list = banners.value;
+  if (list.length < 2) return list.map((ad, i) => ({ ad, key: `solo-${ad.id}-${i}` }));
+  const last = list[list.length - 1];
+  const first = list[0];
+  return [
+    { ad: last, key: `clone-head-${last.id}` },
+    ...list.map((ad, i) => ({ ad, key: `real-${ad.id}-${i}` })),
+    { ad: first, key: `clone-tail-${first.id}` },
+  ];
 });
 
-function productImg(i: number, coverUrl?: string | null) {
-  if (coverUrl) return coverUrl;
-  return PRODUCT_IMGS[i % PRODUCT_IMGS.length];
+const railStyle = computed(() => ({
+  transform: `translate3d(-${railIndex.value * 100}%, 0, 0)`,
+}));
+
+function syncRailToSlide(animate: boolean) {
+  const n = banners.value.length;
+  if (n < 2) {
+    railIndex.value = 0;
+    railAnimating.value = false;
+    return;
+  }
+  railAnimating.value = animate;
+  railIndex.value = slide.value + 1;
+}
+
+function finishRailLoop() {
+  const n = banners.value.length;
+  if (n < 2) return;
+  if (railIndex.value === n + 1) {
+    railAnimating.value = false;
+    railIndex.value = 1;
+    slide.value = 0;
+    return;
+  }
+  if (railIndex.value === 0) {
+    railAnimating.value = false;
+    railIndex.value = n;
+    slide.value = n - 1;
+  } else {
+    railAnimating.value = false;
+  }
+}
+
+function onRailTransitionEnd(e: TransitionEvent) {
+  if (e.target !== e.currentTarget) return;
+  if (e.propertyName && e.propertyName !== 'transform') return;
+  finishRailLoop();
+}
+
+function goSlide(i: number) {
+  const n = banners.value.length;
+  if (n < 2 || railAnimating.value) return;
+  const next = ((i % n) + n) % n;
+  if (next === slide.value) return;
+  slide.value = next;
+  railAnimating.value = true;
+  railIndex.value = next + 1;
+}
+
+function prevSlide() {
+  const n = banners.value.length;
+  if (n < 2 || railAnimating.value) return;
+  if (slide.value === 0) {
+    slide.value = n - 1;
+    railAnimating.value = true;
+    railIndex.value = 0;
+  } else {
+    slide.value -= 1;
+    syncRailToSlide(true);
+  }
+  restartAutoplay();
+}
+
+function nextSlide(fromAuto = false) {
+  const n = banners.value.length;
+  if (n < 2 || railAnimating.value) return;
+  if (slide.value === n - 1) {
+    slide.value = 0;
+    railAnimating.value = true;
+    railIndex.value = n + 1;
+  } else {
+    slide.value += 1;
+    syncRailToSlide(true);
+  }
+  if (!fromAuto) restartAutoplay();
+}
+
+function onBannerImgError(e: Event) {
+  const el = e.target as HTMLImageElement | null;
+  if (!el) return;
+  if (el.dataset.fallback === '1') return;
+  el.dataset.fallback = '1';
+  el.src = PLACEHOLDER_IMG;
+}
+
+function restartAutoplay() {
+  if (timer) clearInterval(timer);
+  if (banners.value.length > 1) {
+    timer = setInterval(() => {
+      nextSlide(true);
+    }, 4500);
+  }
+}
+
+function resetHeroRail() {
+  slide.value = 0;
+  if (banners.value.length < 2) {
+    railIndex.value = 0;
+    railAnimating.value = false;
+    return;
+  }
+  railAnimating.value = false;
+  railIndex.value = 1;
+}
+
+function productImg(_i: number, coverUrl?: string | null) {
+  return coverUrl || PLACEHOLDER_IMG;
 }
 
 function playMedia(ad: AdItem | null | undefined) {
@@ -180,31 +224,6 @@ function dualStyle(ad: AdItem) {
   return {
     backgroundImage: `linear-gradient(120deg, rgba(20,24,32,.72) 0%, rgba(20,24,32,.28) 55%, transparent 100%), url(${url})`,
   };
-}
-
-function goSlide(i: number) {
-  const n = banners.value.length;
-  if (n < 2) return;
-  slide.value = ((i % n) + n) % n;
-}
-
-function prevSlide() {
-  goSlide(slide.value - 1);
-  restartAutoplay();
-}
-
-function nextSlide() {
-  goSlide(slide.value + 1);
-  restartAutoplay();
-}
-
-function restartAutoplay() {
-  if (timer) clearInterval(timer);
-  if (banners.value.length > 1) {
-    timer = setInterval(() => {
-      slide.value = (slide.value + 1) % banners.value.length;
-    }, 4500);
-  }
 }
 
 function goMapSlide(i: number) {
@@ -234,7 +253,7 @@ function restartMapAutoplay() {
 
 onMounted(async () => {
   try {
-    const [site, home, ads, promo, media, strength, map, cats, sols] =
+    const [site, home, ads, promo, media, strength, map, sols] =
       await Promise.all([
         fetchSiteConfig(),
         fetchHomeConfig(),
@@ -243,7 +262,6 @@ onMounted(async () => {
         fetchAds('media_banner'),
         fetchAds('strength_banner'),
         fetchAds('map_banner'),
-        fetchSolutionCategories(),
         fetchSolutions({ pageSize: 8 }),
       ]);
     siteHotline.value = site.bizHotline || siteHotline.value;
@@ -257,39 +275,35 @@ onMounted(async () => {
     advantages.value = (home.advantages || []).slice(0, 4);
     banners.value =
       ads.length && ads.some((a) => a.imageUrl)
-        ? ads
+        ? ads.map((a) => ({
+            ...a,
+            imageUrl: a.imageUrl || PLACEHOLDER_IMG,
+          }))
         : ads.length
-          ? ads.map((a, i) => ({
+          ? ads.map((a) => ({
               ...a,
-              imageUrl: a.imageUrl || FALLBACK_BANNERS[i % FALLBACK_BANNERS.length].imageUrl,
+              imageUrl: a.imageUrl || PLACEHOLDER_IMG,
             }))
           : FALLBACK_BANNERS;
-    promoAds.value = promo.length ? promo : FALLBACK_PROMO;
-    mediaAd.value = media[0] || {
-      id: 'm1',
-      title: '服务网络 · 覆盖全国',
-      slot: 'media_banner',
-      imageUrl: '/assets/mock/warehouse.jpg',
-      linkUrl: '/about.html',
-    };
-    strengthAd.value = strength[0] || {
-      id: 's1',
-      title: '企业实力',
-      slot: 'strength_banner',
-      imageUrl: '/assets/mock/building.jpg',
-      linkUrl: '/about.html',
-    };
+    promoAds.value = promo.length ? promo : [];
+    mediaAd.value = media[0] || null;
+    strengthAd.value = strength[0] || null;
     mapAds.value =
-      map.length && map.some((a) => a.imageUrl) ? map : FALLBACK_MAP;
-    categories.value = cats;
+      map.length && map.some((a) => a.imageUrl)
+        ? map.map((a) => ({ ...a, imageUrl: a.imageUrl || PLACEHOLDER_IMG }))
+        : [];
     solutions.value = sols.list || [];
+    resetHeroRail();
     restartAutoplay();
     restartMapAutoplay();
   } catch (e: any) {
     error.value = e?.message || '加载失败';
     banners.value = FALLBACK_BANNERS;
-    promoAds.value = FALLBACK_PROMO;
-    mapAds.value = FALLBACK_MAP;
+    promoAds.value = [];
+    mediaAd.value = null;
+    strengthAd.value = null;
+    mapAds.value = [];
+    resetHeroRail();
   } finally {
     loading.value = false;
   }
@@ -312,21 +326,28 @@ onUnmounted(() => {
     <!-- 1. Hero Banner -->
     <section class="ref-hero" aria-label="首页 Banner 轮播">
       <div class="ref-hero-track">
-        <a
-          v-for="(ad, i) in banners"
-          :key="ad.id"
-          class="hero-slide"
-          :class="{ active: i === slide }"
-          :href="ad.linkUrl || '/consult.html'"
+        <div
+          class="ref-hero-rail"
+          :class="{ 'ref-hero-rail--animating': railAnimating }"
+          :style="railStyle"
+          @transitionend="onRailTransitionEnd"
         >
-          <img
-            class="ref-hero-img"
-            :src="ad.imageUrl || '/assets/mock/hero-banner-01.png'"
-            width="1920"
-            height="600"
-            :alt="ad.title"
-          />
-        </a>
+          <a
+            v-for="(item, i) in railBanners"
+            :key="item.key"
+            class="ref-hero-slide"
+            :href="item.ad.linkUrl || '/consult.html'"
+          >
+            <img
+              class="ref-hero-img"
+              :src="item.ad.imageUrl || PLACEHOLDER_IMG"
+              width="1920"
+              height="600"
+              :alt="item.ad.title"
+              @error="onBannerImgError($event)"
+            />
+          </a>
+        </div>
         <template v-if="banners.length > 1">
           <button
             type="button"
@@ -403,7 +424,7 @@ onUnmounted(() => {
     </section>
 
     <!-- 3. 双栏专题 -->
-    <section class="ref-dual">
+    <section v-if="dualAds.length" class="ref-dual">
       <div class="container">
         <div class="ref-dual-grid">
           <a
@@ -414,30 +435,13 @@ onUnmounted(() => {
             :class="i === 0 ? 'ref-dual-card--office' : 'ref-dual-card--buy'"
             :style="dualStyle(ad)"
           >
-            <!-- 文案/按钮暂隐，仅保留封面图 -->
-            <!--
-            <div class="ref-dual-copy">
-              <h3>{{ ad.title }}</h3>
-              <p>
-                {{
-                  i === 0
-                    ? '打印设备按印量结算，含耗材配送与上门维护'
-                    : '企业批量采购与租赁灵活组合，降低一次性投入'
-                }}
-              </p>
-              <div class="ref-dual-actions">
-                <span class="ref-dual-btn">立即体验</span>
-                <span class="ref-dual-btn ref-dual-btn--ghost">了解更多</span>
-              </div>
-            </div>
-            -->
           </a>
         </div>
       </div>
     </section>
 
     <!-- 4. 视频 / 仓配封面 -->
-    <section class="ref-media">
+    <section v-if="mediaAd || strengthAd" class="ref-media">
       <div class="container">
         <div
           class="ref-media-card ref-media-card--network"
@@ -522,32 +526,12 @@ onUnmounted(() => {
           <h2>全场景行业解决方案</h2>
           <p>覆盖智慧教育、企业办公等多行业场景</p>
         </div>
-        <div class="ref-solutions-tabs" role="tablist" aria-label="方案分类">
-          <button
-            type="button"
-            class="ref-sol-tab"
-            :class="{ active: !activeCat }"
-            @click="activeCat = ''"
-          >
-            全部
-          </button>
-          <button
-            v-for="c in categories"
-            :key="c.id"
-            type="button"
-            class="ref-sol-tab"
-            :class="{ active: activeCat === c.id }"
-            @click="activeCat = c.id"
-          >
-            {{ c.name }}
-          </button>
-        </div>
         <div v-if="loading" class="container" style="padding: 24px 0; color: #999">
           加载中…
         </div>
         <div v-else class="ref-solutions-grid">
           <a
-            v-for="(s, i) in filteredSolutions"
+            v-for="(s, i) in homeSolutions"
             :key="s.id"
             class="ref-sol-card"
             :href="`/solution.html?id=${encodeURIComponent(s.id)}`"
@@ -574,7 +558,7 @@ onUnmounted(() => {
     </section>
 
     <!-- 7. 底部地图 / 服务网络轮播广告位（居中安全区，非全屏） -->
-    <section class="ref-map" aria-label="服务网络广告轮播">
+    <section v-if="mapAds.length" class="ref-map" aria-label="服务网络广告轮播">
       <div class="container">
         <div class="ref-map-frame">
           <div class="ref-map-track">
@@ -587,7 +571,7 @@ onUnmounted(() => {
             >
               <img
                 class="ref-map-img"
-                :src="ad.imageUrl || '/assets/mock/map-banner-01.png'"
+                :src="ad.imageUrl || PLACEHOLDER_IMG"
                 width="1600"
                 height="400"
                 :alt="ad.title"

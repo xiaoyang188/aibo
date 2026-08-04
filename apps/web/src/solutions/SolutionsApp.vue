@@ -10,16 +10,7 @@ import {
   type SolutionItem,
 } from '@/shared/api';
 
-const PRODUCT_IMGS = [
-  '/assets/mock/product-printer-1.jpg',
-  '/assets/mock/product-printer-2.jpg',
-  '/assets/mock/printer-desktop.jpg',
-  '/assets/mock/product-laptop.jpg',
-  '/assets/mock/product-scanner.jpg',
-  '/assets/mock/pos-terminal.jpg',
-  '/assets/mock/hero-printer.jpg',
-  '/assets/mock/dual-label.jpg',
-];
+const PRODUCT_PLACEHOLDER = '/assets/quexingtu.png';
 
 const PAGE_SIZE = 8;
 
@@ -63,9 +54,8 @@ const pageNumbers = computed(() => {
   return pages;
 });
 
-function productImg(i: number, coverUrl?: string | null) {
-  if (coverUrl) return coverUrl;
-  return PRODUCT_IMGS[i % PRODUCT_IMGS.length];
+function productImg(_i: number, coverUrl?: string | null) {
+  return coverUrl || PRODUCT_PLACEHOLDER;
 }
 
 function syncUrl() {
@@ -182,7 +172,11 @@ onMounted(async () => {
 
     <div class="ref-page-hero">
       <div class="container">
-        <div class="breadcrumb"><a href="/">首页</a> / 行业方案</div>
+        <nav class="breadcrumb" aria-label="面包屑">
+          <a href="/">首页</a>
+          <span class="breadcrumb-sep" aria-hidden="true">/</span>
+          <span class="breadcrumb-current">行业方案</span>
+        </nav>
         <h1>全场景行业解决方案</h1>
         <p>按行业场景配置设备与服务组合，降低固定资产投入，覆盖智慧教育、企业办公等多行业。</p>
       </div>

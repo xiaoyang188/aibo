@@ -1,5 +1,5 @@
--- 设备结构化参数（小程序详情参数表）
--- mysql -h 127.0.0.1 -u aibo -p --default-character-set=utf8mb4 aibo < server/sql/024_device_specs.sql
+-- 已废弃：设备参数请执行 025_device_specs.sql
+-- 本文件与 025 内容重复，保留文件名以免旧文档断链。
+-- mysql ... < server/sql/025_device_specs.sql
 
-ALTER TABLE device
-  ADD COLUMN specs_json JSON NULL COMMENT '参数 [{label,value}]' AFTER detail_html;
+SELECT 'SKIP: use server/sql/025_device_specs.sql for device.specs_json' AS notice;

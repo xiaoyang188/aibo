@@ -7,4 +7,11 @@
 | `mindmaps/` | 功能思维导图（`.mm` / `.xmind`） |
 | `brief/` | 产品 brief、PPT 原稿（`*.pptx` 不进 Git，仅本地） |
 
+## 产品边界（首发）
+
+- **官网**：品牌展示、行业方案、合作咨询留资。不做短租设备列表/详情（原型中的设备页不进生产）。
+- **微信小程序**：设备浏览、清单、留资、订单、站内信等租赁闭环。
+- **运营后台**：留资跟进、订单、设备/内容 CMS、广告位（官网 / 小程序分端）。
+
 三方账号、密钥台账见 [`ops/accounts/`](../../ops/accounts/README.md)（敏感信息不进 Git）。
+官网内容配齐清单见 [`ops/web-content-checklist.md`](../../ops/web-content-checklist.md)。

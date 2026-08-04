@@ -64,9 +64,12 @@ export async function saveHomeConfig(payload: HomeConfig) {
   return requestClient.put<HomeConfig>('/v1/admin/settings/home', payload);
 }
 
+export type AdChannel = 'web' | 'mp';
+
 export interface AdSlotItem {
   label: string;
   value: string;
+  channel: AdChannel;
   builtin?: boolean;
 }
 

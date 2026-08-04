@@ -5,12 +5,16 @@
     style="height: {{navBarHeight}}px; padding-right: {{capsulePadRight}}px;"
   >
     <view
-      class="nav-loc"
+      class="nav-loc {{cityTip ? 'nav-loc--hint' : ''}}"
       style="height: {{menuHeight}}px;"
       bindtap="onCity"
     >
       <view class="nav-loc-pin" />
       <text class="nav-loc-text">{{ city }}</text>
+      <text class="nav-loc-chevron">▾</text>
+      <view wx:if="{{cityTip}}" class="nav-loc-tip" catchtap="onCity">
+        <text>点这里选城市</text>
+      </view>
     </view>
     <view class="nav-brand" style="height: {{menuHeight}}px;">
       <text class="nav-brand-en">Robor</text>

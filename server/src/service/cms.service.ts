@@ -2,6 +2,7 @@ import { Provide, Inject } from '@midwayjs/core';
 import { RowDataPacket } from 'mysql2';
 import { MysqlService } from './mysql.service';
 import { SettingService } from './setting.service';
+import { UploadService } from './upload.service';
 import { BizError } from '../common/biz-error';
 import { ErrorCode } from '../common/error-codes';
 import { newId } from '../common/crypto';
@@ -15,6 +16,9 @@ export class CmsService {
 
   @Inject()
   settingService: SettingService;
+
+  @Inject()
+  uploadService: UploadService;
 
   // —— 行业分类 ——
   async listSolutionCategories() {
@@ -137,12 +141,28 @@ export class CmsService {
   // —— 广告 ——
   async listAds(query: Dict) {
     const slotLabels = await this.settingService.getAdSlotLabelMap();
+    let extra: { sql: string; params: any[] } | undefined;
+    if (query.slot) {
+      extra = { sql: 'slot = ?', params: [query.slot] };
+    } else if (query.channel === 'web' || query.channel === 'mp') {
+      const { slots } = await this.settingService.getAdSlots();
+      const values = slots
+        .filter((s) => s.channel === query.channel)
+        .map((s) => s.value);
+      if (!values.length) {
+        return { list: [], total: 0, page: 1, pageSize: 20 };
+      }
+      extra = {
+        sql: `slot IN (${values.map(() => '?').join(',')})`,
+        params: values,
+      };
+    }
     return this.paged(
       'ad_item',
       query,
       ['title'],
       (r) => this.mapAd(r, slotLabels),
-      query.slot ? { sql: 'slot = ?', params: [query.slot] } : undefined
+      extra
     );
   }
 
@@ -433,7 +453,7 @@ export class CmsService {
       });
     }
     return {
-      list: rows.map(mapper),
+      list: await Promise.all(rows.map((r) => Promise.resolve(mapper(r)))),
       total,
       page,
       pageSize,
@@ -450,7 +470,7 @@ export class CmsService {
       [id]
     );
     if (!rows.length) throw new BizError(ErrorCode.NOT_FOUND, '记录不存在');
-    return mapper(rows[0]);
+    return Promise.resolve(mapper(rows[0]));
   }
 
   private mapCategory(r: RowDataPacket) {
@@ -466,7 +486,7 @@ export class CmsService {
     };
   }
 
-  private mapSolution(r: RowDataPacket) {
+  private async mapSolution(r: RowDataPacket) {
     return {
       id: r.id,
       title: r.title,
@@ -474,7 +494,7 @@ export class CmsService {
       categoryName: r.category_name || '',
       summary: r.summary,
       content: r.content,
-      coverUrl: r.cover_url || null,
+      coverUrl: await this.uploadService.resolveUrl(r.cover_key, r.cover_url),
       coverKey: r.cover_key || null,
       status: r.status,
       createdAt: r.created_at,
@@ -482,13 +502,13 @@ export class CmsService {
     };
   }
 
-  private mapAd(r: RowDataPacket, slotLabels: Record<string, string> = {}) {
+  private async mapAd(r: RowDataPacket, slotLabels: Record<string, string> = {}) {
     return {
       id: r.id,
       title: r.title,
       slot: r.slot,
       slotLabel: slotLabels[r.slot] || r.slot,
-      imageUrl: r.image_url,
+      imageUrl: await this.uploadService.resolveUrl(r.image_key, r.image_url),
       imageKey: r.image_key,
       linkUrl: r.link_url,
       videoUrl: r.video_url || null,

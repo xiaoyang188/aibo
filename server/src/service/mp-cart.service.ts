@@ -1,6 +1,7 @@
 import { Provide, Inject } from '@midwayjs/core';
 import { RowDataPacket } from 'mysql2';
 import { MysqlService } from './mysql.service';
+import { UploadService } from './upload.service';
 import { BizError } from '../common/biz-error';
 import { ErrorCode } from '../common/error-codes';
 import { newId } from '../common/crypto';
@@ -20,10 +21,13 @@ export class MpCartService {
   @Inject()
   mysqlService: MysqlService;
 
+  @Inject()
+  uploadService: UploadService;
+
   async list(userId: string): Promise<{ list: MpCartItemView[] }> {
     const rows = await this.mysqlService.query<RowDataPacket[]>(
       `SELECT c.device_id AS id, c.qty, c.checked,
-              d.name, d.monthly_rent, d.cover_url, d.status,
+              d.name, d.monthly_rent, d.cover_url, d.cover_key, d.status,
               cat.name AS category_name
        FROM mp_cart_item c
        INNER JOIN device d ON d.id = c.device_id
@@ -40,9 +44,11 @@ export class MpCartService {
     }
 
     return {
-      list: rows
-        .filter((r) => Number(r.status) === 1)
-        .map((r) => this.toView(r)),
+      list: await Promise.all(
+        rows
+          .filter((r) => Number(r.status) === 1)
+          .map((r) => this.toView(r))
+      ),
     };
   }
 
@@ -187,7 +193,7 @@ export class MpCartService {
 
   private async requireOnSaleDevice(deviceId: string) {
     const rows = await this.mysqlService.query<RowDataPacket[]>(
-      `SELECT d.id, d.name, d.monthly_rent, d.cover_url, d.status,
+      `SELECT d.id, d.name, d.monthly_rent, d.cover_url, d.cover_key, d.status,
               cat.name AS category_name
        FROM device d
        LEFT JOIN device_category cat ON cat.id = d.category_id
@@ -203,7 +209,11 @@ export class MpCartService {
       name: String(rows[0].name || ''),
       categoryName: String(rows[0].category_name || ''),
       monthlyRent: Number(rows[0].monthly_rent) || 0,
-      coverUrl: String(rows[0].cover_url || ''),
+      coverUrl:
+        (await this.uploadService.resolveUrl(
+          rows[0].cover_key,
+          rows[0].cover_url
+        )) || '',
     };
   }
 
@@ -217,13 +227,14 @@ export class MpCartService {
     }
   }
 
-  private toView(r: RowDataPacket): MpCartItemView {
+  private async toView(r: RowDataPacket): Promise<MpCartItemView> {
     return {
       id: String(r.id),
       name: String(r.name || ''),
       categoryName: String(r.category_name || ''),
       monthlyRent: Number(r.monthly_rent) || 0,
-      coverUrl: String(r.cover_url || ''),
+      coverUrl:
+        (await this.uploadService.resolveUrl(r.cover_key, r.cover_url)) || '',
       qty: Math.max(1, Number(r.qty) || 1),
       checked: Number(r.checked) !== 0,
     };

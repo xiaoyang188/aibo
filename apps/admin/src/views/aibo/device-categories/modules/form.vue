@@ -15,6 +15,7 @@ import {
 } from '#/api';
 
 import { useFormSchema } from '../data';
+import { DrawerBody } from '../../modules/drawer';
 
 const emit = defineEmits<{ success: [] }>();
 
@@ -88,6 +89,8 @@ const [Drawer, drawerApi] = useVbenDrawer({
 
 <template>
   <Drawer :title="getTitle" resizable>
-    <Form />
+    <DrawerBody>
+      <Form />
+    </DrawerBody>
   </Drawer>
 </template>

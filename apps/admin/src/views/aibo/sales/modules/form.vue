@@ -10,6 +10,8 @@ import { message } from 'ant-design-vue';
 import { useVbenForm, z } from '#/adapter/form';
 import { createSales, fetchSalesPerson, updateSales } from '#/api';
 
+import { DrawerBody } from '../../modules/drawer';
+
 const CITY_OPTIONS = [
   '深圳',
   '广州',
@@ -109,6 +111,8 @@ const [Drawer, drawerApi] = useVbenDrawer({
 
 <template>
   <Drawer :title="getTitle" resizable>
-    <Form />
+    <DrawerBody>
+      <Form />
+    </DrawerBody>
   </Drawer>
 </template>

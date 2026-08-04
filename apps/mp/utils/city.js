@@ -1,11 +1,24 @@
 const STORAGE_KEY = 'aibo_city';
 const STORAGE_LOC = 'aibo_location';
-const DEFAULT_CITY = '深圳';
+const TIP_KEY = 'aibo_city_tip_dismissed';
+const DEFAULT_CITY = '全国';
+
+function isNationwide(city) {
+  const name = String(city || '').trim();
+  return !name || name === '全国';
+}
 
 function cityLabel(city) {
   const name = String(city || '').trim() || DEFAULT_CITY;
+  if (isNationwide(name)) return '全国';
   if (/[市州盟]$/.test(name) || name.endsWith('地区')) return name;
   return `${name}市`;
+}
+
+/** 列表筛选用：全国不传 city */
+function cityQueryValue(city) {
+  const name = String(city || '').trim() || DEFAULT_CITY;
+  return isNationwide(name) ? '' : name;
 }
 
 function getStoredCity() {
@@ -38,6 +51,22 @@ function getStoredLocation() {
 function setStoredLocation(loc) {
   try {
     wx.setStorageSync(STORAGE_LOC, loc || null);
+  } catch (e) {
+    /* ignore */
+  }
+}
+
+function shouldShowCityTip() {
+  try {
+    return !wx.getStorageSync(TIP_KEY);
+  } catch (e) {
+    return true;
+  }
+}
+
+function dismissCityTip() {
+  try {
+    wx.setStorageSync(TIP_KEY, 1);
   } catch (e) {
     /* ignore */
   }
@@ -157,6 +186,7 @@ function chooseCityByMap() {
               parseCityFromAddress(res.name) ||
               getStoredCity();
             setStoredCity(city);
+            dismissCityTip();
             setStoredLocation({
               latitude: res.latitude,
               longitude: res.longitude,
@@ -189,11 +219,15 @@ function chooseCityByMap() {
 
 module.exports = {
   DEFAULT_CITY,
+  isNationwide,
   cityLabel,
+  cityQueryValue,
   getStoredCity,
   setStoredCity,
   getStoredLocation,
   parseCityFromAddress,
+  shouldShowCityTip,
+  dismissCityTip,
   locateByGetLocation,
   chooseCityByMap,
 };

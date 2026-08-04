@@ -33,6 +33,13 @@ export default {
     maxMb: Number(process.env.OSS_UPLOAD_MAX_MB || 10),
     localRoot: process.env.OSS_LOCAL_ROOT || '.data/oss',
     envPrefix: process.env.NODE_ENV || 'local',
+    region: process.env.OSS_REGION || '',
+    bucket: process.env.OSS_BUCKET || '',
+  },
+  sms: {
+    mode: process.env.SMS_MODE || 'test',
+    signName: process.env.SMS_SIGN_NAME || '',
+    templateCode: process.env.SMS_TEMPLATE_CODE || '',
   },
   upload: {
     mode: 'file',

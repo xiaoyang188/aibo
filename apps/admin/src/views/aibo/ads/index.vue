@@ -11,8 +11,10 @@ import {
   FormItem,
   Image,
   Input,
+  Select,
   Space,
   Switch,
+  Tag,
   message,
 } from 'ant-design-vue';
 
@@ -26,48 +28,93 @@ import {
   saveAdSlots,
   setAdStatus,
   uploadAdminFile,
+  type AdChannel,
   type AdSlotItem,
 } from '#/api';
 
+import {
+  DrawerBody,
+  DrawerHint,
+  DrawerList,
+  DrawerListItem,
+  DrawerPanel,
+  DrawerSection,
+} from '../modules/drawer';
+
 defineOptions({ name: 'AdsPage' });
 
-const slotOptions = ref<{ label: string; value: string }[]>([]);
+const CHANNEL_OPTIONS = [
+  { label: '官网', value: 'web' },
+  { label: '小程序', value: 'mp' },
+];
+
 const slotList = ref<AdSlotItem[]>([]);
-const newSlot = reactive({ label: '', value: '' });
+const newSlot = reactive<{ label: string; value: string; channel: AdChannel }>({
+  label: '',
+  value: '',
+  channel: 'web',
+});
 
 const editing = ref<any>();
 const title = computed(() => (editing.value?.id ? '编辑广告' : '新建广告'));
 
-function generateAdSlotValue(label: string) {
+function slotSelectOptions(channel?: AdChannel | '') {
+  const list = channel
+    ? slotList.value.filter((s) => s.channel === channel)
+    : slotList.value;
+  const web = list.filter((s) => s.channel === 'web');
+  const mp = list.filter((s) => s.channel === 'mp');
+  const groups: { label: string; options: { label: string; value: string }[] }[] =
+    [];
+  if (web.length) {
+    groups.push({
+      label: '官网',
+      options: web.map((s) => ({ label: s.label, value: s.value })),
+    });
+  }
+  if (mp.length) {
+    groups.push({
+      label: '小程序',
+      options: mp.map((s) => ({ label: s.label, value: s.value })),
+    });
+  }
+  return groups;
+}
+
+function generateAdSlotValue(label: string, channel: AdChannel) {
   const raw = String(label || '').trim().toLowerCase();
   if (!raw) return '';
-  return raw
+  let value = raw
     .replace(/\s+/g, '_')
-    // 只允许小写字母/数字/下划线；其它字符替换为下划线
     .replace(/[^a-z0-9_]/g, '_')
     .replace(/_+/g, '_')
     .replace(/^_+|_+$/g, '');
+  if (!value) return '';
+  if (channel === 'mp' && !value.startsWith('mp_')) {
+    value = `mp_${value}`;
+  }
+  return value;
 }
 
 watch(
-  () => newSlot.label,
-  (val) => {
-    newSlot.value = generateAdSlotValue(val);
+  () => [newSlot.label, newSlot.channel] as const,
+  ([label, channel]) => {
+    newSlot.value = generateAdSlotValue(label, channel);
   },
   { immediate: true },
 );
 
 async function loadSlots() {
   const data = await fetchAdSlots();
-  slotList.value = data.slots || [];
-  slotOptions.value = slotList.value.map((s) => ({
-    label: s.label,
-    value: s.value,
+  slotList.value = (data.slots || []).map((s) => ({
+    ...s,
+    channel: s.channel === 'mp' ? 'mp' : 'web',
   }));
+  const options = slotSelectOptions();
   formApi.updateSchema([
     {
       fieldName: 'slot',
-      componentProps: { class: 'w-full', options: slotOptions.value },
+      componentProps: { class: 'w-full', options },
     },
   ]);
   gridApi.formApi?.updateSchema?.([
@@ -75,7 +122,7 @@ async function loadSlots() {
       fieldName: 'slot',
       componentProps: {
         allowClear: true,
-        options: slotOptions.value,
+        options,
         placeholder: '全部广告位',
       },
     },
@@ -109,7 +156,7 @@ const [Form, formApi] = useVbenForm({
       fieldName: 'videoUrl',
       formItemClass: 'col-span-2',
       label: '视频地址',
-      help: '媒体/实力广告位可填 HTTPS 视频直链，官网点击播放钮弹层播放',
+      help: '官网媒体/实力广告位可填 HTTPS 视频直链，点击播放钮弹层播放',
     },
     {
       component: 'DatePicker',
@@ -147,7 +194,6 @@ const [Form, formApi] = useVbenForm({
         customRequest: async (options: any) => {
           try {
             const res = await uploadAdminFile(options.file as File, 'ad');
-            // Upload(picture-card) 需要 file.url/thumbUrl，避免走到原始文件大图渲染
             (options.file as any).url = res.url;
             (options.file as any).thumbUrl = res.url;
             options.onSuccess?.(res);
@@ -249,17 +295,28 @@ const [SlotDrawer, slotDrawerApi] = useVbenDrawer({
     if (!isOpen) {
       newSlot.label = '';
       newSlot.value = '';
+      newSlot.channel = 'web';
       return;
     }
     await loadSlots();
   },
 });
 
+const webSlots = computed(() =>
+  slotList.value.filter((s) => s.channel === 'web'),
+);
+const mpSlots = computed(() =>
+  slotList.value.filter((s) => s.channel === 'mp'),
+);
+
 async function handleAddSlot() {
   const label = newSlot.label.trim();
-  const value = generateAdSlotValue(label);
+  const channel = newSlot.channel;
+  const value = generateAdSlotValue(label, channel);
   if (!label || !value) {
-    message.warning('请填写广告位名称；并确保名称中包含英文/数字以便自动生成编码');
+    message.warning(
+      '请填写广告位名称；并确保名称中包含英文/数字以便自动生成编码',
+    );
     return;
   }
   if (slotList.value.some((s) => s.value === value)) {
@@ -271,14 +328,10 @@ async function handleAddSlot() {
     const data = await saveAdSlots({
       slots: [
         ...slotList.value,
-        { label, value, builtin: false },
+        { label, value, channel, builtin: false },
       ],
     });
     slotList.value = data.slots || [];
-    slotOptions.value = slotList.value.map((s) => ({
-      label: s.label,
-      value: s.value,
-    }));
     newSlot.label = '';
     newSlot.value = '';
     message.success('广告位已新增');
@@ -295,15 +348,19 @@ async function handleRemoveSlot(item: AdSlotItem) {
   }
   slotDrawerApi.lock();
   try {
-    const data = await saveAdSlots({
+    await saveAdSlots({
       slots: slotList.value.filter((s) => s.value !== item.value),
     });
-    slotList.value = data.slots || [];
     message.success('已删除');
     await loadSlots();
   } finally {
     slotDrawerApi.unlock();
   }
+}
+
+function onChannelChange(v: any) {
+  const raw = Array.isArray(v) ? v[0] : v;
+  newSlot.channel = String(raw) === 'mp' ? 'mp' : 'web';
 }
 
 async function toggleStatus(row: any, checked: any) {
@@ -316,6 +373,32 @@ async function toggleStatus(row: any, checked: any) {
 const [Grid, gridApi] = useVbenVxeGrid({
   formOptions: {
     schema: [
+      {
+        component: 'Select',
+        componentProps: {
+          allowClear: true,
+          options: [
+            { label: '官网', value: 'web' },
+            { label: '小程序', value: 'mp' },
+          ],
+          placeholder: '全部端',
+          onChange: (channel: AdChannel | undefined) => {
+            gridApi.formApi?.updateSchema?.([
+              {
+                fieldName: 'slot',
+                componentProps: {
+                  allowClear: true,
+                  options: slotSelectOptions(channel || ''),
+                  placeholder: '全部广告位',
+                },
+              },
+            ]);
+            gridApi.formApi?.setFieldValue?.('slot', undefined);
+          },
+        },
+        fieldName: 'channel',
+        label: '所属端',
+      },
       {
         component: 'Select',
         componentProps: {
@@ -345,7 +428,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
         width: 100,
         slots: { default: 'thumb' },
       },
-      { field: 'slotLabel', title: '广告位', minWidth: 120 },
+      { field: 'slotLabel', title: '广告位', minWidth: 160 },
       {
         field: 'startAt',
         title: '投放时段',
@@ -370,6 +453,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       ajax: {
         query: async ({ page }, formValues) => {
           const data = await fetchAds({
+            channel: formValues.channel,
             slot: formValues.slot,
             keyword: formValues.keyword,
             page: page.currentPage,
@@ -392,61 +476,128 @@ onMounted(() => {
 <template>
   <Page auto-content-height>
     <Drawer :title="title" resizable>
-      <Form />
+      <DrawerBody>
+        <DrawerSection title="广告内容">
+          <Form />
+        </DrawerSection>
+      </DrawerBody>
     </Drawer>
 
     <SlotDrawer title="管理广告位">
-      <div class="space-y-3">
-        <p class="text-muted-foreground text-sm">
-          新增后可在「新建/编辑广告」中选择。内置广告位不可删除。更换广告图请在编辑抽屉中操作，列表仅作回显预览。
-        </p>
-        <AntForm layout="vertical">
-          <FormItem label="广告位名称" required>
-            <Input
-              :value="newSlot.label"
-              @update:value="(v) => (newSlot.label = v)"
-              placeholder="例如：partner_banner"
-            />
-            <div class="mt-1 text-xs text-muted-foreground">
-              广告位编码（隐藏）自动生成：
-              <span class="font-mono">{{
-                newSlot.value || '—'
-              }}</span>
-            </div>
-          </FormItem>
-          <Button type="primary" @click="handleAddSlot" class="mt-1">
-            新增广告位
-          </Button>
-        </AntForm>
-        <div class="divide-border divide-y rounded border">
-          <div
-            v-for="item in slotList"
-            :key="item.value"
-            class="flex items-center justify-between gap-2 px-3 py-1.5 text-sm"
-          >
-            <div class="min-w-0">
-              <div class="truncate font-medium">{{ item.label }}</div>
-              <div class="text-muted-foreground truncate">{{ item.value }}</div>
-            </div>
-            <Space>
-              <span
-                v-if="item.builtin"
-                class="text-muted-foreground text-xs"
+      <DrawerBody gap="6">
+        <DrawerHint>
+          官网与小程序广告位相互独立。新建广告时请按端选择对应广告位；内置位不可删除。
+        </DrawerHint>
+
+        <DrawerPanel>
+          <AntForm layout="vertical" class="ad-slot-form">
+            <FormItem label="所属端" required>
+              <Select
+                :value="newSlot.channel"
+                :options="CHANNEL_OPTIONS"
+                class="w-full"
+                @update:value="onChannelChange"
+              />
+            </FormItem>
+            <FormItem label="广告位名称" required>
+              <Input
+                :value="newSlot.label"
+                placeholder="例如：活动页横幅（需含英文以便生成编码）"
+                @update:value="(v) => (newSlot.label = v)"
+              />
+              <div class="text-muted-foreground mt-1.5 text-xs">
+                编码自动生成：
+                <span class="font-mono">{{ newSlot.value || '—' }}</span>
+              </div>
+            </FormItem>
+            <Button type="primary" @click="handleAddSlot">新增广告位</Button>
+          </AntForm>
+        </DrawerPanel>
+
+        <DrawerSection tight>
+          <template #title>
+            <div class="flex items-center gap-2 leading-none">
+              <Tag color="orange" class="!m-0">官网</Tag>
+              <span class="text-muted-foreground text-xs font-normal"
+                >{{ webSlots.length }} 个</span
               >
-                内置
-              </span>
-              <Button
-                v-else
-                type="link"
-                danger
-                @click="handleRemoveSlot(item)"
+            </div>
+          </template>
+          <DrawerList>
+            <DrawerListItem
+              v-for="item in webSlots"
+              :key="item.value"
+              :title="item.label"
+              :subtitle="item.value"
+            >
+              <template #action>
+                <span
+                  v-if="item.builtin"
+                  class="text-muted-foreground text-xs"
+                >
+                  内置
+                </span>
+                <Button
+                  v-else
+                  type="link"
+                  danger
+                  @click="handleRemoveSlot(item)"
+                >
+                  删除
+                </Button>
+              </template>
+            </DrawerListItem>
+            <div
+              v-if="!webSlots.length"
+              class="text-muted-foreground px-3.5 py-3 text-sm"
+            >
+              暂无
+            </div>
+          </DrawerList>
+        </DrawerSection>
+
+        <DrawerSection tight>
+          <template #title>
+            <div class="flex items-center gap-2 leading-none">
+              <Tag color="blue" class="!m-0">小程序</Tag>
+              <span class="text-muted-foreground text-xs font-normal"
+                >{{ mpSlots.length }} 个</span
               >
-                删除
-              </Button>
-            </Space>
-          </div>
-        </div>
-      </div>
+            </div>
+          </template>
+          <DrawerList>
+            <DrawerListItem
+              v-for="item in mpSlots"
+              :key="item.value"
+              :title="item.label"
+              :subtitle="item.value"
+            >
+              <template #action>
+                <span
+                  v-if="item.builtin"
+                  class="text-muted-foreground text-xs"
+                >
+                  内置
+                </span>
+                <Button
+                  v-else
+                  type="link"
+                  danger
+                  @click="handleRemoveSlot(item)"
+                >
+                  删除
+                </Button>
+              </template>
+            </DrawerListItem>
+            <div
+              v-if="!mpSlots.length"
+              class="text-muted-foreground px-3.5 py-3 text-sm"
+            >
+              暂无
+            </div>
+          </DrawerList>
+        </DrawerSection>
+      </DrawerBody>
     </SlotDrawer>
 
     <Grid table-title="广告管理">
@@ -489,3 +640,13 @@ onMounted(() => {
     </Grid>
   </Page>
 </template>
+
+<style scoped>
+.ad-slot-form :deep(.ant-form-item) {
+  margin-bottom: 16px;
+}
+
+.ad-slot-form :deep(.ant-form-item:last-of-type) {
+  margin-bottom: 12px;
+}
+</style>

@@ -96,6 +96,91 @@ export class LeadService {
   }) {
     const page = Math.max(1, Number(query.page || 1));
     const pageSize = Math.min(100, Math.max(1, Number(query.pageSize || 20)));
+    const { whereSql, params } = this.buildListFilter(query);
+
+    const countRows = await this.mysqlService.query<RowDataPacket[]>(
+      `SELECT COUNT(1) AS total FROM lead_intent ${whereSql}`,
+      params
+    );
+    const total = Number(countRows[0]?.total || 0);
+    const rows = await this.mysqlService.query<LeadRow[]>(
+      `SELECT * FROM lead_intent ${whereSql}
+       ORDER BY created_at DESC
+       LIMIT ? OFFSET ?`,
+      [...params, pageSize, (page - 1) * pageSize]
+    );
+
+    return {
+      list: rows.map((r) => this.toDto(r)),
+      total,
+      page,
+      pageSize,
+    };
+  }
+
+  /** 导出当前筛选条件下全部线索（上限 5000） */
+  async exportCsv(query: {
+    source?: string;
+    followStatus?: string;
+    keyword?: string;
+  }) {
+    const { whereSql, params } = this.buildListFilter(query);
+    const rows = await this.mysqlService.query<LeadRow[]>(
+      `SELECT * FROM lead_intent ${whereSql}
+       ORDER BY created_at DESC
+       LIMIT 5000`,
+      params
+    );
+    const header = [
+      '线索编号',
+      '来源',
+      '称呼',
+      '手机',
+      '城市',
+      '月打印量',
+      '行业及需求',
+      '跟进状态',
+      '商务',
+      '跟进备注',
+      '合同编号',
+      '确认月租',
+      '租期月数',
+      '留资时间',
+    ];
+    const lines = [header.map((h) => this.csvCell(h)).join(',')];
+    for (const r of rows) {
+      const dto = this.toDto(r);
+      lines.push(
+        [
+          dto.code,
+          dto.sourceLabel,
+          dto.contactName,
+          dto.phone,
+          dto.city || '',
+          dto.monthlyVolume || '',
+          dto.industryNeed || '',
+          dto.followStatusLabel,
+          dto.salesName || '',
+          dto.followNote || '',
+          dto.contractNo || '',
+          dto.monthlyRent == null ? '' : String(dto.monthlyRent),
+          dto.leaseMonths == null ? '' : String(dto.leaseMonths),
+          dto.createdAt
+            ? String(dto.createdAt).replace('T', ' ').slice(0, 19)
+            : '',
+        ]
+          .map((v) => this.csvCell(v))
+          .join(',')
+      );
+    }
+    return `\uFEFF${lines.join('\r\n')}`;
+  }
+
+  private buildListFilter(query: {
+    source?: string;
+    followStatus?: string;
+    keyword?: string;
+  }) {
     const where: string[] = [];
     const params: any[] = [];
 
@@ -118,25 +203,18 @@ export class LeadService {
       params.push(kw, kw, kw, kw);
     }
 
-    const whereSql = where.length ? `WHERE ${where.join(' AND ')}` : '';
-    const countRows = await this.mysqlService.query<RowDataPacket[]>(
-      `SELECT COUNT(1) AS total FROM lead_intent ${whereSql}`,
-      params
-    );
-    const total = Number(countRows[0]?.total || 0);
-    const rows = await this.mysqlService.query<LeadRow[]>(
-      `SELECT * FROM lead_intent ${whereSql}
-       ORDER BY created_at DESC
-       LIMIT ? OFFSET ?`,
-      [...params, pageSize, (page - 1) * pageSize]
-    );
-
     return {
-      list: rows.map((r) => this.toDto(r)),
-      total,
-      page,
-      pageSize,
+      whereSql: where.length ? `WHERE ${where.join(' AND ')}` : '',
+      params,
     };
+  }
+
+  private csvCell(value: unknown) {
+    const s = String(value ?? '');
+    if (/[",\r\n]/.test(s)) {
+      return `"${s.replace(/"/g, '""')}"`;
+    }
+    return s;
   }
 
   /** 小程序：按绑定手机号查本人意向（不回传明文 phone） */

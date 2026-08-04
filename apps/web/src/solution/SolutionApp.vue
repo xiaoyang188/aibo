@@ -42,11 +42,13 @@ onMounted(async () => {
   <div class="page-bg page-inner">
     <SiteChrome active="solutions" />
     <div class="container solution-detail-wrap">
-      <div class="breadcrumb">
-        <a href="/">首页</a> /
-        <a href="/solutions.html">行业方案</a> /
-        <span>{{ detail?.title || '方案详情' }}</span>
-      </div>
+      <nav class="breadcrumb" aria-label="面包屑">
+        <a href="/">首页</a>
+        <span class="breadcrumb-sep" aria-hidden="true">/</span>
+        <a href="/solutions.html">行业方案</a>
+        <span class="breadcrumb-sep" aria-hidden="true">/</span>
+        <span class="breadcrumb-current">{{ detail?.title || '方案详情' }}</span>
+      </nav>
 
       <p v-if="loading" style="color: #999; padding: 24px 0">加载中…</p>
       <p v-else-if="error" style="color: #b42318">{{ error }}</p>

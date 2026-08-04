@@ -12,7 +12,6 @@ import {
   DescriptionsItem,
   Divider,
   Table,
-  Tag,
   Upload,
   message,
 } from 'ant-design-vue';
@@ -31,6 +30,13 @@ import {
   useContractFormSchema,
   useFollowFormSchema,
 } from '../data';
+import {
+  DrawerBody,
+  DrawerHint,
+  DrawerMeta,
+  DrawerSection,
+  type DrawerMetaItem,
+} from '../../modules/drawer';
 
 const emit = defineEmits<{ success: [] }>();
 const router = useRouter();
@@ -48,6 +54,28 @@ const title = computed(() => {
     return `已转化 ${detail.value.code}`;
   }
   return `跟进线索 ${detail.value.code}`;
+});
+
+const metaItems = computed<DrawerMetaItem[]>(() => {
+  const d = detail.value;
+  if (!d) return [];
+  const items: DrawerMetaItem[] = [
+    {
+      label: '状态',
+      value: d.followStatusLabel,
+      tag: true,
+      color: LEAD_STATUS_COLOR[d.followStatus] || 'default',
+    },
+  ];
+  if (d.readOnly) {
+    items.push({ label: '权限', value: '仅查看', tag: true });
+  }
+  items.push(
+    { label: '称呼', value: d.contactName || '—' },
+    { label: '联系方式', value: d.phone || '—' },
+    { label: '城市', value: d.city || '—', span: 2 },
+  );
+  return items;
 });
 
 const canConvert = computed(() => {
@@ -227,44 +255,27 @@ function goOrders() {
 
 <template>
   <Drawer :title="title" resizable>
-    <div v-if="detail" class="flex flex-col gap-5 pb-4">
-      <div class="flex flex-wrap items-center gap-2">
-        <Tag :color="LEAD_STATUS_COLOR[detail.followStatus] || 'default'">
-          {{ detail.followStatusLabel }}
-        </Tag>
-        <Tag v-if="detail.readOnly">仅查看</Tag>
-        <span class="text-muted-foreground text-sm">
-          {{ detail.contactName }} · {{ detail.phone }} ·
-          {{ detail.city || '—' }}
-        </span>
-      </div>
+    <DrawerBody v-if="detail" gap="6">
+      <DrawerMeta :items="metaItems" />
 
-      <Descriptions :column="2" bordered size="small" title="意向信息">
-        <DescriptionsItem label="来源">
-          {{ detail.sourceLabel }}
-        </DescriptionsItem>
-        <DescriptionsItem label="留资时间">
-          {{ detail.createdAt }}
-        </DescriptionsItem>
-        <DescriptionsItem label="称呼">
-          {{ detail.contactName }}
-        </DescriptionsItem>
-        <DescriptionsItem label="联系方式">
-          {{ detail.phone }}
-        </DescriptionsItem>
-        <DescriptionsItem label="城市">
-          {{ detail.city || '—' }}
-        </DescriptionsItem>
-        <DescriptionsItem label="月打印量">
-          {{ detail.monthlyVolume || '—' }}
-        </DescriptionsItem>
-        <DescriptionsItem :span="2" label="行业及需求">
-          {{ detail.industryNeed || '—' }}
-        </DescriptionsItem>
-      </Descriptions>
+      <DrawerSection title="意向信息">
+        <Descriptions :column="2" bordered size="small">
+          <DescriptionsItem label="来源">
+            {{ detail.sourceLabel }}
+          </DescriptionsItem>
+          <DescriptionsItem label="留资时间">
+            {{ detail.createdAt }}
+          </DescriptionsItem>
+          <DescriptionsItem label="月打印量">
+            {{ detail.monthlyVolume || '—' }}
+          </DescriptionsItem>
+          <DescriptionsItem label="行业及需求" :span="2">
+            {{ detail.industryNeed || '—' }}
+          </DescriptionsItem>
+        </Descriptions>
+      </DrawerSection>
 
-      <div v-if="detail.devices?.length">
-        <div class="mb-2 text-sm font-medium">意向设备清单</div>
+      <DrawerSection v-if="detail.devices?.length" title="意向设备清单">
         <Table
           :columns="deviceColumns"
           :data-source="detail.devices"
@@ -283,60 +294,65 @@ function goOrders() {
         </Table>
         <div class="text-muted-foreground mt-2 text-xs">
           参考月租合计
-          <span class="tabular-nums font-medium text-foreground">
+          <span class="text-foreground font-medium tabular-nums">
             ¥{{ calcDevicesMonthlyRent(detail.devices) }}
           </span>
           /月 · 最终以签约合同为准
         </div>
-      </div>
+      </DrawerSection>
 
-      <div v-if="detail.followStatus === 'contracted'" class="space-y-3">
-        <Divider class="!my-1">转化结果</Divider>
-        <Descriptions :column="2" bordered size="small">
-          <DescriptionsItem label="线索状态">已签合同</DescriptionsItem>
-          <DescriptionsItem label="关联订单">
-            <span class="font-mono">{{ detail.orderCode || detail.orderId }}</span>
-          </DescriptionsItem>
-          <DescriptionsItem label="订单状态">
-            {{ detail.orderStatusLabel || '待装机' }}
-          </DescriptionsItem>
-          <DescriptionsItem label="合同编号">
-            {{ detail.contractNo || '—' }}
-          </DescriptionsItem>
-          <DescriptionsItem label="确认月租">
-            <span v-if="detail.monthlyRent != null" class="tabular-nums">
-              ¥{{ detail.monthlyRent }}/月
-            </span>
-            <span v-else>—</span>
-          </DescriptionsItem>
-          <DescriptionsItem label="租期">
-            {{ detail.leaseMonths ? `${detail.leaseMonths} 个月` : '—' }}
-          </DescriptionsItem>
-        </Descriptions>
-        <div v-if="detail.contractUrl">
-          <a
-            :href="detail.contractUrl"
-            class="text-primary text-sm"
-            target="_blank"
-            rel="noreferrer"
-          >
-            查看合同文件
-          </a>
-        </div>
-        <Button type="primary" @click="goOrders">前往订单列表</Button>
-      </div>
+      <template v-if="detail.followStatus === 'contracted'">
+        <Divider class="!my-0" />
+        <DrawerSection title="转化结果">
+          <Descriptions :column="2" bordered size="small">
+            <DescriptionsItem label="线索状态">已签合同</DescriptionsItem>
+            <DescriptionsItem label="关联订单">
+              <span class="font-mono">{{
+                detail.orderCode || detail.orderId
+              }}</span>
+            </DescriptionsItem>
+            <DescriptionsItem label="订单状态">
+              {{ detail.orderStatusLabel || '待装机' }}
+            </DescriptionsItem>
+            <DescriptionsItem label="合同编号">
+              {{ detail.contractNo || '—' }}
+            </DescriptionsItem>
+            <DescriptionsItem label="确认月租">
+              <span v-if="detail.monthlyRent != null" class="tabular-nums">
+                ¥{{ detail.monthlyRent }}/月
+              </span>
+              <span v-else>—</span>
+            </DescriptionsItem>
+            <DescriptionsItem label="租期">
+              {{ detail.leaseMonths ? `${detail.leaseMonths} 个月` : '—' }}
+            </DescriptionsItem>
+          </Descriptions>
+          <div v-if="detail.contractUrl" class="mt-3">
+            <a
+              :href="detail.contractUrl"
+              class="text-primary text-sm"
+              target="_blank"
+              rel="noreferrer"
+            >
+              查看合同文件
+            </a>
+          </div>
+          <div class="mt-3">
+            <Button type="primary" @click="goOrders">前往订单列表</Button>
+          </div>
+        </DrawerSection>
+      </template>
 
       <template v-else>
-        <div>
-          <div class="mb-3 text-sm font-medium">① 关联商务与跟进</div>
+        <Divider class="!my-0" />
+        <DrawerSection title="① 关联商务与跟进">
           <FollowForm />
-        </div>
+        </DrawerSection>
 
-        <div v-if="canConvert">
-          <Divider class="!my-1">② 上传合同（签约转化）</Divider>
-          <p class="text-muted-foreground mb-3 text-xs leading-relaxed">
+        <DrawerSection v-if="canConvert" title="② 上传合同（签约转化）">
+          <DrawerHint class="mb-3 !text-xs">
             上传已签合同后，线索变为「已签合同」，并自动生成正式订单（待装机）进入订单列表。
-          </p>
+          </DrawerHint>
           <ContractForm />
           <div class="mt-3">
             <Upload
@@ -367,8 +383,8 @@ function goOrders() {
               上传合同并转入订单
             </Button>
           </div>
-        </div>
+        </DrawerSection>
       </template>
-    </div>
+    </DrawerBody>
   </Drawer>
 </template>

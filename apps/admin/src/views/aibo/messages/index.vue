@@ -16,6 +16,8 @@ import {
   sendMessage,
 } from '#/api';
 
+import { DrawerBody, DrawerSection } from '../modules/drawer';
+
 defineOptions({ name: 'MessagesPage' });
 
 const editing = ref<any>();
@@ -201,7 +203,11 @@ const [Grid, gridApi] = useVbenVxeGrid({
 <template>
   <Page auto-content-height>
     <Drawer :title="title" resizable>
-      <Form />
+      <DrawerBody>
+        <DrawerSection title="站内信内容">
+          <Form />
+        </DrawerSection>
+      </DrawerBody>
     </Drawer>
     <Grid table-title="站内信管理">
       <template #toolbar-actions>

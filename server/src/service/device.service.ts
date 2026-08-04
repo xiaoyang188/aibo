@@ -2,6 +2,7 @@ import { Provide, Inject } from '@midwayjs/core';
 import { RowDataPacket } from 'mysql2';
 import { MysqlService } from './mysql.service';
 import { DeviceCategoryService } from './device-category.service';
+import { UploadService } from './upload.service';
 import { BizError } from '../common/biz-error';
 import { ErrorCode } from '../common/error-codes';
 import { newId } from '../common/crypto';
@@ -29,6 +30,9 @@ export class DeviceService {
 
   @Inject()
   deviceCategoryService: DeviceCategoryService;
+
+  @Inject()
+  uploadService: UploadService;
 
   async list(query: {
     categoryId?: string;
@@ -89,7 +93,7 @@ export class DeviceService {
     );
 
     return {
-      list: rows.map((r) => this.toDto(r)),
+      list: await Promise.all(rows.map((r) => this.toDto(r))),
       total,
       page,
       pageSize,
@@ -279,7 +283,7 @@ export class DeviceService {
     );
   }
 
-  private toDto(r: DeviceRow) {
+  private async toDto(r: DeviceRow) {
     return {
       id: r.id,
       name: r.name,
@@ -289,7 +293,7 @@ export class DeviceService {
       status: r.status,
       regions: this.parseRegions(r.regions_json),
       coverKey: r.cover_key,
-      coverUrl: r.cover_url,
+      coverUrl: await this.uploadService.resolveUrl(r.cover_key, r.cover_url),
       detailHtml: r.detail_html,
       specs: this.parseSpecs(r.specs_json),
       createdAt: r.created_at,
