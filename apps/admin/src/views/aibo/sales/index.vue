@@ -1,15 +1,19 @@
-﻿<script lang="ts" setup>
+<script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { SalesItem } from '#/api';
 
 import { Page, useVbenDrawer } from '@vben/common-ui';
 
-import { Button, Switch, message } from 'ant-design-vue';
+import { Button, message } from 'ant-design-vue';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
-import { fetchSales, updateSales } from '#/api';
+import { deleteSales, fetchSales, updateSales } from '#/api';
 
 import Form from './modules/form.vue';
+import { withAllOption } from '../modules/filter-select';
+import GridRowActions from '../modules/grid-row-actions.vue';
+import GridStatusSwitch from '../modules/grid-status-switch.vue';
+import { toggleRowStatus } from '../modules/toggle-row-status';
 
 defineOptions({ name: 'SalesPage' });
 
@@ -22,11 +26,13 @@ function handleRefresh() {
   gridApi.query();
 }
 
-async function handleToggle(row: SalesItem, checked: boolean | string | number) {
-  const next = checked === true || checked === 1 || checked === 'true' ? 1 : 0;
-  await updateSales(row.id, { status: next });
-  message.success(next === 1 ? '已设为在职' : '已停用');
-  handleRefresh();
+async function handleToggle(row: SalesItem, checked: boolean) {
+  await toggleRowStatus(row, checked, (id, status) =>
+    updateSales(id, { status }),
+  {
+    on: '已设为在职',
+    off: '已停用',
+  });
 }
 
 const [Grid, gridApi] = useVbenVxeGrid({
@@ -35,13 +41,15 @@ const [Grid, gridApi] = useVbenVxeGrid({
       {
         component: 'Select',
         componentProps: {
-          allowClear: true,
-          options: [
-            { label: '在职', value: 1 },
-            { label: '停用', value: 0 },
-          ],
-          placeholder: '全部状态',
+          options: withAllOption(
+            [
+              { label: '在职', value: 1 },
+              { label: '停用', value: 0 },
+            ],
+            '全部状态',
+          ),
         },
+        defaultValue: '',
         fieldName: 'status',
         label: '状态',
       },
@@ -70,7 +78,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       { field: 'leadCount', title: '关联线索', width: 100 },
       { field: 'orderCount', title: '在途订单', width: 100 },
       { field: 'status', title: '状态', width: 120, slots: { default: 'status' } },
-      { title: '操作', width: 100, fixed: 'right', showOverflow: false, slots: { default: 'actions' } },
+      { title: '操作', width: 140, fixed: 'right', showOverflow: false, slots: { default: 'actions' } },
     ],
     height: 'auto',
     pagerConfig: { enabled: false },
@@ -101,15 +109,21 @@ const [Grid, gridApi] = useVbenVxeGrid({
         </Button>
       </template>
       <template #status="{ row }">
-        <Switch
+        <GridStatusSwitch
+          :key="row.id"
           :checked="row.status === 1"
-          checked-children="在职"
-          un-checked-children="停用"
+          checked-text="在职"
+          unchecked-text="停用"
           @change="(c) => handleToggle(row, c)"
         />
       </template>
       <template #actions="{ row }">
-        <Button type="link" @click="formDrawerApi.setData(row).open()">编辑</Button>
+        <GridRowActions
+          :name="row.name"
+          :delete-fn="() => deleteSales(row.id)"
+          @edit="formDrawerApi.setData(row).open()"
+          @deleted="handleRefresh"
+        />
       </template>
     </Grid>
   </Page>

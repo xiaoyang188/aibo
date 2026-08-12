@@ -6,13 +6,44 @@ import { OssAliyunAdapter } from '../adapter/oss/oss.aliyun.adapter';
 import { BizError } from '../common/biz-error';
 import { ErrorCode } from '../common/error-codes';
 
-const ALLOWED_MIME = new Set([
+const IMAGE_MIME = new Set([
   'image/jpeg',
   'image/png',
   'image/webp',
   'image/gif',
-  'application/pdf',
 ]);
+
+const DOC_MIME = new Set(['application/pdf']);
+
+const VIDEO_MIME = new Set([
+  'video/mp4',
+  'video/webm',
+  'video/ogg',
+  'video/quicktime',
+  'video/x-m4v',
+]);
+
+const VIDEO_EXT = new Set(['mp4', 'webm', 'ogg', 'ogv', 'mov', 'm4v']);
+
+const IMAGE_EXT = new Set(['jpg', 'jpeg', 'png', 'webp', 'gif']);
+
+function isVideoFile(mime: string, ext: string) {
+  return VIDEO_MIME.has(mime) || VIDEO_EXT.has(ext);
+}
+
+function isAllowedMime(mime: string, ext: string) {
+  if (IMAGE_MIME.has(mime) || DOC_MIME.has(mime) || VIDEO_MIME.has(mime)) {
+    return true;
+  }
+  // 部分浏览器上传视频时 mime 为空或 octet-stream
+  if (
+    (!mime || mime === 'application/octet-stream') &&
+    (VIDEO_EXT.has(ext) || IMAGE_EXT.has(ext) || ext === 'pdf')
+  ) {
+    return true;
+  }
+  return false;
+}
 
 @Provide()
 export class UploadService {
@@ -42,7 +73,13 @@ export class UploadService {
     mime: string;
     category?: string;
   }) {
-    const maxMb = Number(this.ossConfig?.maxMb || process.env.OSS_UPLOAD_MAX_MB || 10);
+    const mime = (input.mime || 'application/octet-stream').toLowerCase();
+    const ext = (extname(input.filename || '').replace('.', '') || 'bin').toLowerCase();
+    const video = isVideoFile(mime, ext);
+
+    const maxMb = video
+      ? Number(process.env.OSS_UPLOAD_VIDEO_MAX_MB || 100)
+      : Number(this.ossConfig?.maxMb || process.env.OSS_UPLOAD_MAX_MB || 10);
     const maxBytes = maxMb * 1024 * 1024;
     if (!input.buffer?.length) {
       throw new BizError(ErrorCode.VALIDATION, '未选择文件');
@@ -51,10 +88,7 @@ export class UploadService {
       throw new BizError(ErrorCode.FILE_SIZE);
     }
 
-    const mime = (input.mime || 'application/octet-stream').toLowerCase();
-    const ext = (extname(input.filename || '').replace('.', '') || 'bin').toLowerCase();
-
-    if (!ALLOWED_MIME.has(mime)) {
+    if (!isAllowedMime(mime, ext)) {
       throw new BizError(ErrorCode.FILE_TYPE);
     }
 

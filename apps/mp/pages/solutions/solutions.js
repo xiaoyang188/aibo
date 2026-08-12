@@ -4,6 +4,7 @@ const { waitMinLoading } = require('../../utils/loading');
 
 const PAGE_SIZE = 20;
 
+const { shareAppMessage, shareTimeline } = require('../../utils/share');
 Page({
   data: {
     list: [],
@@ -73,5 +74,15 @@ Page({
     const id = e.currentTarget.dataset.id;
     if (!id) return;
     wx.navigateTo({ url: `/pages/solution-detail/solution-detail?id=${id}` });
+  },
+
+  onShareAppMessage() {
+    return shareAppMessage({
+      title: '矮萝卜 · 行业解决方案',
+      path: '/pages/solutions/solutions',
+    });
+  },
+  onShareTimeline() {
+    return shareTimeline({ title: '矮萝卜 · 行业解决方案' });
   },
 });

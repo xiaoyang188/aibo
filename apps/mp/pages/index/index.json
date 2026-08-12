@@ -2,5 +2,7 @@
   "usingComponents": {},
   "enablePullDownRefresh": true,
   "backgroundTextStyle": "dark",
-  "backgroundColor": "#ffffff"
+  "backgroundColor": "#ffffff",
+  "enableShareAppMessage": true,
+  "enableShareTimeline": true
 }

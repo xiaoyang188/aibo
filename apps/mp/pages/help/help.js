@@ -1,11 +1,9 @@
 const { request } = require('../../utils/api');
 const { waitMinLoading } = require('../../utils/loading');
 
-function formatTime(v) {
-  if (!v) return '';
-  return String(v).replace('T', ' ').slice(0, 16);
-}
+const { formatTime } = require('../../utils/time');
 
+const { shareAppMessage, shareTimeline } = require('../../utils/share');
 Page({
   data: {
     list: [],
@@ -47,5 +45,15 @@ Page({
     const id = e.currentTarget.dataset.id;
     if (!id) return;
     wx.navigateTo({ url: `/pages/article-detail/article-detail?id=${id}` });
+  },
+
+  onShareAppMessage() {
+    return shareAppMessage({
+      title: '矮萝卜 · 帮助中心',
+      path: '/pages/help/help',
+    });
+  },
+  onShareTimeline() {
+    return shareTimeline({ title: '矮萝卜 · 帮助中心' });
   },
 });

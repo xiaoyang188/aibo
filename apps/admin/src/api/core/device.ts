@@ -85,6 +85,10 @@ export async function updateDeviceCategory(
   );
 }
 
+export async function deleteDeviceCategory(id: string) {
+  return requestClient.delete(`/v1/admin/device-categories/${id}`);
+}
+
 export async function fetchDevices(params: {
   categoryId?: string;
   status?: number | '';
@@ -121,16 +125,32 @@ export async function setDeviceStatus(id: string, status: number) {
   });
 }
 
+export async function deleteDevice(id: string) {
+  return requestClient.delete(`/v1/admin/devices/${id}`);
+}
+
 export async function uploadDeviceCover(file: File) {
   return requestClient.upload<{ key: string; url: string }>(
     '/v1/common/upload',
     { file, category: 'device' },
+    { timeout: 120_000 },
   );
 }
 
-export async function uploadAdminFile(file: File, category = 'common') {
+/** 后台通用上传；视频默认 10 分钟超时，避免大文件被 10s 默认超时打断 */
+export async function uploadAdminFile(
+  file: File,
+  category = 'common',
+  options?: { timeout?: number },
+) {
+  const isVideo =
+    (file.type || '').startsWith('video/') ||
+    /\.(mp4|webm|ogg|ogv|mov|m4v)$/i.test(file.name || '');
   return requestClient.upload<{ key: string; url: string }>(
     '/v1/common/upload',
     { file, category },
+    {
+      timeout: options?.timeout ?? (isVideo ? 600_000 : 120_000),
+    },
   );
 }

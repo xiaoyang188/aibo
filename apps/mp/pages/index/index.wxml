@@ -104,8 +104,8 @@
   </swiper>
   <view wx:else class="home-hero home-hero--empty" bindtap="goSolutions">
     <view class="home-hero-mask">
-      <text class="home-hero-tag">A3 激光数码复合机</text>
-      <text class="home-hero-title">免押金租赁·即租即用</text>
+      <text class="home-hero-tag">暂无轮播</text>
+      <text class="home-hero-title">请在后台配置「小程序 · 首页轮播」</text>
       <view class="home-hero-cta"><text>查看方案</text></view>
     </view>
   </view>

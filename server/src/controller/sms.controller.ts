@@ -11,7 +11,7 @@ class SmsSendDTO {
   @Rule(RuleType.string().required())
   captchaToken: string;
 
-  @Rule(RuleType.string().valid('admin_login').required())
+  @Rule(RuleType.string().valid('admin_login', 'admin_reset_password').required())
   scene: string;
 }
 
@@ -29,6 +29,7 @@ export class SmsController {
       phone: body.phone,
       captchaToken: body.captchaToken,
       ip: this.ctx.ip,
+      scene: body.scene,
     });
     return ok(data, this.ctx.requestId);
   }

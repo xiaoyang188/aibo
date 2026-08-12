@@ -15,6 +15,9 @@ import {
   type IEditorConfig,
   type IToolbarConfig,
 } from '@wangeditor/editor';
+import { message } from 'ant-design-vue';
+
+import { uploadAdminFile } from '#/api';
 
 import '@wangeditor/editor/dist/css/style.css';
 
@@ -43,9 +46,70 @@ const editorEl = ref<HTMLDivElement>();
 const editor = shallowRef<IDomEditor | null>(null);
 let isInnerChange = false;
 
+const IMAGE_MAX_MB = 10;
+const VIDEO_MAX_MB = 100;
+
 const cssHeight = computed(() =>
   typeof props.height === 'number' ? `${props.height}px` : props.height,
 );
+
+type InsertImageFn = (url: string, alt: string, href: string) => void;
+type InsertVideoFn = (url: string, poster?: string) => void;
+
+function isVideoFile(file: File) {
+  return (
+    (file.type || '').startsWith('video/') ||
+    /\.(mp4|webm|ogg|ogv|mov|m4v)$/i.test(file.name || '')
+  );
+}
+
+function assertUploadable(file: File, kind: 'image' | 'video') {
+  const maxMb = kind === 'video' ? VIDEO_MAX_MB : IMAGE_MAX_MB;
+  const sizeMb = file.size / (1024 * 1024);
+  if (sizeMb > maxMb) {
+    throw new Error(
+      kind === 'video'
+        ? `视频不能超过 ${maxMb}MB（当前约 ${sizeMb.toFixed(1)}MB）`
+        : `图片不能超过 ${maxMb}MB（当前约 ${sizeMb.toFixed(1)}MB）`,
+    );
+  }
+  if (kind === 'video' && !isVideoFile(file)) {
+    throw new Error('请上传 mp4 / webm / mov 等常见视频格式');
+  }
+}
+
+function uploadErrorMessage(err: any, fallback: string) {
+  const raw = String(err?.message || err || '');
+  if (/timeout/i.test(raw)) return '上传超时，请压缩后重试或检查网络';
+  if (/Network Error/i.test(raw)) {
+    return '上传失败：请确认 API 已重启，且视频不超过 100MB（mp4/webm/mov）';
+  }
+  // 拦截器已弹出业务/网络提示时，避免再用英文 Network Error 刷屏
+  if (!raw || raw === 'Network Error') return fallback;
+  return raw;
+}
+
+async function uploadEditorFile(file: File, kind: 'image' | 'video') {
+  assertUploadable(file, kind);
+  const res = await uploadAdminFile(file, `editor-${kind}`);
+  const url = res?.url;
+  if (!url) {
+    throw new Error('上传成功但未返回地址');
+  }
+  return url;
+}
+
+function collectClipboardFiles(event: ClipboardEvent) {
+  const files: File[] = [];
+  const items = event.clipboardData?.items;
+  if (!items?.length) return files;
+  for (const item of Array.from(items)) {
+    if (item.kind !== 'file') continue;
+    const file = item.getAsFile();
+    if (file) files.push(file);
+  }
+  return files;
+}
 
 onMounted(() => {
   if (!editorEl.value) return;
@@ -58,7 +122,70 @@ onMounted(() => {
       emit('update:value', html);
       emit('change', html);
     },
-    MENU_CONF: {},
+    customPaste(ed: IDomEditor, event: ClipboardEvent) {
+      const files = collectClipboardFiles(event);
+      const media = files.filter(
+        (f) =>
+          f.type.startsWith('image/') ||
+          f.type.startsWith('video/') ||
+          /\.(png|jpe?g|gif|webp|mp4|webm|ogg|mov|m4v)$/i.test(f.name),
+      );
+      if (!media.length) return true;
+
+      event.preventDefault();
+      void (async () => {
+        for (const file of media) {
+          const video = isVideoFile(file);
+          try {
+            if (video) {
+              const url = await uploadEditorFile(file, 'video');
+              ed.dangerouslyInsertHtml(
+                `<p><video src="${url}" controls style="max-width:100%"></video></p>`,
+              );
+            } else {
+              const url = await uploadEditorFile(file, 'image');
+              ed.dangerouslyInsertHtml(
+                `<p><img src="${url}" alt="${file.name || 'image'}" style="max-width:100%"/></p>`,
+              );
+            }
+          } catch (e: any) {
+            message.error(
+              uploadErrorMessage(e, video ? '粘贴视频失败' : '粘贴图片失败'),
+            );
+          }
+        }
+      })();
+      return false;
+    },
+    MENU_CONF: {
+      uploadImage: {
+        base64LimitSize: 0,
+        maxFileSize: IMAGE_MAX_MB * 1024 * 1024,
+        allowedFileTypes: ['image/*'],
+        async customUpload(file: File, insertFn: InsertImageFn) {
+          try {
+            const url = await uploadEditorFile(file, 'image');
+            insertFn(url, file.name || 'image', url);
+          } catch (e: any) {
+            message.error(uploadErrorMessage(e, '图片上传失败'));
+          }
+        },
+      },
+      uploadVideo: {
+        // wangEditor 默认仅 10MB，不调大时大视频会在客户端被拒或走空 server 报 Network Error
+        maxFileSize: VIDEO_MAX_MB * 1024 * 1024,
+        maxNumberOfFiles: 1,
+        allowedFileTypes: ['video/*'],
+        async customUpload(file: File, insertFn: InsertVideoFn) {
+          try {
+            const url = await uploadEditorFile(file, 'video');
+            insertFn(url);
+          } catch (e: any) {
+            message.error(uploadErrorMessage(e, '视频上传失败'));
+          }
+        },
+      },
+    },
   };
 
   const ed = createEditor({
@@ -70,12 +197,7 @@ onMounted(() => {
 
   if (toolbarEl.value) {
     const toolbarConfig: Partial<IToolbarConfig> = {
-      excludeKeys: [
-        'group-video',
-        'insertVideo',
-        'uploadVideo',
-        'fullScreen',
-      ],
+      excludeKeys: ['fullScreen'],
     };
     createToolbar({
       editor: ed,
@@ -147,5 +269,15 @@ onBeforeUnmount(() => {
 
 :deep(.w-e-toolbar) {
   flex-wrap: wrap;
+}
+
+:deep(.w-e-text-container video) {
+  max-width: 100%;
+  height: auto;
+}
+
+:deep(.w-e-text-container img) {
+  max-width: 100%;
+  height: auto;
 }
 </style>

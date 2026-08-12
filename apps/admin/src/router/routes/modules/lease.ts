@@ -21,6 +21,15 @@ const routes: RouteRecordRaw[] = [
         },
       },
       {
+        name: 'MonthlyVolume',
+        path: '/lease/monthly-volume',
+        component: () => import('#/views/aibo/monthly-volume/index.vue'),
+        meta: {
+          icon: 'lucide:printer',
+          title: '月打印量',
+        },
+      },
+      {
         name: 'Sales',
         path: '/lease/sales',
         component: () => import('#/views/aibo/sales/index.vue'),

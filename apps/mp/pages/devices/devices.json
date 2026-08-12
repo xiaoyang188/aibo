@@ -3,5 +3,7 @@
     "navbar": "/components/navbar/navbar"
   },
   "backgroundColor": "#ffffff",
-  "enablePullDownRefresh": true
+  "enablePullDownRefresh": true,
+  "enableShareAppMessage": true,
+  "enableShareTimeline": true
 }

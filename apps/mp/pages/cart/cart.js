@@ -1,6 +1,7 @@
 const { getAccessToken } = require('../../utils/auth');
 const cart = require('../../utils/cart');
 
+const { shareAppMessage, shareTimeline } = require('../../utils/share');
 Page({
   data: {
     list: [],
@@ -147,5 +148,15 @@ Page({
         }
         wx.showToast({ title: (err && err.message) || '操作失败', icon: 'none' });
       });
+  },
+
+  onShareAppMessage() {
+    return shareAppMessage({
+      title: '矮萝卜 · 企业 IT 设备租赁',
+      path: '/pages/index/index',
+    });
+  },
+  onShareTimeline() {
+    return shareTimeline({ title: '矮萝卜 · 企业 IT 设备租赁' });
   },
 });

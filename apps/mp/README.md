@@ -4,6 +4,8 @@
 
 全站 `navigationStyle: custom`，标题与微信胶囊垂直对齐（`components/navbar`；首页为品牌顶栏）。
 
+各页已配置分享（`onShareAppMessage` / `onShareTimeline`，json 含 `enableShareAppMessage` / `enableShareTimeline`）：内容页分享当前页；清单/订单/消息/登录等隐私页分享到首页。工具见 `utils/share.js`。
+
 ### 视觉与交互
 
 - **视觉**：纯白页底 `#fff`、橙强调、奶油次级面；列表用描边圆角组 / 行卡（勿白底叠厚重阴影）；Token 见 `app.wxss`
@@ -29,7 +31,12 @@
 6. 设备参数需执行 SQL：`server/sql/025_device_specs.sql`
 7. 云端清单需执行 SQL：`server/sql/026_mp_cart.sql`
 
-默认 `apiBase`：`http://127.0.0.1:7001`（见 `app.js`）。真机调试请改为电脑局域网 IP。
+默认 `apiBase`：正式/体验版为 `https://api.gzxzzn.com`；**开发者工具（develop）自动切到** `http://127.0.0.1:7001`（见 `app.js` `onLaunch`）。
+
+- **正式 / 体验版**：微信公众平台 → 开发管理 → 开发设置 → **服务器域名** → request 合法域名填 `https://api.gzxzzn.com`（需已配置 HTTPS 证书）。
+- **本地联调**：开发者工具勾选「不校验合法域名」；首页轮播读广告位 **小程序 · 首页轮播**（`mp_home_banner`），与官网 `home_banner` 互不影响。
+- 服务器 `.env` 建议：`PUBLIC_API_BASE=https://api.gzxzzn.com`。
+
 
 ## 页面
 

@@ -47,6 +47,14 @@ export class MpMessageController {
     return ok(data, this.ctx.requestId);
   }
 
+  @Get('/messages/unread-count', { middleware: [AuthMiddleware] })
+  async unreadCount() {
+    const count = await this.mpMessageService.countUnread(
+      this.ctx.user.userId
+    );
+    return ok({ count }, this.ctx.requestId);
+  }
+
   @Get('/messages/:id', { middleware: [AuthMiddleware] })
   async detail(@Param('id') id: string) {
     const item = await this.mpMessageService.getDetail(

@@ -1,73 +1,87 @@
-<navbar title="我的" />
-
 <view class="page mine">
-  <view wx:if="{{!profile}}" class="profile-header profile-header--guest" bindtap="goLoginPage">
-    <view class="profile-avatar">
-      <image class="profile-avatar-img" src="/assets/icons/icon-user.png" mode="aspectFit" />
+  <view class="mine-top" style="padding-top: {{navPadTop}}px;">
+    <text class="mine-slogan">{{brandTagline}}</text>
+    <image class="mine-watermark" src="{{logoUrl}}" mode="aspectFit" />
+  </view>
+
+  <view
+    wx:if="{{!profile}}"
+    class="mine-profile-card mine-profile-card--guest"
+    bindtap="goLoginPage"
+  >
+    <view class="profile-row">
+      <image class="profile-avatar" src="{{avatarUrl}}" mode="aspectFill" />
+      <view class="profile-main">
+        <text class="profile-title">点击登录</text>
+        <text class="profile-sub">登录后查看订单与租赁清单</text>
+      </view>
+      <text class="profile-arrow">›</text>
     </view>
-    <view class="profile-info">
-      <text class="profile-name">微信用户</text>
-      <text class="profile-hint">点击登录</text>
+    <view class="profile-stats">
+      <view class="profile-stat">
+        <text class="stat-num">—</text>
+        <text class="stat-label">我的订单</text>
+      </view>
+      <view class="stat-divider" />
+      <view class="profile-stat">
+        <text class="stat-num">—</text>
+        <text class="stat-label">租赁清单</text>
+      </view>
     </view>
   </view>
 
-  <view wx:else class="profile-header profile-header--logged">
-    <view class="profile-avatar profile-avatar--logged">
-      <text class="profile-initial">{{ initial }}</text>
+  <view wx:else class="mine-profile-card">
+    <view class="profile-row profile-row--link" bindtap="goProfileEdit">
+      <image class="profile-avatar" src="{{avatarUrl}}" mode="aspectFill" />
+      <view class="profile-main">
+        <text class="profile-title">{{ displayName }}</text>
+        <text class="profile-sub">{{ profile.phoneMask }}</text>
+      </view>
+      <text class="profile-arrow">›</text>
     </view>
-    <view class="profile-info">
-      <text class="profile-name">{{ profile.nickname || '微信用户' }}</text>
-      <text class="profile-id">{{ profile.phoneMask }}</text>
-      <text class="profile-id profile-id--sub" wx:if="{{profile.userId}}">ID: {{ profile.userId }}</text>
+    <view class="profile-stats">
+      <view class="profile-stat" bindtap="goOrders">
+        <text class="stat-num">{{ orderCount }}</text>
+        <text class="stat-label">我的订单</text>
+      </view>
+      <view class="stat-divider" />
+      <view class="profile-stat" bindtap="goCart">
+        <text class="stat-num">{{ cartCount }}</text>
+        <text class="stat-label">租赁清单</text>
+      </view>
     </view>
   </view>
 
-  <view class="profile-menu">
-    <view class="profile-menu-item" bindtap="goOrders">
-      <image class="menu-ico-img" src="/assets/icons/menu-order.png" mode="aspectFit" />
-      <text class="menu-label">我的订单</text>
-      <text class="menu-arrow">›</text>
-    </view>
-    <view class="profile-menu-item" bindtap="goSubmissions">
-      <image class="menu-ico-img" src="/assets/icons/menu-submit.png" mode="aspectFit" />
+  <view class="mine-menu-card">
+    <view class="menu-cell" bindtap="goSubmissions">
+      <image class="menu-ico" src="/assets/icons/menu-submit.png" mode="aspectFit" />
       <text class="menu-label">我的提交</text>
       <text class="menu-arrow">›</text>
     </view>
-    <view class="profile-menu-item" bindtap="goMessages">
-      <image class="menu-ico-img" src="/assets/icons/menu-msg.png" mode="aspectFit" />
-      <text class="menu-label">站内信</text>
+    <view class="menu-cell" bindtap="goMessages">
+      <image class="menu-ico" src="/assets/icons/menu-msg.png" mode="aspectFit" />
+      <text class="menu-label">我的消息</text>
       <view wx:if="{{unreadCount > 0}}" class="menu-badge">{{ unreadLabel }}</view>
-      <text wx:else class="menu-arrow">›</text>
-    </view>
-    <view class="profile-menu-item" bindtap="goCart">
-      <image class="menu-ico-img" src="/assets/icons/menu-cart.png" mode="aspectFit" />
-      <text class="menu-label">待租赁清单</text>
       <text class="menu-arrow">›</text>
     </view>
-    <view class="profile-menu-item" bindtap="onCallService">
-      <image class="menu-ico-img" src="/assets/icons/menu-service.png" mode="aspectFit" />
-      <text class="menu-label">联系客服</text>
-      <text class="menu-arrow">›</text>
-    </view>
-  </view>
-
-  <view class="profile-menu">
-    <view class="profile-menu-item" bindtap="goHelp">
-      <image class="menu-ico-img" src="/assets/icons/menu-help.png" mode="aspectFit" />
+    <view class="menu-cell" bindtap="goHelp">
+      <image class="menu-ico" src="/assets/icons/menu-help.png" mode="aspectFit" />
       <text class="menu-label">帮助中心</text>
       <text class="menu-arrow">›</text>
     </view>
-    <view class="profile-menu-item" bindtap="goAbout">
-      <image class="menu-ico-img" src="/assets/icons/menu-about.png" mode="aspectFit" />
+    <view class="menu-cell" bindtap="goAbout">
+      <image class="menu-ico" src="/assets/icons/menu-about.png" mode="aspectFit" />
       <text class="menu-label">关于矮萝卜</text>
       <text class="menu-arrow">›</text>
     </view>
-    <view class="profile-menu-item" bindtap="goFeedback">
-      <image class="menu-ico-img" src="/assets/icons/menu-feedback.png" mode="aspectFit" />
+    <view class="menu-cell menu-cell--last" bindtap="goFeedback">
+      <image class="menu-ico" src="/assets/icons/menu-feedback.png" mode="aspectFit" />
       <text class="menu-label">意见反馈</text>
       <text class="menu-arrow">›</text>
     </view>
   </view>
 
-  <button wx:if="{{profile}}" class="profile-logout" bindtap="onLogout">退出登录</button>
+  <button wx:if="{{profile}}" class="btn btn-soft mine-logout" bindtap="onLogout">
+    退出登录
+  </button>
 </view>

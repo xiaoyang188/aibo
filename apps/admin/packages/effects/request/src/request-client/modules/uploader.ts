@@ -22,6 +22,14 @@ class FileUploader {
         value.forEach((item, index) => {
           !isUndefined(item) && formData.append(`${key}[${index}]`, item);
         });
+      } else if (
+        key === 'file' &&
+        value &&
+        typeof value === 'object' &&
+        typeof (value as File).name === 'string'
+      ) {
+        const file = value as File;
+        formData.append(key, file, file.name || 'upload.bin');
       } else {
         !isUndefined(value) && formData.append(key, value);
       }
@@ -30,10 +38,16 @@ class FileUploader {
     const finalConfig: RequestClientConfig = {
       ...config,
       headers: {
-        'Content-Type': 'multipart/form-data',
+        // 不要写死 multipart/form-data，否则缺少 boundary，大文件易 Network Error
         ...config?.headers,
       },
     };
+
+    // 让浏览器自动带 boundary
+    if (finalConfig.headers) {
+      delete (finalConfig.headers as any)['Content-Type'];
+      delete (finalConfig.headers as any)['content-type'];
+    }
 
     return this.client.post(url, formData, finalConfig);
   }

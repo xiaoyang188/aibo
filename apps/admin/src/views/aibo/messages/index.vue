@@ -1,4 +1,4 @@
-﻿<script lang="ts" setup>
+<script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 
 import { computed, ref } from 'vue';
@@ -10,6 +10,7 @@ import { Button, Tag, message } from 'ant-design-vue';
 import { useVbenForm } from '#/adapter/form';
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import {
+  deleteMessage,
   fetchMessage,
   fetchMessages,
   saveMessage,
@@ -17,6 +18,8 @@ import {
 } from '#/api';
 
 import { DrawerBody, DrawerSection } from '../modules/drawer';
+import { withAllOption } from '../modules/filter-select';
+import GridRowActions from '../modules/grid-row-actions.vue';
 
 defineOptions({ name: 'MessagesPage' });
 
@@ -144,13 +147,15 @@ const [Grid, gridApi] = useVbenVxeGrid({
       {
         component: 'Select',
         componentProps: {
-          allowClear: true,
-          options: [
-            { label: '草稿', value: 'draft' },
-            { label: '已发送', value: 'sent' },
-          ],
-          placeholder: '全部状态',
+          options: withAllOption(
+            [
+              { label: '草稿', value: 'draft' },
+              { label: '已发送', value: 'sent' },
+            ],
+            '全部状态',
+          ),
         },
+        defaultValue: '',
         fieldName: 'status',
         label: '状态',
       },
@@ -177,7 +182,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
           cellValue ? String(cellValue).replace('T', ' ').slice(0, 19) : '—',
       },
       { field: 'status', title: '状态', width: 100, slots: { default: 'status' } },
-      { title: '操作', width: 160, fixed: 'right', showOverflow: false, slots: { default: 'actions' } },
+      { title: '操作', width: 200, fixed: 'right', showOverflow: false, slots: { default: 'actions' } },
     ],
     height: 'auto',
     pagerConfig: {},
@@ -221,16 +226,24 @@ const [Grid, gridApi] = useVbenVxeGrid({
         </Tag>
       </template>
       <template #actions="{ row }">
-        <Button type="link" @click="drawerApi.setData(row).open()">
-          {{ row.status === 'sent' ? '查看' : '编辑' }}
-        </Button>
-        <Button
-          v-if="row.status === 'draft'"
-          type="link"
-          @click="handleSend(row)"
+        <GridRowActions
+          :name="row.title"
+          :edit-label="row.status === 'sent' ? '查看' : '编辑'"
+          :show-delete="row.status === 'draft'"
+          :delete-fn="() => deleteMessage(row.id)"
+          @edit="drawerApi.setData(row).open()"
+          @deleted="gridApi.query()"
         >
-          发送
-        </Button>
+          <Button
+            v-if="row.status === 'draft'"
+            type="link"
+            size="small"
+            class="action-btn action-edit"
+            @click="handleSend(row)"
+          >
+            发送
+          </Button>
+        </GridRowActions>
       </template>
     </Grid>
   </Page>

@@ -1,6 +1,7 @@
 const { request } = require('../../utils/api');
 const { waitMinLoading } = require('../../utils/loading');
 
+const { shareAppMessage, shareTimeline } = require('../../utils/share');
 Page({
   data: {
     loading: true,
@@ -44,5 +45,15 @@ Page({
     wx.navigateTo({
       url: `/pages/cms-page/cms-page?path=${encodeURIComponent(path)}`,
     });
+  },
+
+  onShareAppMessage() {
+    return shareAppMessage({
+      title: '关于矮萝卜 · 企业 IT 设备租赁',
+      path: '/pages/about/about',
+    });
+  },
+  onShareTimeline() {
+    return shareTimeline({ title: '关于矮萝卜 · 企业 IT 设备租赁' });
   },
 });

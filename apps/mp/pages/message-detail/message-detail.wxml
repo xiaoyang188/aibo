@@ -1,18 +1,39 @@
 <navbar title="消息详情" show-back="{{true}}" />
 
-<view class="page detail" wx:if="{{item}}">
-  <view class="detail-head">
-    <text class="title">{{ item.title }}</text>
-    <view class="meta">
-      <text class="tag">{{ item.categoryLabel }}</text>
-      <text class="time">{{ item.sentAtText }}</text>
+<view class="page msg-detail" wx:if="{{item}}">
+  <view class="msg-hero msg-hero--{{item.category}}">
+    <view class="msg-hero-top">
+      <view class="msg-cat">
+        <image class="msg-cat-ico" src="{{catIcon}}" mode="aspectFit" />
+        <text class="msg-cat-label">{{ item.categoryLabel }}</text>
+      </view>
+      <text class="msg-time">{{ item.sentAtText }}</text>
+    </view>
+    <text class="msg-title">{{ item.title }}</text>
+  </view>
+
+  <view class="msg-panel">
+    <view class="msg-body" wx:if="{{contentLines.length}}">
+      <text
+        class="msg-para"
+        wx:for="{{contentLines}}"
+        wx:for-item="line"
+        wx:key="*this"
+      >{{ line }}</text>
+    </view>
+    <text wx:else class="msg-empty">暂无正文</text>
+
+    <view class="msg-actions">
+      <button
+        wx:if="{{item.refType === 'order' && item.refId}}"
+        class="btn btn-primary msg-btn-main"
+        bindtap="goOrder"
+      >查看订单</button>
+      <view class="msg-delete" bindtap="onDelete">删除消息</view>
     </view>
   </view>
-  <view class="content" wx:if="{{item.content}}">
-    <rich-text nodes="{{item.content}}" />
-  </view>
-  <button class="btn btn-ghost btn-del" bindtap="onDelete">删除消息</button>
 </view>
+
 <view wx:elif="{{loading}}" class="page-loading">
   <view class="page-loading-spinner" />
   <text class="page-loading-text">加载中…</text>

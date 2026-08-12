@@ -94,6 +94,10 @@ export function fetchSiteConfig() {
   return getJson<SiteConfig>('/v1/web/site-config');
 }
 
+export function fetchMonthlyVolumeOptions() {
+  return getJson<{ list: string[] }>('/v1/web/monthly-volume-options');
+}
+
 export function fetchHomeConfig() {
   return getJson<HomeConfig>('/v1/web/home');
 }

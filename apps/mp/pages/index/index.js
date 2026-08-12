@@ -11,6 +11,7 @@ const {
   shouldShowCityTip,
   dismissCityTip,
 } = require('../../utils/city');
+const { shareAppMessage, shareTimeline } = require('../../utils/share');
 
 Page({
   data: {
@@ -91,7 +92,10 @@ Page({
     const cityQs = cityFilter ? `&city=${encodeURIComponent(cityFilter)}` : '';
     try {
       const [ads, sols, devices, site] = await Promise.all([
-        request({ path: '/v1/web/ads?slot=mp_home_banner' }).catch(() => ({ list: [] })),
+        request({ path: '/v1/web/ads?slot=mp_home_banner' }).catch((err) => {
+          console.warn('[home] mp_home_banner 加载失败', err && err.message);
+          return { list: [] };
+        }),
         request({ path: '/v1/web/solutions?page=1&pageSize=3' }).catch(() => ({ list: [] })),
         request({ path: `/v1/mp/devices?page=1&pageSize=5${cityQs}` }).catch(() => ({
           list: [],
@@ -99,11 +103,17 @@ Page({
         request({ path: '/v1/web/site-config' }).catch(() => ({})),
       ]);
       await waitMinLoading(startedAt);
+      const banners = ((ads && ads.list) || []).map((item) => ({
+        ...item,
+        imageUrl: absUrl(item.imageUrl),
+      }));
+      if (!banners.length) {
+        console.info(
+          '[home] 小程序轮播为空：请在后台「广告管理」选择广告位「小程序 · 首页轮播」并投放',
+        );
+      }
       this.setData({
-        banners: ((ads && ads.list) || []).map((item) => ({
-          ...item,
-          imageUrl: absUrl(item.imageUrl),
-        })),
+        banners,
         solutions: ((sols && sols.list) || []).map((item) => ({
           ...item,
           coverUrl: absUrl(item.coverUrl),
@@ -212,5 +222,16 @@ Page({
       return;
     }
     wx.navigateTo({ url: `/pages/device-detail/device-detail?id=${id}` });
+  },
+
+  onShareAppMessage() {
+    return shareAppMessage({
+      title: '矮萝卜 · 企业 IT 设备租赁',
+      path: '/pages/index/index',
+    });
+  },
+
+  onShareTimeline() {
+    return shareTimeline({ title: '矮萝卜 · 企业 IT 设备租赁' });
   },
 });

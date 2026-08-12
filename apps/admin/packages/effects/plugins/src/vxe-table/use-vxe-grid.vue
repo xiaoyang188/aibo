@@ -127,6 +127,8 @@ const [Form, formApi] = useTableForm({
   submitButtonOptions: {
     content: computed(() => $t('common.search')),
   },
+  // 列表筛选通性：下拉/输入变更后自动查询（300ms 防抖）
+  submitOnChange: true,
   submitOnEnter: true,
   // 4 列：≤3 个筛选项时与重置/查询按钮同一行
   wrapperClass: 'grid-cols-1 md:grid-cols-2 lg:grid-cols-4',

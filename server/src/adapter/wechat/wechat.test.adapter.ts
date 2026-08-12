@@ -53,4 +53,8 @@ export class WechatTestAdapter implements WechatAuthPort {
       'test 模式请使用 phoneCode=plain:手机号，或直接传 phone'
     );
   }
+
+  async checkTextContent(_content: string, _openid: string): Promise<void> {
+    /* test 模式仅依赖本地词库 */
+  }
 }

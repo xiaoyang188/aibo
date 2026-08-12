@@ -7,7 +7,7 @@ import { ErrorCode } from '../common/error-codes';
 import { RedisKey } from '../common/redis-keys';
 import { AuthMiddleware } from '../middleware/auth.middleware';
 import { LeadService } from '../service/lead.service';
-import { MpAuthService } from '../service/mp-auth.service';
+import { JwtService } from '../service/jwt.service';
 import { RedisService } from '../service/redis.service';
 
 class MpLeadCreateDTO {
@@ -23,6 +23,9 @@ class MpLeadCreateDTO {
   @Rule(RuleType.string().optional().allow('', null).max(64))
   city?: string;
 
+  @Rule(RuleType.string().required().max(64))
+  monthlyVolume: string;
+
   @Rule(RuleType.string().required().max(128))
   companyName: string;
 
@@ -35,7 +38,7 @@ class MpLeadCreateDTO {
   }>;
 }
 
-/** 小程序留资：公开创建 + 登录后查看本人提交 */
+/** 小程序留资：公开创建 + 登录后按账号查看本人提交 */
 @Controller('/v1/mp')
 export class MpLeadController {
   @Inject()
@@ -45,7 +48,7 @@ export class MpLeadController {
   leadService: LeadService;
 
   @Inject()
-  mpAuthService: MpAuthService;
+  jwtService: JwtService;
 
   @Inject()
   redisService: RedisService;
@@ -53,8 +56,12 @@ export class MpLeadController {
   @Post('/leads')
   async create(@Body() body: MpLeadCreateDTO) {
     const companyName = String(body.companyName || '').trim();
+    const monthlyVolume = String(body.monthlyVolume || '').trim();
     if (!companyName) {
       throw new BizError(ErrorCode.VALIDATION, '请填写公司名称');
+    }
+    if (!monthlyVolume) {
+      throw new BizError(ErrorCode.VALIDATION, '请选择月打印量');
     }
 
     const rawDevices = Array.isArray(body.devices) ? body.devices : [];
@@ -83,13 +90,16 @@ export class MpLeadController {
     await this.assertIpRateLimit(ip);
 
     const source = body.scene === 'device' ? 'mp_device' : 'mp_list';
+    const mpUserId = this.tryMpUserId();
     const lead = await this.leadService.create({
       source,
       contactName: body.contactName,
       phone: body.phone,
       city: body.city || '深圳',
+      monthlyVolume,
       industryNeed: companyName,
       devices,
+      mpUserId,
     });
 
     return ok({ id: lead.id, code: lead.code }, this.ctx.requestId);
@@ -101,14 +111,27 @@ export class MpLeadController {
     @Query('page') page?: string,
     @Query('pageSize') pageSize?: string
   ) {
-    const phone = await this.mpAuthService.getBoundPhone(this.ctx.user.userId);
-    const data = await this.leadService.listByPhone({
-      phone,
+    const data = await this.leadService.listByMpUser({
+      mpUserId: this.ctx.user.userId,
       tab: tab || 'all',
       page: page ? Number(page) : 1,
       pageSize: pageSize ? Number(pageSize) : 20,
     });
     return ok(data, this.ctx.requestId);
+  }
+
+  /** 提交时若带登录 token，则绑定到当前账号；未登录则仅落库不留「我的提交」关联 */
+  private tryMpUserId(): string | null {
+    const header = this.ctx.get('authorization') || '';
+    const m = header.match(/^Bearer\s+(.+)$/i);
+    if (!m) return null;
+    try {
+      const payload = this.jwtService.verifyAccess(m[1].trim());
+      if (payload.type !== 'mp') return null;
+      return payload.sub;
+    } catch {
+      return null;
+    }
   }
 
   private async assertIpRateLimit(ip: string) {

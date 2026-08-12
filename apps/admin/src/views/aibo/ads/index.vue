@@ -1,7 +1,7 @@
 ﻿<script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 
-import { computed, onMounted, reactive, ref, watch } from 'vue';
+import { computed, markRaw, onMounted, reactive, ref, watch } from 'vue';
 
 import { Page, useVbenDrawer } from '@vben/common-ui';
 
@@ -9,11 +9,9 @@ import {
   Button,
   Form as AntForm,
   FormItem,
-  Image,
   Input,
   Select,
   Space,
-  Switch,
   Tag,
   message,
 } from 'ant-design-vue';
@@ -21,17 +19,20 @@ import {
 import { useVbenForm } from '#/adapter/form';
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import {
+  deleteAd,
   fetchAd,
   fetchAdSlots,
   fetchAds,
   saveAd,
   saveAdSlots,
+  setAdSort,
   setAdStatus,
   uploadAdminFile,
   type AdChannel,
   type AdSlotItem,
 } from '#/api';
 
+import AdLinkField from '../modules/ad-link-field.vue';
 import {
   DrawerBody,
   DrawerHint,
@@ -40,6 +41,17 @@ import {
   DrawerPanel,
   DrawerSection,
 } from '../modules/drawer';
+import { withAllOption, searchableSelectProps } from '../modules/filter-select';
+import GridDeletePopconfirm from '../modules/grid-delete-popconfirm.vue';
+import GridRowActions from '../modules/grid-row-actions.vue';
+import GridSortInput from '../modules/grid-sort-input.vue';
+import GridStatusSwitch from '../modules/grid-status-switch.vue';
+import GridThumb from '../modules/grid-thumb.vue';
+import {
+  isLinkCompatibleWithChannel,
+  type AdLinkChannel,
+} from '../modules/link-targets';
+import { toggleRowStatus } from '../modules/toggle-row-status';
 
 defineOptions({ name: 'AdsPage' });
 
@@ -79,6 +91,27 @@ function slotSelectOptions(channel?: AdChannel | '') {
     });
   }
   return groups;
+}
+
+function resolveSlotChannel(slotValue?: string): AdLinkChannel | '' {
+  if (!slotValue) return '';
+  const found = slotList.value.find((s) => s.value === slotValue);
+  if (found?.channel === 'mp' || found?.channel === 'web') return found.channel;
+  return String(slotValue).startsWith('mp_') ? 'mp' : 'web';
+}
+
+/** 列表筛选用：扁平 + 「全部」 */
+function slotFilterOptions(channel?: AdChannel | '') {
+  const groups = slotSelectOptions(channel);
+  return withAllOption(
+    groups.flatMap((g) =>
+      g.options.map((o) => ({
+        label: `${g.label} · ${o.label}`,
+        value: o.value,
+      })),
+    ),
+    '全部广告位',
+  );
 }
 
 function generateAdSlotValue(label: string, channel: AdChannel) {
@@ -121,9 +154,7 @@ async function loadSlots() {
     {
       fieldName: 'slot',
       componentProps: {
-        allowClear: true,
-        options,
-        placeholder: '全部广告位',
+        options: slotFilterOptions(),
       },
     },
   ]);
@@ -147,16 +178,27 @@ const [Form, formApi] = useVbenForm({
       rules: 'selectRequired',
     },
     {
-      component: 'Input',
+      component: markRaw(AdLinkField),
+      dependencies: {
+        componentProps(values) {
+          return {
+            channel: resolveSlotChannel(values.slot),
+          };
+        },
+        triggerFields: ['slot'],
+      },
       fieldName: 'linkUrl',
+      formItemClass: 'col-span-2',
       label: '跳转链接',
+      modelPropName: 'value',
+      help: '站内按广告位所属端选择页面；站外可手动输入。官网位不可填小程序路径，小程序位不可填官网路径。',
     },
     {
       component: 'Input',
       fieldName: 'videoUrl',
       formItemClass: 'col-span-2',
       label: '视频地址',
-      help: '官网媒体/实力广告位可填 HTTPS 视频直链，点击播放钮弹层播放',
+      help: '官网「企业视频介绍」广告位可填 HTTPS 视频直链，点击播放钮弹层播放',
     },
     {
       component: 'DatePicker',
@@ -229,11 +271,25 @@ const [Drawer, drawerApi] = useVbenDrawer({
     drawerApi.lock();
     try {
       const values = await formApi.getValues();
+      const channel = resolveSlotChannel(values.slot);
+      const linkUrl = String(values.linkUrl || '').trim();
+      if (
+        channel &&
+        linkUrl &&
+        !isLinkCompatibleWithChannel(linkUrl, channel)
+      ) {
+        message.error(
+          channel === 'mp'
+            ? '小程序广告位不能使用官网路径（如 /about.html），请选小程序站内页或填写 https 外链'
+            : '官网广告位不能使用小程序路径（/pages/...）',
+        );
+        return;
+      }
       const cover = pickCover(values.coverFileList as any[], editing.value);
       await saveAd(editing.value?.id || null, {
         title: values.title,
         slot: values.slot,
-        linkUrl: values.linkUrl,
+        linkUrl: linkUrl || null,
         videoUrl: values.videoUrl || null,
         startAt: values.startAt || null,
         endAt: values.endAt || null,
@@ -351,7 +407,6 @@ async function handleRemoveSlot(item: AdSlotItem) {
     await saveAdSlots({
       slots: slotList.value.filter((s) => s.value !== item.value),
     });
-    message.success('已删除');
     await loadSlots();
   } finally {
     slotDrawerApi.unlock();
@@ -363,11 +418,24 @@ function onChannelChange(v: any) {
   newSlot.channel = String(raw) === 'mp' ? 'mp' : 'web';
 }
 
-async function toggleStatus(row: any, checked: any) {
-  const next = checked === true || checked === 1 ? 1 : 0;
-  await setAdStatus(row.id, next);
-  message.success(next === 1 ? '已投放' : '已停用');
-  gridApi.query();
+async function toggleStatus(row: any, checked: boolean) {
+  await toggleRowStatus(row, checked, setAdStatus, {
+    on: '已投放',
+    off: '已停用',
+  });
+}
+
+async function handleSortChange(row: any, sort: number) {
+  const prev = Number(row.sort) || 0;
+  if (prev === sort) return;
+  row.sort = sort;
+  try {
+    await setAdSort(row.id, sort);
+    message.success('排序已更新');
+    await gridApi.query();
+  } catch {
+    row.sort = prev;
+  }
 }
 
 const [Grid, gridApi] = useVbenVxeGrid({
@@ -376,36 +444,35 @@ const [Grid, gridApi] = useVbenVxeGrid({
       {
         component: 'Select',
         componentProps: {
-          allowClear: true,
-          options: [
-            { label: '官网', value: 'web' },
-            { label: '小程序', value: 'mp' },
-          ],
-          placeholder: '全部端',
-          onChange: (channel: AdChannel | undefined) => {
+          options: withAllOption(
+            [
+              { label: '官网', value: 'web' },
+              { label: '小程序', value: 'mp' },
+            ],
+            '全部端',
+          ),
+          onChange: (channel: AdChannel | '' | undefined) => {
             gridApi.formApi?.updateSchema?.([
               {
                 fieldName: 'slot',
                 componentProps: {
-                  allowClear: true,
-                  options: slotSelectOptions(channel || ''),
-                  placeholder: '全部广告位',
+                  options: slotFilterOptions(channel || ''),
                 },
               },
             ]);
-            gridApi.formApi?.setFieldValue?.('slot', undefined);
+            gridApi.formApi?.setFieldValue?.('slot', '');
           },
         },
+        defaultValue: '',
         fieldName: 'channel',
         label: '所属端',
       },
       {
         component: 'Select',
         componentProps: {
-          allowClear: true,
-          options: [],
-          placeholder: '全部广告位',
+          options: withAllOption([], '全部广告位'),
         },
+        defaultValue: '',
         fieldName: 'slot',
         label: '广告位',
       },
@@ -430,18 +497,26 @@ const [Grid, gridApi] = useVbenVxeGrid({
       },
       { field: 'slotLabel', title: '广告位', minWidth: 160 },
       {
+        field: 'sort',
+        title: '排序',
+        width: 100,
+        slots: { default: 'sort' },
+      },
+      {
         field: 'startAt',
         title: '投放时段',
         minWidth: 180,
         formatter: ({ row }) => {
           if (!row.startAt && !row.endAt) return '长期';
-          return `${row.startAt || '—'} ~ ${row.endAt || '—'}`;
+          const start = row.startAt ? String(row.startAt).slice(0, 10) : '—';
+          const end = row.endAt ? String(row.endAt).slice(0, 10) : '—';
+          return `${start} ~ ${end}`;
         },
       },
       { field: 'status', title: '状态', width: 120, slots: { default: 'status' } },
       {
         title: '操作',
-        width: 100,
+        width: 140,
         fixed: 'right',
         showOverflow: false,
         slots: { default: 'actions' },
@@ -493,6 +568,7 @@ onMounted(() => {
           <AntForm layout="vertical" class="ad-slot-form">
             <FormItem label="所属端" required>
               <Select
+                v-bind="searchableSelectProps"
                 :value="newSlot.channel"
                 :options="CHANNEL_OPTIONS"
                 class="w-full"
@@ -537,14 +613,10 @@ onMounted(() => {
                 >
                   内置
                 </span>
-                <Button
-                  v-else
-                  type="link"
-                  danger
-                  @click="handleRemoveSlot(item)"
-                >
-                  删除
-                </Button>
+                <GridDeletePopconfirm
+                  :name="item.label"
+                  :delete-fn="() => handleRemoveSlot(item)"
+                />
               </template>
             </DrawerListItem>
             <div
@@ -579,14 +651,10 @@ onMounted(() => {
                 >
                   内置
                 </span>
-                <Button
-                  v-else
-                  type="link"
-                  danger
-                  @click="handleRemoveSlot(item)"
-                >
-                  删除
-                </Button>
+                <GridDeletePopconfirm
+                  :name="item.label"
+                  :delete-fn="() => handleRemoveSlot(item)"
+                />
               </template>
             </DrawerListItem>
             <div
@@ -610,32 +678,31 @@ onMounted(() => {
         </Space>
       </template>
       <template #thumb="{ row }">
-        <a
-          v-if="row.imageUrl"
-          :href="row.imageUrl"
-          target="_blank"
-          rel="noopener noreferrer"
-          class="inline-block"
-        >
-          <Image
-            :src="row.imageUrl"
-            :width="56"
-            :height="36"
-            class="cursor-pointer rounded object-cover"
-          />
-        </a>
-        <span v-else class="text-muted-foreground">—</span>
+        <GridThumb :src="row.imageUrl" />
+      </template>
+      <template #sort="{ row }">
+        <GridSortInput
+          :key="row.id"
+          :value="Number(row.sort) || 0"
+          @change="(v) => handleSortChange(row, v)"
+        />
       </template>
       <template #status="{ row }">
-        <Switch
+        <GridStatusSwitch
+          :key="row.id"
           :checked="row.status === 1"
-          checked-children="投放中"
-          un-checked-children="停用"
+          checked-text="投放中"
+          unchecked-text="停用"
           @change="(c) => toggleStatus(row, c)"
         />
       </template>
       <template #actions="{ row }">
-        <Button type="link" @click="drawerApi.setData(row).open()">编辑</Button>
+        <GridRowActions
+          :name="row.title"
+          :delete-fn="() => deleteAd(row.id)"
+          @edit="drawerApi.setData(row).open()"
+          @deleted="gridApi.query()"
+        />
       </template>
     </Grid>
   </Page>

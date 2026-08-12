@@ -140,6 +140,14 @@ export class SalesService {
     return this.getById(id);
   }
 
+  async delete(id: string) {
+    const item = await this.getById(id);
+    if (Number(item.leadCount || 0) > 0 || Number(item.orderCount || 0) > 0) {
+      throw new BizError(ErrorCode.VALIDATION, '该商务仍有关联线索或订单，无法删除');
+    }
+    await this.mysqlService.execute(`DELETE FROM sales_person WHERE id = ?`, [id]);
+  }
+
   private normalizeList(list?: string[]) {
     return [...new Set((list || []).map((x) => String(x || '').trim()).filter(Boolean))];
   }

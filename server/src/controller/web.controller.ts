@@ -46,6 +46,14 @@ export class WebController {
     return ok(await this.webPublicService.getSiteConfig(), this.ctx.requestId);
   }
 
+  @Get('/monthly-volume-options')
+  async monthlyVolumeOptions() {
+    return ok(
+      await this.webPublicService.getMonthlyVolumeOptions(),
+      this.ctx.requestId
+    );
+  }
+
   @Get('/home')
   async home() {
     return ok(await this.webPublicService.getHomeConfig(), this.ctx.requestId);

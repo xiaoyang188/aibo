@@ -11,6 +11,8 @@ const {
 
 const PAGE_SIZE = 10;
 
+const { shareAppMessage, shareTimeline } = require('../../utils/share');
+
 Page({
   data: {
     city: '全国',
@@ -171,5 +173,17 @@ Page({
     const id = e.currentTarget.dataset.id;
     if (!id) return;
     wx.navigateTo({ url: `/pages/device-detail/device-detail?id=${id}` });
+  },
+
+  onShareAppMessage() {
+    const city = this.data.city || '全国';
+    const q = city && city !== '全国' ? '?city=' + encodeURIComponent(city) : '';
+    return shareAppMessage({
+      title: '矮萝卜 · 可租设备',
+      path: '/pages/devices/devices' + q,
+    });
+  },
+  onShareTimeline() {
+    return shareTimeline({ title: '矮萝卜 · 可租设备' });
   },
 });

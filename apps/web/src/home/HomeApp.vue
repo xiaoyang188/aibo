@@ -10,16 +10,9 @@ import {
   type AdItem,
   type HomeAdvantage,
   type SolutionItem,
-  type AboutStat,
 } from '@/shared/api';
 
 const PLACEHOLDER_IMG = '/assets/quexingtu.png';
-
-const DEFAULT_STRENGTH_STATS: AboutStat[] = [
-  { value: '3,000+', label: '服务企业' },
-  { value: '50,000+', label: '在租设备' },
-  { value: '99.2%', label: '客户满意度' },
-];
 
 /** 无 CMS 广告时仅保留一条缺省 Banner，避免满屏 mock */
 const FALLBACK_BANNERS: AdItem[] = [
@@ -53,14 +46,13 @@ const FEATURE_ICON_PATHS = [
 ];
 
 const siteHotline = ref('400-888-6688');
-const strengthStats = ref<AboutStat[]>([...DEFAULT_STRENGTH_STATS]);
 const videoOpen = ref(false);
 const videoUrl = ref('');
 const advantages = ref<HomeAdvantage[]>([]);
 const banners = ref<AdItem[]>([]);
 const promoAds = ref<AdItem[]>([]);
-const mediaAd = ref<AdItem | null>(null);
-const strengthAd = ref<AdItem | null>(null);
+/** 企业视频介绍（原媒体背书 + 企业实力，同一广告位多条） */
+const videoAds = ref<AdItem[]>([]);
 const mapAds = ref<AdItem[]>([]);
 const solutions = ref<SolutionItem[]>([]);
 const slide = ref(0);
@@ -222,7 +214,7 @@ function dualStyle(ad: AdItem) {
   const url = ad.imageUrl || '';
   if (!url) return undefined;
   return {
-    backgroundImage: `linear-gradient(120deg, rgba(20,24,32,.72) 0%, rgba(20,24,32,.28) 55%, transparent 100%), url(${url})`,
+    backgroundImage: `url(${url})`,
   };
 }
 
@@ -253,25 +245,17 @@ function restartMapAutoplay() {
 
 onMounted(async () => {
   try {
-    const [site, home, ads, promo, media, strength, map, sols] =
+    const [site, home, ads, promo, strength, map, sols] =
       await Promise.all([
         fetchSiteConfig(),
         fetchHomeConfig(),
         fetchAds('home_banner'),
         fetchAds('promo_banner'),
-        fetchAds('media_banner'),
         fetchAds('strength_banner'),
         fetchAds('map_banner'),
         fetchSolutions({ pageSize: 8 }),
       ]);
     siteHotline.value = site.bizHotline || siteHotline.value;
-    const stats = Array.isArray(site.aboutStats) ? site.aboutStats : [];
-    strengthStats.value = stats.length
-      ? stats.slice(0, 3).map((s) => ({
-          value: String(s.value || '').trim(),
-          label: String(s.label || '').trim(),
-        }))
-      : [...DEFAULT_STRENGTH_STATS];
     advantages.value = (home.advantages || []).slice(0, 4);
     banners.value =
       ads.length && ads.some((a) => a.imageUrl)
@@ -286,8 +270,7 @@ onMounted(async () => {
             }))
           : FALLBACK_BANNERS;
     promoAds.value = promo.length ? promo : [];
-    mediaAd.value = media[0] || null;
-    strengthAd.value = strength[0] || null;
+    videoAds.value = strength.length ? strength : [];
     mapAds.value =
       map.length && map.some((a) => a.imageUrl)
         ? map.map((a) => ({ ...a, imageUrl: a.imageUrl || PLACEHOLDER_IMG }))
@@ -300,8 +283,7 @@ onMounted(async () => {
     error.value = e?.message || '加载失败';
     banners.value = FALLBACK_BANNERS;
     promoAds.value = [];
-    mediaAd.value = null;
-    strengthAd.value = null;
+    videoAds.value = [];
     mapAds.value = [];
     resetHeroRail();
   } finally {
@@ -333,7 +315,7 @@ onUnmounted(() => {
           @transitionend="onRailTransitionEnd"
         >
           <a
-            v-for="(item, i) in railBanners"
+            v-for="item in railBanners"
             :key="item.key"
             class="ref-hero-slide"
             :href="item.ad.linkUrl || '/consult.html'"
@@ -369,7 +351,7 @@ onUnmounted(() => {
             type="button"
             class="ref-hero-arrow ref-hero-arrow--next"
             aria-label="下一张"
-            @click.stop="nextSlide"
+            @click.stop="() => nextSlide()"
           >
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
               <path
@@ -440,16 +422,16 @@ onUnmounted(() => {
       </div>
     </section>
 
-    <!-- 4. 视频 / 仓配封面 -->
-    <section v-if="mediaAd || strengthAd" class="ref-media">
-      <div class="container">
+    <!-- 4. 企业视频介绍（同一广告位多条竖排） -->
+    <section v-if="videoAds.length" class="ref-media">
+      <div class="container ref-media-stack">
         <div
-          class="ref-media-card ref-media-card--network"
+          v-for="ad in videoAds"
+          :key="ad.id"
+          class="ref-media-card"
           :style="
-            mediaAd?.imageUrl
-              ? {
-                  backgroundImage: `linear-gradient(180deg, rgba(0,0,0,.18) 0%, rgba(0,0,0,.55) 100%), url(${mediaAd.imageUrl})`,
-                }
+            ad.imageUrl
+              ? { backgroundImage: `url(${ad.imageUrl})` }
               : undefined
           "
         >
@@ -457,59 +439,8 @@ onUnmounted(() => {
             type="button"
             class="ref-media-play"
             aria-label="播放视频"
-            :disabled="!mediaAd?.videoUrl && !mediaAd?.linkUrl"
-            @click="playMedia(mediaAd)"
-          >
-            <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor">
-              <path d="M8 5v14l11-7z" />
-            </svg>
-          </button>
-          <!-- 文案暂隐，仅保留封面与播放钮 -->
-          <!--
-          <div class="ref-media-caption">
-            <h3>{{ mediaAd?.title || '服务网络 · 覆盖全国' }}</h3>
-            <p>多仓配货，就近交付，快速响应</p>
-          </div>
-          -->
-          <div class="ref-media-progress" aria-hidden="true" />
-        </div>
-      </div>
-    </section>
-
-    <!-- 5. 企业实力（全宽大楼封面） -->
-    <section class="ref-strength">
-      <div class="container">
-        <div
-          class="ref-strength-card ref-strength-card--photo"
-          :style="
-            strengthAd?.imageUrl
-              ? {
-                  backgroundImage: `linear-gradient(90deg, rgba(16,18,24,.78) 0%, rgba(16,18,24,.35) 48%, rgba(16,18,24,.2) 100%), url(${strengthAd.imageUrl})`,
-                }
-              : undefined
-          "
-        >
-          <!-- 文案/数据/按钮暂隐，仅保留封面与播放钮 -->
-          <!--
-          <div class="ref-strength-left">
-            <div class="ref-strength-badge">15<span>Years</span></div>
-            <h2>企业实力</h2>
-            <p class="ref-strength-name">矮萝卜科技 · 专注企业 IT 设备租赁</p>
-            <div class="ref-strength-stats">
-              <div v-for="(stat, i) in strengthStats" :key="i">
-                <strong>{{ stat.value }}</strong>
-                <span>{{ stat.label }}</span>
-              </div>
-            </div>
-            <a href="/about.html" class="btn btn-outline">了解更多</a>
-          </div>
-          -->
-          <button
-            type="button"
-            class="ref-media-play ref-strength-play"
-            aria-label="播放企业视频"
-            :disabled="!strengthAd?.videoUrl && !strengthAd?.linkUrl"
-            @click="playMedia(strengthAd)"
+            :disabled="!ad.videoUrl && !ad.linkUrl"
+            @click="playMedia(ad)"
           >
             <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor">
               <path d="M8 5v14l11-7z" />
@@ -519,7 +450,8 @@ onUnmounted(() => {
       </div>
     </section>
 
-    <!-- 6. 行业方案 -->
+    <!-- 5. 行业方案 -->
+
     <section class="ref-solutions" id="solutions">
       <div class="container">
         <div class="ref-solutions-header">
@@ -557,7 +489,7 @@ onUnmounted(() => {
       </div>
     </section>
 
-    <!-- 7. 底部地图 / 服务网络轮播广告位（居中安全区，非全屏） -->
+    <!-- 6. 底部地图 / 服务网络轮播广告位（居中安全区，非全屏） -->
     <section v-if="mapAds.length" class="ref-map" aria-label="服务网络广告轮播">
       <div class="container">
         <div class="ref-map-frame">
@@ -628,7 +560,7 @@ onUnmounted(() => {
       </div>
     </section>
 
-    <!-- 8. CTA -->
+    <!-- 7. CTA -->
     <section class="ref-cta">
       <div class="container ref-cta-inner">
         <div>

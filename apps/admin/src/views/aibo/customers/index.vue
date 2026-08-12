@@ -1,4 +1,4 @@
-﻿<script lang="ts" setup>
+<script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { CustomerItem } from '#/api';
 
@@ -10,6 +10,7 @@ import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { fetchCustomers } from '#/api';
 
 import DetailDrawer from './modules/detail-drawer.vue';
+import { withAllOption } from '../modules/filter-select';
 
 defineOptions({ name: 'CustomersPage' });
 
@@ -37,13 +38,15 @@ const [Grid, gridApi] = useVbenVxeGrid({
       {
         component: 'Select',
         componentProps: {
-          allowClear: true,
-          options: [
-            { label: '签约客户', value: 'contract' },
-            { label: '小程序用户', value: 'mp_user' },
-          ],
-          placeholder: '全部类型',
+          options: withAllOption(
+            [
+              { label: '签约客户', value: 'contract' },
+              { label: '小程序用户', value: 'mp_user' },
+            ],
+            '全部类型',
+          ),
         },
+        defaultValue: '',
         fieldName: 'type',
         label: '客户类型',
       },

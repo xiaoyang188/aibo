@@ -1,6 +1,7 @@
 const { request } = require('../../utils/api');
 const { waitMinLoading } = require('../../utils/loading');
 
+const { shareAppMessage, shareTimeline } = require('../../utils/share');
 Page({
   data: {
     path: '',
@@ -40,5 +41,24 @@ Page({
           wx.showToast({ title: (e && e.message) || '加载失败', icon: 'none' });
         })
       );
+  },
+
+  onShareAppMessage() {
+    const pagePath = this.data.path || '';
+    const title = this.data.title || '矮萝卜';
+    return shareAppMessage({
+      title: title + ' · 矮萝卜',
+      path: pagePath
+        ? '/pages/cms-page/cms-page?path=' + encodeURIComponent(pagePath)
+        : '/pages/index/index',
+    });
+  },
+  onShareTimeline() {
+    const pagePath = this.data.path || '';
+    const title = this.data.title || '矮萝卜';
+    return shareTimeline({
+      title: title + ' · 矮萝卜',
+      query: pagePath ? 'path=' + encodeURIComponent(pagePath) : '',
+    });
   },
 });

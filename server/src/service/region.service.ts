@@ -137,6 +137,14 @@ export class RegionService {
     return this.getById(id);
   }
 
+  async delete(id: string) {
+    await this.getById(id);
+    await this.mysqlService.execute(
+      `DELETE FROM service_region WHERE id = ?`,
+      [id]
+    );
+  }
+
   private normalizeList(list?: string[]) {
     return [
       ...new Set(

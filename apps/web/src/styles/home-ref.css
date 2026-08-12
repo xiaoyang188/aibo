@@ -209,6 +209,7 @@
   padding: 22px 18px;
   border-radius: 10px;
   transition: background 0.2s;
+  cursor: pointer;
 }
 .ref-feature:hover {
   background: var(--orange-light);
@@ -269,24 +270,10 @@
   background-position: center;
 }
 .ref-dual-card--office {
-  background-image:
-    linear-gradient(
-      120deg,
-      rgba(20, 24, 32, 0.72) 0%,
-      rgba(20, 24, 32, 0.25) 55%,
-      transparent 100%
-    ),
-    linear-gradient(145deg, #3a3f4b 0%, #1c1f26 100%);
+  background-image: linear-gradient(145deg, #3a3f4b 0%, #1c1f26 100%);
 }
 .ref-dual-card--buy {
-  background-image:
-    linear-gradient(
-      120deg,
-      rgba(20, 24, 32, 0.72) 0%,
-      rgba(20, 24, 32, 0.25) 55%,
-      transparent 100%
-    ),
-    linear-gradient(145deg, #2f3540 0%, #181b22 100%);
+  background-image: linear-gradient(145deg, #2f3540 0%, #181b22 100%);
 }
 .ref-dual-copy h3 {
   font-size: 24px;
@@ -328,10 +315,15 @@
   background: rgba(255, 255, 255, 0.12);
 }
 
-/* ===== 服务网络媒体位：浅灰带，与上下白底拉开层次 ===== */
+/* ===== 企业视频介绍：浅灰带，多封面竖排 ===== */
 .ref-media {
-  padding: 40px 0 20px;
+  padding: 40px 0 48px;
   background: #f4f4f5;
+}
+.ref-media-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
 }
 .ref-media-card {
   position: relative;
@@ -341,12 +333,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-}
-.ref-media-card--network {
   background-color: #3a3f4b;
-  background-image:
-    linear-gradient(180deg, rgba(0, 0, 0, 0.15) 0%, rgba(0, 0, 0, 0.55) 100%),
-    linear-gradient(145deg, #4a5568 0%, #1f2937 100%);
   background-size: cover;
   background-position: center;
 }

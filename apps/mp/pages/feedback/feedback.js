@@ -6,6 +6,7 @@ const TYPE_OPTIONS = [
   { value: 'other', label: '其他' },
 ];
 
+const { shareAppMessage, shareTimeline } = require('../../utils/share');
 Page({
   data: {
     types: TYPE_OPTIONS,
@@ -68,5 +69,15 @@ Page({
 
   goMine() {
     wx.switchTab({ url: '/pages/mine/mine' });
+  },
+
+  onShareAppMessage() {
+    return shareAppMessage({
+      title: '矮萝卜 · 企业 IT 设备租赁',
+      path: '/pages/index/index',
+    });
+  },
+  onShareTimeline() {
+    return shareTimeline({ title: '矮萝卜 · 企业 IT 设备租赁' });
   },
 });

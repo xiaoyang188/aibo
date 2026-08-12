@@ -1,4 +1,4 @@
-﻿<script lang="ts" setup>
+<script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 
 import { computed, ref } from 'vue';
@@ -18,6 +18,7 @@ import {
   DrawerSection,
   type DrawerMetaItem,
 } from '../modules/drawer';
+import { withAllOption } from '../modules/filter-select';
 
 defineOptions({ name: 'FeedbackPage' });
 
@@ -125,13 +126,15 @@ const [Grid, gridApi] = useVbenVxeGrid({
       {
         component: 'Select',
         componentProps: {
-          allowClear: true,
-          options: [
-            { label: '待处理', value: 'pending' },
-            { label: '已处理', value: 'done' },
-          ],
-          placeholder: '全部状态',
+          options: withAllOption(
+            [
+              { label: '待处理', value: 'pending' },
+              { label: '已处理', value: 'done' },
+            ],
+            '全部状态',
+          ),
         },
+        defaultValue: '',
         fieldName: 'status',
         label: '状态',
       },

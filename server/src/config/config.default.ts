@@ -7,8 +7,11 @@ loadEnv({ path: join(__dirname, '../../.env') });
 
 const port = Number(process.env.MIDWAY_SERVER_PORT || 7001);
 
-/** 与 UploadService.ALLOWED_MIME 对齐；勿用系统 TEMP（易被清理导致 ENOENT） */
+/** 与 UploadService 允许类型对齐；勿用系统 TEMP（易被清理导致 ENOENT） */
 const uploadTmpDir = join(__dirname, '../../.data/upload-tmp');
+const uploadImageMaxMb = Number(process.env.OSS_UPLOAD_MAX_MB || 10);
+const uploadVideoMaxMb = Number(process.env.OSS_UPLOAD_VIDEO_MAX_MB || 100);
+const uploadMaxMb = Math.max(uploadImageMaxMb, uploadVideoMaxMb);
 
 export default {
   keys: process.env.APP_KEYS || 'aibo-local-change-me',
@@ -32,7 +35,7 @@ export default {
   },
   oss: {
     mode: process.env.OSS_MODE || 'test',
-    maxMb: Number(process.env.OSS_UPLOAD_MAX_MB || 10),
+    maxMb: uploadImageMaxMb,
     localRoot: process.env.OSS_LOCAL_ROOT || '.data/oss',
     envPrefix: process.env.NODE_ENV || 'local',
     region: process.env.OSS_REGION || '',
@@ -45,8 +48,9 @@ export default {
   },
   upload: {
     mode: 'file',
-    fileSize: `${Number(process.env.OSS_UPLOAD_MAX_MB || 10)}mb`,
-    whitelist: ['.jpg', '.jpeg', '.png', '.webp', '.gif', '.pdf'],
+    fileSize: `${uploadMaxMb}mb`,
+    // null=不在中间件拦扩展名（大小写/无后缀由 UploadService 校验），避免被掐断成 Network Error
+    whitelist: null,
     tmpdir: uploadTmpDir,
     // 仅解析上传接口，避免任意 POST 被当成 multipart 写临时盘
     match: /\/v1\/common\/upload/,

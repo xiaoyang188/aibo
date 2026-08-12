@@ -2,9 +2,11 @@ import { Provide, Inject } from '@midwayjs/core';
 import { RowDataPacket } from 'mysql2';
 import { MysqlService } from './mysql.service';
 import { AdminNoticeService } from './admin-notice.service';
+import { MpMessageService } from './mp-message.service';
+import { SettingService } from './setting.service';
 import { BizError } from '../common/biz-error';
 import { ErrorCode } from '../common/error-codes';
-import { newId, randomDigits } from '../common/crypto';
+import { newId, randomDigits, maskPhone } from '../common/crypto';
 
 export type LeadSource =
   | 'mp_list'
@@ -32,6 +34,7 @@ export interface LeadRow extends RowDataPacket {
   follow_status: LeadFollowStatus;
   follow_note: string | null;
   read_only: number;
+  mp_user_id: string | null;
   order_id: string | null;
   contract_no: string | null;
   contract_url: string | null;
@@ -86,6 +89,12 @@ export class LeadService {
 
   @Inject()
   adminNoticeService: AdminNoticeService;
+
+  @Inject()
+  mpMessageService: MpMessageService;
+
+  @Inject()
+  settingService: SettingService;
 
   async list(query: {
     source?: string;
@@ -217,7 +226,51 @@ export class LeadService {
     return s;
   }
 
-  /** 小程序：按绑定手机号查本人意向（不回传明文 phone） */
+  /** 小程序：按登录账号查本人意向（与留资手机号无关） */
+  async listByMpUser(query: {
+    mpUserId: string;
+    tab?: string;
+    page?: number;
+    pageSize?: number;
+  }) {
+    const mpUserId = String(query.mpUserId || '').trim();
+    if (!mpUserId) {
+      throw new BizError(ErrorCode.VALIDATION, '用户无效');
+    }
+    const page = Math.max(1, Number(query.page || 1));
+    const pageSize = Math.min(50, Math.max(1, Number(query.pageSize || 20)));
+    const where: string[] = ['mp_user_id = ?'];
+    const params: any[] = [mpUserId];
+
+    const tab = query.tab || 'all';
+    if (tab === 'waiting') {
+      where.push(`follow_status IN ('pending','following')`);
+    } else if (tab === 'signed') {
+      where.push(`follow_status = 'contracted'`);
+    }
+
+    const whereSql = `WHERE ${where.join(' AND ')}`;
+    const countRows = await this.mysqlService.query<RowDataPacket[]>(
+      `SELECT COUNT(1) AS total FROM lead_intent ${whereSql}`,
+      params
+    );
+    const total = Number(countRows[0]?.total || 0);
+    const rows = await this.mysqlService.query<LeadRow[]>(
+      `SELECT * FROM lead_intent ${whereSql}
+       ORDER BY created_at DESC
+       LIMIT ? OFFSET ?`,
+      [...params, pageSize, (page - 1) * pageSize]
+    );
+
+    return {
+      list: rows.map((r) => this.toMpPublic(r)),
+      total,
+      page,
+      pageSize,
+    };
+  }
+
+  /** @deprecated 小程序已改按 mp_user_id 查询，保留仅供兼容 */
   async listByPhone(query: {
     phone: string;
     tab?: string;
@@ -299,6 +352,7 @@ export class LeadService {
     devices?: Array<{ name: string; qty?: number; monthlyRent?: number }>;
     salesName?: string | null;
     followNote?: string | null;
+    mpUserId?: string | null;
   }) {
     const contactName = String(input.contactName || '').trim();
     const phone = String(input.phone || '').trim();
@@ -314,6 +368,10 @@ export class LeadService {
       throw new BizError(ErrorCode.VALIDATION, '线索来源不合法');
     }
 
+    if (source !== 'admin' && input.monthlyVolume?.trim()) {
+      await this.settingService.assertMonthlyVolume(input.monthlyVolume);
+    }
+
     const id = newId('lead');
     const code = await this.nextLeadCode();
     const devices = Array.isArray(input.devices) ? input.devices : [];
@@ -322,8 +380,8 @@ export class LeadService {
     await this.mysqlService.execute(
       `INSERT INTO lead_intent
         (id, code, source, contact_name, phone, city, monthly_volume, industry_need,
-         devices_json, sales_name, follow_status, follow_note, read_only)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, CAST(? AS JSON), ?, 'pending', ?, ?)`,
+         devices_json, sales_name, follow_status, follow_note, read_only, mp_user_id)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, CAST(? AS JSON), ?, 'pending', ?, ?, ?)`,
       [
         id,
         code,
@@ -337,6 +395,7 @@ export class LeadService {
         input.salesName?.trim() || null,
         input.followNote?.trim() || null,
         readOnly,
+        input.mpUserId?.trim() || null,
       ]
     );
 
@@ -513,6 +572,8 @@ export class LeadService {
       ]
     );
 
+    await this.mpMessageService.notifyOrderSigned(orderId, orderCode);
+
     return this.getById(id);
   }
 
@@ -569,6 +630,7 @@ export class LeadService {
              type = 'contract',
              name = ?,
              contact_name = ?,
+             phone = ?,
              city = COALESCE(?, city),
              last_active_at = NOW(),
              updated_at = NOW()
@@ -576,6 +638,7 @@ export class LeadService {
           [
             lead.contactName || phone,
             lead.contactName || null,
+            phone,
             lead.city || null,
             exist[0].id,
           ]
@@ -657,11 +720,13 @@ export class LeadService {
       source,
       sourceLabel: SOURCE_LABEL[source] || r.source,
       contactName: r.contact_name,
+      contactPhone: r.phone ? maskPhone(String(r.phone)) : '',
       city: r.city || '',
       companyName: r.industry_need || '',
       devices: this.parseDevices(r.devices_json),
       followStatus,
       followStatusLabel: MP_STATUS_LABEL[followStatus] || r.follow_status,
+      orderId: r.order_id || null,
       createdAt: r.created_at,
     };
   }

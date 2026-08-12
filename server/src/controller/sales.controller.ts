@@ -3,6 +3,7 @@ import {
   Get,
   Post,
   Put,
+  Del,
   Body,
   Inject,
   Query,
@@ -75,5 +76,11 @@ export class SalesController {
   @Put('/:id')
   async update(@Param('id') id: string, @Body() body: SalesUpdateDTO) {
     return ok(await this.salesService.update(id, body), this.ctx.requestId);
+  }
+
+  @Del('/:id')
+  async remove(@Param('id') id: string) {
+    await this.salesService.delete(id);
+    return ok({ ok: true }, this.ctx.requestId);
   }
 }

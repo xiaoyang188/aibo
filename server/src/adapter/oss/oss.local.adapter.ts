@@ -50,7 +50,7 @@ export class OssLocalAdapter implements OssPort {
     const full = join(this.rootDir(), key);
     await mkdir(dirname(full), { recursive: true });
     await writeFile(full, buffer);
-    const url = await this.getSignedUrl(key, 15 * 60);
+    const url = await this.getSignedUrl(key, 7 * 24 * 3600);
     return { key, url };
   }
 

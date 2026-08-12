@@ -1,14 +1,9 @@
 const { request } = require('../../utils/api');
 const { getAccessToken } = require('../../utils/auth');
 const { waitMinLoading } = require('../../utils/loading');
+const { formatTime } = require('../../utils/time');
 
 const PAGE_SIZE = 20;
-
-function formatTime(v) {
-  if (!v) return '';
-  const s = String(v).replace('T', ' ');
-  return s.length >= 16 ? s.slice(0, 16) : s;
-}
 
 function deviceSummary(devices) {
   const list = Array.isArray(devices) ? devices : [];
@@ -21,6 +16,7 @@ function deviceSummary(devices) {
     .join('、');
 }
 
+const { shareAppMessage, shareTimeline } = require('../../utils/share');
 Page({
   data: {
     loggedIn: false,
@@ -140,5 +136,15 @@ Page({
   onCardTap(e) {
     if (!e.currentTarget.dataset.signed) return;
     this.goOrders();
+  },
+
+  onShareAppMessage() {
+    return shareAppMessage({
+      title: '矮萝卜 · 企业 IT 设备租赁',
+      path: '/pages/index/index',
+    });
+  },
+  onShareTimeline() {
+    return shareTimeline({ title: '矮萝卜 · 企业 IT 设备租赁' });
   },
 });

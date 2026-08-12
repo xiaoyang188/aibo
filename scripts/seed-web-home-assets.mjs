@@ -126,8 +126,8 @@ async function main() {
     },
     {
       id: 'ad_media_1',
-      title: '服务网络 · 覆盖全国',
-      slot: 'media_banner',
+      title: '仓配服务网络',
+      slot: 'strength_banner',
       imageUrl: '/assets/mock/warehouse.jpg',
       imageKey: uploaded['warehouse.jpg'].key,
       linkUrl: '/about.html',
@@ -136,13 +136,13 @@ async function main() {
     },
     {
       id: 'ad_strength_1',
-      title: '企业实力',
+      title: '企业视频介绍',
       slot: 'strength_banner',
       imageUrl: '/assets/mock/building.jpg',
       imageKey: uploaded['building.jpg'].key,
       linkUrl: '/about.html',
       status: 1,
-      sort: 1,
+      sort: 2,
     },
     {
       id: 'ad_map_1',

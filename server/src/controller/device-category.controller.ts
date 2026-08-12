@@ -3,6 +3,7 @@ import {
   Get,
   Post,
   Put,
+  Del,
   Body,
   Inject,
   Query,
@@ -72,5 +73,11 @@ export class DeviceCategoryController {
   async update(@Param('id') id: string, @Body() body: CategoryUpdateDTO) {
     const item = await this.deviceCategoryService.update(id, body);
     return ok(item, this.ctx.requestId);
+  }
+
+  @Del('/:id')
+  async remove(@Param('id') id: string) {
+    await this.deviceCategoryService.delete(id);
+    return ok({ ok: true }, this.ctx.requestId);
   }
 }

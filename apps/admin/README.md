@@ -24,7 +24,7 @@ pnpm --dir apps/admin install   # 首次
 pnpm dev:admin                  # http://localhost:5173
 ```
 
-登录：`/auth/code-login`（短信；test 返回 debugCode）或密码登录。
+登录：`/auth/login`（密码；可切验证码）。忘记密码：`/auth/forget-password`（手机号 + 验证码重置）。
 
 主题：使用 Vben 自带主题（右上角切换明暗 / 主题色）。  
 若本地仍是旧橙色主题，清空 localStorage 中 `aibo-admin` 相关项后硬刷新。

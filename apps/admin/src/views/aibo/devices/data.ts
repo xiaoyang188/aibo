@@ -1,8 +1,10 @@
-﻿import type { VbenFormSchema } from '#/adapter/form';
+import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 
 import { z } from '#/adapter/form';
 import { fetchDeviceCategories, uploadDeviceCover } from '#/api';
+
+import { withAllOption } from '../modules/filter-select';
 
 const REGION_OPTIONS = ['深圳', '广州', '东莞', '佛山', '惠州', '全国'].map(
   (r) => ({ label: r, value: r }),
@@ -14,27 +16,33 @@ export function useGridFormSchema(): VbenFormSchema[] {
     {
       component: 'ApiSelect',
       componentProps: {
-        allowClear: true,
         api: () => fetchDeviceCategories(false),
+        afterFetch: (list: { id: string; name: string }[]) => [
+          { id: '', name: '全部分类' },
+          ...(list || []),
+        ],
         class: 'w-full',
         labelField: 'name',
         placeholder: '全部分类',
         valueField: 'id',
       },
+      defaultValue: '',
       fieldName: 'categoryId',
       label: '设备分类',
     },
     {
       component: 'Select',
       componentProps: {
-        allowClear: true,
         class: 'w-full',
-        options: [
-          { label: '已上架', value: 1 },
-          { label: '已下架', value: 0 },
-        ],
-        placeholder: '全部状态',
+        options: withAllOption(
+          [
+            { label: '已上架', value: 1 },
+            { label: '已下架', value: 0 },
+          ],
+          '全部状态',
+        ),
       },
+      defaultValue: '',
       fieldName: 'status',
       label: '上架状态',
     },
@@ -195,7 +203,7 @@ export function useGridColumns(): VxeTableGridOptions['columns'] {
     },
     {
       title: '操作',
-      width: 100,
+      width: 140,
       fixed: 'right',
       showOverflow: false,
       slots: { default: 'actions' },

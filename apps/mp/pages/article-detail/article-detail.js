@@ -1,11 +1,9 @@
 const { request } = require('../../utils/api');
 const { waitMinLoading } = require('../../utils/loading');
 
-function formatTime(v) {
-  if (!v) return '';
-  return String(v).replace('T', ' ').slice(0, 16);
-}
+const { formatTime } = require('../../utils/time');
 
+const { shareAppMessage, shareTimeline } = require('../../utils/share');
 Page({
   data: {
     loading: true,
@@ -43,5 +41,24 @@ Page({
           wx.showToast({ title: (e && e.message) || '加载失败', icon: 'none' });
         })
       );
+  },
+
+  onShareAppMessage() {
+    const item = this.data.item;
+    const id = (item && item.id) || '';
+    return shareAppMessage({
+      title: (item && item.title) || '矮萝卜 · 帮助文章',
+      path: id
+        ? '/pages/article-detail/article-detail?id=' + id
+        : '/pages/help/help',
+    });
+  },
+  onShareTimeline() {
+    const item = this.data.item;
+    const id = (item && item.id) || '';
+    return shareTimeline({
+      title: (item && item.title) || '矮萝卜 · 帮助文章',
+      query: id ? 'id=' + id : '',
+    });
   },
 });

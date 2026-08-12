@@ -67,4 +67,20 @@ export class SettingController {
       this.ctx.requestId
     );
   }
+
+  @Get('/monthly-volume-options')
+  async getMonthlyVolumeOptions() {
+    return ok(
+      await this.settingService.getMonthlyVolumeOptions(),
+      this.ctx.requestId
+    );
+  }
+
+  @Put('/monthly-volume-options')
+  async saveMonthlyVolumeOptions(@Body() body: Record<string, any>) {
+    return ok(
+      await this.settingService.saveMonthlyVolumeOptions(body || {}),
+      this.ctx.requestId
+    );
+  }
 }

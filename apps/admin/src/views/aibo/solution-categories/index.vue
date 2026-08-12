@@ -1,4 +1,4 @@
-﻿<script lang="ts" setup>
+<script lang="ts" setup>
 /**
  * 通用内容 CRUD 页工厂用法：各业务页传入 columns/schema/api。
  * 本文件实现行业分类（最轻量）。
@@ -9,17 +9,23 @@ import { computed, ref } from 'vue';
 
 import { Page, useVbenDrawer } from '@vben/common-ui';
 
-import { Button, Switch, message } from 'ant-design-vue';
+import { Button, message } from 'ant-design-vue';
 
 import { useVbenForm } from '#/adapter/form';
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import {
   fetchSolutionCategories,
+  deleteSolutionCategory,
   saveSolutionCategory,
+  setSolutionCategorySort,
   setSolutionCategoryStatus,
 } from '#/api';
 
 import { DrawerBody } from '../modules/drawer';
+import GridRowActions from '../modules/grid-row-actions.vue';
+import GridSortInput from '../modules/grid-sort-input.vue';
+import GridStatusSwitch from '../modules/grid-status-switch.vue';
+import { toggleRowStatus } from '../modules/toggle-row-status';
 
 defineOptions({ name: 'SolutionCategoriesPage' });
 
@@ -89,10 +95,15 @@ const [Grid, gridApi] = useVbenVxeGrid({
     columns: [
       { type: 'seq', width: 56 },
       { field: 'name', title: '分类名称', minWidth: 160, align: 'left' },
-      { field: 'sort', title: '排序', width: 90 },
+      {
+        field: 'sort',
+        title: '排序',
+        width: 100,
+        slots: { default: 'sort' },
+      },
       { field: 'solutionCount', title: '方案数', width: 100 },
       { field: 'status', title: '状态', width: 120, slots: { default: 'status' } },
-      { title: '操作', width: 100, fixed: 'right', showOverflow: false, slots: { default: 'actions' } },
+      { title: '操作', width: 140, fixed: 'right', showOverflow: false, slots: { default: 'actions' } },
     ],
     height: 'auto',
     pagerConfig: { enabled: false },
@@ -109,11 +120,24 @@ const [Grid, gridApi] = useVbenVxeGrid({
   } as VxeTableGridOptions,
 });
 
-async function toggle(row: any, checked: any) {
-  const next = checked === true || checked === 1 ? 1 : 0;
-  await setSolutionCategoryStatus(row.id, next);
-  message.success(next === 1 ? '已启用' : '已停用');
-  gridApi.query();
+async function toggle(row: any, checked: boolean) {
+  await toggleRowStatus(row, checked, setSolutionCategoryStatus, {
+    on: '已启用',
+    off: '已停用',
+  });
+}
+
+async function handleSortChange(row: any, sort: number) {
+  const prev = Number(row.sort) || 0;
+  if (prev === sort) return;
+  row.sort = sort;
+  try {
+    await setSolutionCategorySort(row.id, sort);
+    message.success('排序已更新');
+    await gridApi.query();
+  } catch {
+    row.sort = prev;
+  }
 }
 </script>
 
@@ -130,16 +154,29 @@ async function toggle(row: any, checked: any) {
           新增分类
         </Button>
       </template>
+      <template #sort="{ row }">
+        <GridSortInput
+          :key="row.id"
+          :value="Number(row.sort) || 0"
+          @change="(v) => handleSortChange(row, v)"
+        />
+      </template>
       <template #status="{ row }">
-        <Switch
+        <GridStatusSwitch
+          :key="row.id"
           :checked="row.status === 1"
-          checked-children="启用"
-          un-checked-children="停用"
+          checked-text="启用"
+          unchecked-text="停用"
           @change="(c) => toggle(row, c)"
         />
       </template>
       <template #actions="{ row }">
-        <Button type="link" @click="drawerApi.setData(row).open()">编辑</Button>
+        <GridRowActions
+          :name="row.name"
+          :delete-fn="() => deleteSolutionCategory(row.id)"
+          @edit="drawerApi.setData(row).open()"
+          @deleted="gridApi.query()"
+        />
       </template>
     </Grid>
   </Page>

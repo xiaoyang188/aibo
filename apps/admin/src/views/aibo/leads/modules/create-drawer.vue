@@ -4,7 +4,7 @@ import { useVbenDrawer } from '@vben/common-ui';
 import { message } from 'ant-design-vue';
 
 import { useVbenForm, z } from '#/adapter/form';
-import { createLead, fetchSales } from '#/api';
+import { createLead, fetchMonthlyVolumeOptions, fetchSales } from '#/api';
 
 import { LEAD_SOURCE_OPTIONS } from '../data';
 import { DrawerBody, DrawerHint } from '../../modules/drawer';
@@ -53,9 +53,17 @@ const [Form, formApi] = useVbenForm({
       label: '城市',
     },
     {
-      component: 'Input',
+      component: 'ApiSelect',
       componentProps: {
-        placeholder: '如：10-20包纸',
+        allowClear: true,
+        class: 'w-full',
+        api: async () => {
+          const data = await fetchMonthlyVolumeOptions();
+          return (data.options || [])
+            .filter((o) => o.enabled !== false)
+            .map((o) => ({ label: o.label, value: o.label }));
+        },
+        placeholder: '请选择月打印量',
       },
       fieldName: 'monthlyVolume',
       label: '月打印量',

@@ -5,6 +5,7 @@ const { waitMinLoading } = require('../../utils/loading');
 const { getAccessToken } = require('../../utils/auth');
 const cart = require('../../utils/cart');
 
+const { shareAppMessage, shareTimeline } = require('../../utils/share');
 Page({
   data: {
     id: '',
@@ -137,5 +138,26 @@ Page({
       clearIds: [],
     };
     wx.navigateTo({ url: '/pages/lead-form/lead-form' });
+  },
+
+  onShareAppMessage() {
+    const d = this.data.device;
+    const id = this.data.id || (d && d.id) || '';
+    return shareAppMessage({
+      title: d && d.name ? d.name + ' · 矮萝卜租赁' : '矮萝卜 · 设备详情',
+      path: id
+        ? '/pages/device-detail/device-detail?id=' + id
+        : '/pages/index/index',
+      imageUrl: (d && d.coverUrl) || '',
+    });
+  },
+  onShareTimeline() {
+    const d = this.data.device;
+    const id = this.data.id || (d && d.id) || '';
+    return shareTimeline({
+      title: d && d.name ? d.name + ' · 矮萝卜租赁' : '矮萝卜 · 设备详情',
+      query: id ? 'id=' + id : '',
+      imageUrl: (d && d.coverUrl) || '',
+    });
   },
 });

@@ -1,96 +1,313 @@
 .page.detail {
   padding: 0 0 48rpx;
   box-sizing: border-box;
-  background: var(--aibo-bg);
-  min-height: auto;
-}
-
-.banner {
-  margin: 0;
-  padding: 28rpx 32rpx;
-  border-bottom: 1rpx solid var(--aibo-border-soft);
-}
-
-.banner--pending {
-  background: var(--aibo-accent-light);
-}
-
-.banner--installed {
-  background: var(--aibo-success-light);
-}
-
-.banner--cancelled {
   background: var(--aibo-paper);
+  min-height: 100vh;
 }
 
-.banner-status {
-  display: block;
-  font-size: 34rpx;
-  font-weight: 700;
-  color: var(--aibo-ink);
-  margin-bottom: 8rpx;
-}
-
-.banner-desc {
-  display: block;
-  font-size: 24rpx;
-  color: var(--aibo-ink-2);
-  line-height: 1.5;
-}
-
-.section {
-  margin: 16rpx 32rpx 0;
-  padding: 28rpx 24rpx;
-  background: var(--aibo-bg);
-  border: 1rpx solid var(--aibo-border);
-  border-radius: var(--aibo-radius-lg);
+/* ===== 状态头部 ===== */
+.status-hero {
+  padding: 32rpx 32rpx 28rpx;
   box-sizing: border-box;
 }
 
-.section-title {
-  display: block;
-  font-size: 28rpx;
-  font-weight: 600;
-  color: var(--aibo-ink);
-  margin-bottom: 20rpx;
+.status-hero--pending {
+  background: var(--aibo-gradient-soft);
 }
 
-.body-text {
-  display: block;
-  font-size: 28rpx;
-  color: var(--aibo-ink);
-  line-height: 1.5;
-  margin-bottom: 12rpx;
+.status-hero--installed {
+  background: linear-gradient(135deg, #eef8f2 0%, #e6f2ec 100%);
 }
 
-.row {
+.status-hero--cancelled {
+  background: var(--aibo-paper);
+}
+
+.status-hero-main {
   display: flex;
-  justify-content: space-between;
   align-items: flex-start;
-  gap: 24rpx;
-  padding: 10rpx 0;
+  gap: 20rpx;
 }
 
-.label {
+.status-hero-icon {
+  width: 72rpx;
+  height: 72rpx;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  font-size: 32rpx;
+  font-weight: 700;
+}
+
+.status-hero-icon--pending {
+  color: var(--aibo-accent);
+  background: var(--aibo-bg);
+  border: 2rpx solid rgba(201, 76, 26, 0.2);
+}
+
+.status-hero-icon--installed {
+  color: var(--aibo-success);
+  background: var(--aibo-bg);
+  border: 2rpx solid rgba(31, 122, 77, 0.2);
+}
+
+.status-hero-icon--cancelled {
+  color: var(--aibo-muted);
+  background: var(--aibo-bg);
+  border: 2rpx solid var(--aibo-border);
+}
+
+.status-hero-text {
+  flex: 1;
+  min-width: 0;
+  padding-top: 4rpx;
+}
+
+.status-hero-title {
+  display: block;
+  font-size: 36rpx;
+  font-weight: 700;
+  color: var(--aibo-ink);
+  letter-spacing: -0.02em;
+  margin-bottom: 8rpx;
+}
+
+.status-hero-desc {
+  display: block;
+  font-size: 24rpx;
+  color: var(--aibo-ink-2);
+  line-height: 1.55;
+}
+
+.status-steps {
+  display: flex;
+  align-items: center;
+  margin-top: 28rpx;
+  padding: 20rpx 8rpx 0;
+}
+
+.status-step {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10rpx;
+  flex: 1;
+  min-width: 0;
+}
+
+.status-step-dot {
+  width: 16rpx;
+  height: 16rpx;
+  border-radius: 50%;
+  background: var(--aibo-border);
+  box-sizing: border-box;
+}
+
+.status-step--done .status-step-dot,
+.status-step--active .status-step-dot {
+  background: var(--aibo-accent);
+  box-shadow: 0 0 0 6rpx rgba(201, 76, 26, 0.15);
+}
+
+.status-step-label {
+  font-size: 20rpx;
+  color: var(--aibo-muted);
+  text-align: center;
+  white-space: nowrap;
+}
+
+.status-step--done .status-step-label,
+.status-step--active .status-step-label {
+  color: var(--aibo-accent);
+  font-weight: 600;
+}
+
+.status-step-line {
+  flex: 0 0 40rpx;
+  height: 2rpx;
+  margin-bottom: 28rpx;
+  background: var(--aibo-border);
+}
+
+.status-step-line--active {
+  background: linear-gradient(90deg, var(--aibo-accent) 0%, var(--aibo-border) 100%);
+}
+
+/* ===== 租赁设备 ===== */
+.product-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16rpx;
+  margin-top: 8rpx;
+}
+
+.product-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 20rpx;
+}
+
+.product-thumb {
+  width: 128rpx;
+  height: 128rpx;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--aibo-paper);
+  border-radius: var(--aibo-radius);
+  border: 1rpx solid var(--aibo-border-soft);
+  overflow: hidden;
+}
+
+.product-thumb-img {
+  width: 100%;
+  height: 100%;
+}
+
+.product-thumb-img--cover {
+  display: block;
+}
+
+.product-thumb-img--ph {
+  width: 72rpx;
+  height: 72rpx;
+  opacity: 0.85;
+}
+
+.product-body {
+  flex: 1;
+  min-width: 0;
+  padding-top: 4rpx;
+}
+
+.product-name {
+  display: block;
+  font-size: 30rpx;
+  font-weight: 700;
+  color: var(--aibo-ink);
+  line-height: 1.45;
+}
+
+.product-qty {
+  display: block;
+  margin-top: 6rpx;
+  font-size: 24rpx;
+  color: var(--aibo-muted);
+}
+
+.product-item-rent {
+  display: block;
+  margin-top: 8rpx;
+  font-size: 24rpx;
+  color: var(--aibo-ink-2);
+}
+
+.product-total {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16rpx;
+  margin-top: 20rpx;
+  padding-top: 18rpx;
+  border-top: 1rpx dashed var(--aibo-border);
+}
+
+.product-total-label {
+  font-size: 26rpx;
+  color: var(--aibo-muted);
+}
+
+.product-total-value {
+  font-size: 28rpx;
+}
+
+.product-rent-extra {
+  font-size: 26rpx;
+  color: var(--aibo-ink-2);
+}
+
+/* ===== 信息分组 ===== */
+.info-group {
+  margin: 0 32rpx 20rpx;
+  padding: 24rpx;
+  background: var(--aibo-bg);
+  border-radius: var(--aibo-radius-lg);
+  box-shadow: var(--aibo-shadow-sm);
+  border: 1rpx solid var(--aibo-border-soft);
+  box-sizing: border-box;
+}
+
+.info-group-title {
+  display: block;
+  font-size: 28rpx;
+  font-weight: 700;
+  color: var(--aibo-ink);
+  margin-bottom: 8rpx;
+  letter-spacing: -0.02em;
+}
+
+.info-cell {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 24rpx;
+  padding: 18rpx 0;
+  border-bottom: 1rpx solid var(--aibo-border-soft);
+}
+
+.info-cell:last-of-type {
+  border-bottom: none;
+}
+
+.info-label {
   font-size: 26rpx;
   color: var(--aibo-muted);
   flex-shrink: 0;
 }
 
-.value {
+.info-value {
   font-size: 26rpx;
   color: var(--aibo-ink);
   text-align: right;
+  word-break: break-all;
 }
 
+.info-value--mono {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 24rpx;
+}
+
+.info-empty {
+  padding: 20rpx 0 8rpx;
+}
+
+.info-empty-main {
+  display: block;
+  font-size: 26rpx;
+  color: var(--aibo-ink-2);
+}
+
+.info-empty-sub {
+  display: block;
+  margin-top: 8rpx;
+  font-size: 22rpx;
+  color: var(--aibo-muted);
+  line-height: 1.5;
+}
+
+/* ===== 合同附件 ===== */
 .file-row {
   display: flex;
   align-items: center;
   gap: 16rpx;
-  padding: 16rpx;
-  margin-bottom: 12rpx;
+  padding: 18rpx 16rpx;
+  margin: 12rpx 0 4rpx;
   background: var(--aibo-paper);
   border-radius: var(--aibo-radius);
+  border: 1rpx solid var(--aibo-border-soft);
 }
 
 .file-ico {
@@ -107,7 +324,7 @@
 .file-name {
   display: block;
   font-size: 28rpx;
-  font-weight: 500;
+  font-weight: 600;
   color: var(--aibo-ink);
 }
 
@@ -116,29 +333,16 @@
   margin-top: 4rpx;
   font-size: 22rpx;
   color: var(--aibo-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-.file-action {
-  font-size: 26rpx;
-  color: var(--aibo-accent);
-  font-weight: 600;
+.file-chevron {
+  width: 24rpx;
+  height: 24rpx;
   flex-shrink: 0;
-}
-
-.empty-tip {
-  display: block;
-  font-size: 26rpx;
-  color: var(--aibo-muted);
-  padding: 8rpx 0 12rpx;
-  line-height: 1.5;
-}
-
-.proof-img {
-  width: 100%;
-  height: 320rpx;
-  border-radius: var(--aibo-radius);
-  background: var(--aibo-paper);
-  margin-top: 12rpx;
+  opacity: 0.45;
 }
 
 .btn-block-sm {
@@ -149,6 +353,28 @@
   font-size: 28rpx !important;
 }
 
+/* ===== 装机凭证 ===== */
+.proof-wrap {
+  margin-top: 12rpx;
+}
+
+.proof-img {
+  width: 100%;
+  height: 320rpx;
+  border-radius: var(--aibo-radius);
+  background: var(--aibo-paper);
+  border: 1rpx solid var(--aibo-border-soft);
+}
+
+.proof-tip {
+  display: block;
+  margin-top: 10rpx;
+  font-size: 22rpx;
+  color: var(--aibo-muted);
+  text-align: center;
+}
+
+/* ===== 底部 ===== */
 .footer-pad {
   height: calc(140rpx + env(safe-area-inset-bottom));
 }
@@ -165,6 +391,7 @@
   padding: 16rpx 32rpx calc(16rpx + env(safe-area-inset-bottom));
   background: var(--aibo-bg);
   border-top: 1rpx solid var(--aibo-border);
+  box-shadow: 0 -4rpx 20rpx rgba(18, 20, 26, 0.04);
   box-sizing: border-box;
 }
 
@@ -184,5 +411,6 @@
   color: var(--aibo-muted);
   font-size: 28rpx;
   padding: 120rpx 32rpx;
-  background: var(--aibo-bg);
+  background: var(--aibo-paper);
+  min-height: 100vh;
 }

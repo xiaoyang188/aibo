@@ -3,6 +3,7 @@ import {
   Get,
   Post,
   Put,
+  Del,
   Body,
   Inject,
   Query,
@@ -17,6 +18,11 @@ import { CmsService } from '../service/cms.service';
 class StatusDTO {
   @Rule(RuleType.number().valid(0, 1).required())
   status: number;
+}
+
+class SortDTO {
+  @Rule(RuleType.number().integer().required())
+  sort: number;
 }
 
 @Controller('/v1/admin/cms', { middleware: [AuthMiddleware] })
@@ -71,6 +77,23 @@ export class CmsController {
     );
   }
 
+  @Post('/solution-categories/:id/sort')
+  async setSolutionCategorySort(
+    @Param('id') id: string,
+    @Body() body: SortDTO
+  ) {
+    return ok(
+      await this.cmsService.setSolutionCategorySort(id, body.sort),
+      this.ctx.requestId
+    );
+  }
+
+  @Del('/solution-categories/:id')
+  async deleteSolutionCategory(@Param('id') id: string) {
+    await this.cmsService.deleteSolutionCategory(id);
+    return ok({ ok: true }, this.ctx.requestId);
+  }
+
   // 方案
   @Get('/solutions')
   async listSolutions(
@@ -121,6 +144,12 @@ export class CmsController {
     );
   }
 
+  @Del('/solutions/:id')
+  async deleteSolution(@Param('id') id: string) {
+    await this.cmsService.deleteSolution(id);
+    return ok({ ok: true }, this.ctx.requestId);
+  }
+
   // 广告
   @Get('/ads')
   async listAds(
@@ -165,6 +194,20 @@ export class CmsController {
       await this.cmsService.setAdStatus(id, body.status),
       this.ctx.requestId
     );
+  }
+
+  @Post('/ads/:id/sort')
+  async setAdSort(@Param('id') id: string, @Body() body: SortDTO) {
+    return ok(
+      await this.cmsService.setAdSort(id, body.sort),
+      this.ctx.requestId
+    );
+  }
+
+  @Del('/ads/:id')
+  async deleteAd(@Param('id') id: string) {
+    await this.cmsService.deleteAd(id);
+    return ok({ ok: true }, this.ctx.requestId);
   }
 
   // 文章
@@ -217,6 +260,12 @@ export class CmsController {
     );
   }
 
+  @Del('/articles/:id')
+  async deleteArticle(@Param('id') id: string) {
+    await this.cmsService.deleteArticle(id);
+    return ok({ ok: true }, this.ctx.requestId);
+  }
+
   // 单页
   @Get('/pages')
   async listPages(
@@ -265,6 +314,12 @@ export class CmsController {
     );
   }
 
+  @Del('/pages/:id')
+  async deletePage(@Param('id') id: string) {
+    await this.cmsService.deletePage(id);
+    return ok({ ok: true }, this.ctx.requestId);
+  }
+
   // 站内信
   @Get('/messages')
   async listMessages(
@@ -308,6 +363,12 @@ export class CmsController {
   @Post('/messages/:id/send')
   async sendMessage(@Param('id') id: string) {
     return ok(await this.cmsService.sendMessage(id), this.ctx.requestId);
+  }
+
+  @Del('/messages/:id')
+  async deleteMessage(@Param('id') id: string) {
+    await this.cmsService.deleteMessage(id);
+    return ok({ ok: true }, this.ctx.requestId);
   }
 
   // 反馈

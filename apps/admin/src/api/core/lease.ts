@@ -116,6 +116,10 @@ export async function updateSales(
   return requestClient.put<SalesItem>(`/v1/admin/sales/${id}`, payload);
 }
 
+export async function deleteSales(id: string) {
+  return requestClient.delete(`/v1/admin/sales/${id}`);
+}
+
 export async function fetchRegions(params?: {
   status?: number | '';
   keyword?: string;
@@ -152,6 +156,10 @@ export async function updateRegion(
   payload: Partial<{ name: string; cities: string[]; status: number }>,
 ) {
   return requestClient.put<RegionItem>(`/v1/admin/regions/${id}`, payload);
+}
+
+export async function deleteRegion(id: string) {
+  return requestClient.delete(`/v1/admin/regions/${id}`);
 }
 
 export async function fetchCustomers(params: {
@@ -248,7 +256,9 @@ export async function submitOrderProof(
     installedAt?: string;
   },
 ) {
-  return requestClient.post<OrderItem>(`/v1/admin/orders/${id}/proof`, payload);
+  return requestClient.post<OrderItem>(`/v1/admin/orders/${id}/proof`, payload, {
+    timeout: 60_000,
+  });
 }
 
 export async function setOrderStatus(

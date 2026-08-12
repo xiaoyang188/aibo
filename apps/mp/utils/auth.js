@@ -24,6 +24,10 @@ function setTokens(payload) {
   if (user) wx.setStorageSync(USER_KEY, user);
 }
 
+function setCachedUser(user) {
+  if (user) wx.setStorageSync(USER_KEY, user);
+}
+
 function clearTokens() {
   wx.removeStorageSync(TOKEN_KEY);
   wx.removeStorageSync(REFRESH_KEY);
@@ -35,5 +39,6 @@ module.exports = {
   getRefreshToken,
   getCachedUser,
   setTokens,
+  setCachedUser,
   clearTokens,
 };

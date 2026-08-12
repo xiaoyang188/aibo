@@ -6,6 +6,7 @@
     "pages/service/service",
     "pages/mine/mine",
     "pages/login/login",
+    "pages/profile-edit/profile-edit",
     "pages/device-detail/device-detail",
     "pages/lead-form/lead-form",
     "pages/submissions/submissions",

@@ -5,6 +5,7 @@ import { computed, ref } from 'vue';
 import { useRouter } from 'vue-router';
 
 import { useVbenDrawer } from '@vben/common-ui';
+import { formatDateTime } from '@vben/utils';
 
 import {
   Button,
@@ -27,8 +28,9 @@ import {
 import {
   LEAD_STATUS_COLOR,
   calcDevicesMonthlyRent,
+  useAssignSalesFormSchema,
   useContractFormSchema,
-  useFollowFormSchema,
+  useFollowingFormSchema,
 } from '../data';
 import {
   DrawerBody,
@@ -37,6 +39,7 @@ import {
   DrawerSection,
   type DrawerMetaItem,
 } from '../../modules/drawer';
+import ContractFilePreview from '../../modules/contract-file-preview.vue';
 
 const emit = defineEmits<{ success: [] }>();
 const router = useRouter();
@@ -78,16 +81,44 @@ const metaItems = computed<DrawerMetaItem[]>(() => {
   return items;
 });
 
-const canConvert = computed(() => {
-  const d = detail.value;
-  if (!d || d.readOnly) return false;
-  return d.followStatus !== 'contracted' && d.followStatus !== 'invalid';
+/** 待跟进：只做关联商务 */
+const isPendingStep = computed(
+  () =>
+    !!detail.value &&
+    !detail.value.readOnly &&
+    detail.value.followStatus === 'pending',
+);
+
+/** 跟进中：可上传合同 */
+const isFollowingStep = computed(
+  () =>
+    !!detail.value &&
+    !detail.value.readOnly &&
+    detail.value.followStatus === 'following',
+);
+
+const createdAtText = computed(() => {
+  const raw = detail.value?.createdAt;
+  if (!raw) return '—';
+  try {
+    return formatDateTime(raw);
+  } catch {
+    return String(raw).replace('T', ' ').slice(0, 19);
+  }
+});
+
+const [AssignForm, assignFormApi] = useVbenForm({
+  commonConfig: { componentProps: { class: 'w-full' } },
+  layout: 'horizontal',
+  schema: useAssignSalesFormSchema(),
+  showDefaultActions: false,
+  wrapperClass: 'grid-cols-1',
 });
 
 const [FollowForm, followFormApi] = useVbenForm({
   commonConfig: { componentProps: { class: 'w-full' } },
   layout: 'horizontal',
-  schema: useFollowFormSchema(false),
+  schema: useFollowingFormSchema(),
   showDefaultActions: false,
   wrapperClass: 'grid-cols-1',
 });
@@ -111,38 +142,54 @@ const deviceColumns = [
   },
 ];
 
+function confirmButtonText(item: LeadItem) {
+  if (item.readOnly || item.followStatus === 'contracted') return '关闭';
+  if (item.followStatus === 'pending') return '确认关联并开始跟进';
+  if (item.followStatus === 'following') return '上传合同并转入订单';
+  if (item.followStatus === 'invalid') return '保存';
+  return '保存跟进';
+}
+
 async function reloadDetail(id: string) {
   const item = await fetchLead(id);
   detail.value = item;
-  const locked =
-    item.readOnly || item.followStatus === 'contracted';
-  followFormApi.setState({
-    schema: useFollowFormSchema(locked),
-  });
-  await followFormApi.setValues({
-    salesName: item.salesName || '',
-    followStatus:
-      item.followStatus === 'contracted' ? 'following' : item.followStatus,
-    followNote: item.followNote || '',
-  });
+  const locked = item.readOnly || item.followStatus === 'contracted';
 
   if (item.followStatus === 'contracted') {
     contractFile.value = item.contractUrl
-      ? { url: item.contractUrl, key: item.contractKey || undefined, name: '合同文件' }
+      ? {
+          url: item.contractUrl,
+          key: item.contractKey || undefined,
+          name: '合同文件',
+        }
       : null;
-  } else {
-    const suggestRent = calcDevicesMonthlyRent(item.devices);
-    await contractFormApi.setValues({
-      signedAt: new Date().toISOString().slice(0, 10),
-      monthlyRent: suggestRent || 0,
-      leaseMonths: 24,
-      contractNo: '',
+  } else if (item.followStatus === 'pending') {
+    await assignFormApi.setValues({
+      salesName: item.salesName || '',
+      followNote: item.followNote || '',
     });
     contractFile.value = null;
+  } else {
+    await followFormApi.setValues({
+      salesName: item.salesName || '',
+      followStatus:
+        item.followStatus === 'invalid' ? 'invalid' : 'following',
+      followNote: item.followNote || '',
+    });
+    if (item.followStatus === 'following') {
+      const suggestRent = calcDevicesMonthlyRent(item.devices);
+      await contractFormApi.setValues({
+        signedAt: new Date().toISOString().slice(0, 10),
+        monthlyRent: suggestRent || 0,
+        leaseMonths: 24,
+        contractNo: '',
+      });
+      contractFile.value = null;
+    }
   }
 
   drawerApi.setState({
-    confirmText: locked ? '关闭' : '保存跟进',
+    confirmText: confirmButtonText(item),
     showCancelButton: !locked,
   });
 }
@@ -156,6 +203,42 @@ const [Drawer, drawerApi] = useVbenDrawer({
       await drawerApi.close();
       return;
     }
+
+    // 步骤一：关联商务 → 自动变为跟进中
+    if (detail.value.followStatus === 'pending') {
+      const { valid } = await assignFormApi.validate();
+      if (!valid) return;
+      drawerApi.lock();
+      try {
+        const values = await assignFormApi.getValues();
+        const salesName = String(values.salesName || '').trim();
+        if (!salesName) {
+          message.warning('请选择商务人员');
+          return;
+        }
+        await followLead(detail.value.id, {
+          salesName,
+          followStatus: 'following',
+          followNote: (values.followNote as string) || null,
+        });
+        message.success('已关联商务，进入跟进中');
+        emit('success');
+        await drawerApi.close();
+      } catch (err: any) {
+        message.error(err?.message || '关联失败，请重试');
+      } finally {
+        drawerApi.unlock();
+      }
+      return;
+    }
+
+    // 步骤二：跟进中 → 底部主按钮「上传合同并转入订单」
+    if (detail.value.followStatus === 'following') {
+      await handleSignContract();
+      return;
+    }
+
+    // 无效线索等：保存跟进
     const { valid } = await followFormApi.validate();
     if (!valid) return;
     drawerApi.lock();
@@ -177,6 +260,7 @@ const [Drawer, drawerApi] = useVbenDrawer({
     if (!isOpen) {
       detail.value = undefined;
       contractFile.value = null;
+      assignFormApi.resetForm();
       followFormApi.resetForm();
       contractFormApi.resetForm();
       return;
@@ -204,9 +288,11 @@ function beforeContractUpload(file: File) {
 }
 
 async function handleSignContract() {
-  if (!detail.value || !canConvert.value) return;
+  if (!detail.value || !isFollowingStep.value) return;
   const followValues = await followFormApi.getValues();
-  const salesName = String(followValues.salesName || '').trim();
+  const salesName = String(
+    followValues.salesName || detail.value.salesName || '',
+  ).trim();
   if (!salesName) {
     message.warning('请先关联商务人员');
     return;
@@ -221,12 +307,17 @@ async function handleSignContract() {
   converting.value = true;
   drawerApi.lock();
   try {
-    // 先落库商务，再签约
-    await followLead(detail.value.id, {
-      salesName,
-      followStatus: 'following',
-      followNote: (followValues.followNote as string) || null,
-    });
+    if (
+      detail.value.followStatus !== 'following' ||
+      detail.value.salesName !== salesName ||
+      (followValues.followNote as string) !== (detail.value.followNote || '')
+    ) {
+      await followLead(detail.value.id, {
+        salesName,
+        followStatus: 'following',
+        followNote: (followValues.followNote as string) || null,
+      });
+    }
     const values = await contractFormApi.getValues();
     const result = await signLeadContract(detail.value.id, {
       salesName,
@@ -237,10 +328,11 @@ async function handleSignContract() {
       monthlyRent: Number(values.monthlyRent) || 0,
       leaseMonths: Number(values.leaseMonths) || 24,
     });
-    detail.value = result;
     message.success(`已生成订单 ${result.orderCode || ''}`);
     emit('success');
-    await reloadDetail(detail.value.id);
+    await drawerApi.close();
+  } catch (err: any) {
+    message.error(err?.message || '签约转化失败，请重试');
   } finally {
     converting.value = false;
     drawerApi.unlock();
@@ -264,9 +356,9 @@ function goOrders() {
             {{ detail.sourceLabel }}
           </DescriptionsItem>
           <DescriptionsItem label="留资时间">
-            {{ detail.createdAt }}
+            {{ createdAtText }}
           </DescriptionsItem>
-          <DescriptionsItem label="月打印量">
+          <DescriptionsItem label="月打印量" :span="2">
             {{ detail.monthlyVolume || '—' }}
           </DescriptionsItem>
           <DescriptionsItem label="行业及需求" :span="2">
@@ -301,6 +393,7 @@ function goOrders() {
         </div>
       </DrawerSection>
 
+      <!-- 已签合同：转化结果 -->
       <template v-if="detail.followStatus === 'contracted'">
         <Divider class="!my-0" />
         <DrawerSection title="转化结果">
@@ -328,14 +421,11 @@ function goOrders() {
             </DescriptionsItem>
           </Descriptions>
           <div v-if="detail.contractUrl" class="mt-3">
-            <a
-              :href="detail.contractUrl"
-              class="text-primary text-sm"
-              target="_blank"
-              rel="noreferrer"
-            >
-              查看合同文件
-            </a>
+            <ContractFilePreview
+              :url="detail.contractUrl"
+              :file-key="detail.contractKey"
+              label="合同文件"
+            />
           </div>
           <div class="mt-3">
             <Button type="primary" @click="goOrders">前往订单列表</Button>
@@ -343,15 +433,27 @@ function goOrders() {
         </DrawerSection>
       </template>
 
-      <template v-else>
+      <!-- 步骤一：待跟进 → 只关联商务 -->
+      <template v-else-if="isPendingStep">
         <Divider class="!my-0" />
-        <DrawerSection title="① 关联商务与跟进">
+        <DrawerSection title="① 关联商务">
+          <DrawerHint class="mb-3 !text-xs">
+            选择负责跟进的商务后，线索将自动变为「跟进中」，随后可上传合同转入订单。
+          </DrawerHint>
+          <AssignForm />
+        </DrawerSection>
+      </template>
+
+      <!-- 步骤二：跟进中 → 跟进备注 + 上传合同 -->
+      <template v-else-if="isFollowingStep">
+        <Divider class="!my-0" />
+        <DrawerSection title="① 跟进信息">
           <FollowForm />
         </DrawerSection>
 
-        <DrawerSection v-if="canConvert" title="② 上传合同（签约转化）">
+        <DrawerSection title="② 上传合同（签约转化）">
           <DrawerHint class="mb-3 !text-xs">
-            上传已签合同后，线索变为「已签合同」，并自动生成正式订单（待装机）进入订单列表。
+            填写合同信息并上传附件后，点击底部「上传合同并转入订单」完成转化。
           </DrawerHint>
           <ContractForm />
           <div class="mt-3">
@@ -362,27 +464,23 @@ function goOrders() {
             >
               <Button>上传合同（PDF / 图片）</Button>
             </Upload>
-            <div v-if="contractFile" class="text-muted-foreground mt-2 text-xs">
-              已上传：{{ contractFile.name }}
-              <a
-                :href="contractFile.url"
-                class="text-primary ml-2"
-                target="_blank"
-                rel="noreferrer"
-              >
-                预览
-              </a>
+            <div v-if="contractFile" class="mt-3">
+              <ContractFilePreview
+                :url="contractFile.url"
+                :file-key="contractFile.key"
+                :name="contractFile.name"
+                label="已上传合同"
+              />
             </div>
           </div>
-          <div class="mt-4">
-            <Button
-              :loading="converting"
-              type="primary"
-              @click="handleSignContract"
-            >
-              上传合同并转入订单
-            </Button>
-          </div>
+        </DrawerSection>
+      </template>
+
+      <!-- 无效线索等：仅跟进信息 -->
+      <template v-else-if="!detail.readOnly">
+        <Divider class="!my-0" />
+        <DrawerSection title="跟进信息">
+          <FollowForm />
         </DrawerSection>
       </template>
     </DrawerBody>

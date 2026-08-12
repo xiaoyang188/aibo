@@ -71,6 +71,6 @@
 
 <view class="page submissions-guest" wx:else>
   <text class="guest-title">登录后查看提交</text>
-  <text class="guest-desc">意向按绑定手机号匹配。请先登录并授权手机号。</text>
+  <text class="guest-desc">意向按登录账号匹配，与表单联系手机号无关。请先登录。</text>
   <button class="btn btn-primary btn-block" bindtap="goLogin">去登录</button>
 </view>

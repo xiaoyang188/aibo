@@ -24,6 +24,9 @@ export class MysqlService {
       password: this.mysqlConfig.password,
       database: this.mysqlConfig.database,
       charset: 'utf8mb4',
+      // 业务统一按中国时区；dateStrings 避免 Date→JSON 变成 UTC 少 8 小时
+      timezone: '+08:00',
+      dateStrings: true,
       waitForConnections: true,
       connectionLimit: 10,
     });

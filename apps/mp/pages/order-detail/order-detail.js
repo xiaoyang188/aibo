@@ -1,11 +1,21 @@
 const { request } = require('../../utils/api');
 const { absUrl } = require('../../utils/url');
 const { waitMinLoading } = require('../../utils/loading');
+const { formatTime } = require('../../utils/time');
+const { openRemoteFile, extFromPath } = require('../../utils/open-file');
+const { mapOrderDevices } = require('../../utils/order-devices');
 
-function formatTime(v) {
-  if (!v) return '';
-  const s = String(v).replace('T', ' ');
-  return s.length >= 16 ? s.slice(0, 16) : s.slice(0, 10);
+const { shareAppMessage, shareTimeline } = require('../../utils/share');
+
+function contractName(url, contractNo, fileKey) {
+  if (!url && !fileKey) return '';
+  const no = contractNo || 'ORD';
+  const hints = [fileKey, url];
+  for (let i = 0; i < hints.length; i += 1) {
+    const ext = extFromPath(hints[i]);
+    if (ext) return `租赁合同-${no}.${ext}`;
+  }
+  return `租赁合同-${no}.pdf`;
 }
 
 Page({
@@ -50,16 +60,22 @@ Page({
         }
 
         return waitMinLoading(startedAt).then(() => {
+          const deviceView = mapOrderDevices(item);
           this.setData({
             order: {
               ...item,
+              ...deviceView,
               contractUrl: absUrl(item.contractUrl),
               installProofUrl: absUrl(item.installProofUrl),
               signedAtText: formatTime(item.signedAt),
               installedAtText: formatTime(item.installedAt),
               createdAtText: formatTime(item.createdAt),
             },
-            contractFileName: contractName(item.contractUrl, item.contractNo),
+            contractFileName: contractName(
+              item.contractUrl,
+              item.contractNo,
+              item.contractKey
+            ),
             bannerClass,
             bannerDesc,
             loading: false,
@@ -75,41 +91,20 @@ Page({
   },
 
   onOpenContract() {
-    const url = this.data.order && this.data.order.contractUrl;
-    if (!url) {
-      wx.showToast({ title: '暂无合同附件', icon: 'none' });
-      return;
-    }
-    wx.showLoading({ title: '打开中', mask: true });
-    wx.downloadFile({
-      url,
-      success: (res) => {
-        if (res.statusCode !== 200 || !res.tempFilePath) {
-          wx.setClipboardData({ data: url });
-          wx.showToast({ title: '链接已复制', icon: 'none' });
-          return;
-        }
-        wx.openDocument({
-          filePath: res.tempFilePath,
-          showMenu: true,
-          fail: () => {
-            wx.setClipboardData({ data: url });
-            wx.showToast({ title: '链接已复制', icon: 'none' });
-          },
-        });
-      },
-      fail: () => {
-        wx.setClipboardData({ data: url });
-        wx.showToast({ title: '链接已复制', icon: 'none' });
-      },
-      complete: () => wx.hideLoading(),
+    const order = this.data.order;
+    openRemoteFile(order && order.contractUrl, {
+      emptyTip: '暂无合同附件',
+      name: this.data.contractFileName,
+      fileKey: order && order.contractKey,
     });
   },
 
   onPreviewProof() {
-    const url = this.data.order && this.data.order.installProofUrl;
-    if (!url) return;
-    wx.previewImage({ urls: [url], current: url });
+    const order = this.data.order;
+    openRemoteFile(order && order.installProofUrl, {
+      emptyTip: '暂无装机凭证',
+      fileKey: order && order.installProofKey,
+    });
   },
 
   onCallSales() {
@@ -133,5 +128,15 @@ Page({
 
   goMessages() {
     wx.navigateTo({ url: '/pages/messages/messages' });
+  },
+
+  onShareAppMessage() {
+    return shareAppMessage({
+      title: '矮萝卜 · 企业 IT 设备租赁',
+      path: '/pages/index/index',
+    });
+  },
+  onShareTimeline() {
+    return shareTimeline({ title: '矮萝卜 · 企业 IT 设备租赁' });
   },
 });

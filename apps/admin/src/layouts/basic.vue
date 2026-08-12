@@ -5,7 +5,7 @@ import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
 
 import { AuthenticationLoginExpiredModal } from '@vben/common-ui';
-import { useWatermark } from '@vben/hooks';
+import { useAppConfig, useWatermark } from '@vben/hooks';
 import { BookOpenText } from '@vben/icons';
 import {
   BasicLayout,
@@ -26,8 +26,9 @@ import {
   markAllAdminNoticesRead,
   type AdminNoticeItem,
 } from '#/api/core/notice';
+import { connectAdminNoticeStream } from '#/api/core/notice-stream';
 import { useAuthStore } from '#/store';
-import LoginForm from '#/views/_core/authentication/code-login.vue';
+import LoginForm from '#/views/_core/authentication/login.vue';
 
 type NoticeViewItem = NotificationItem & {
   id: string;
@@ -35,10 +36,12 @@ type NoticeViewItem = NotificationItem & {
   refId?: string | null;
 };
 
+const { apiURL } = useAppConfig(import.meta.env, import.meta.env.PROD);
+
 const router = useRouter();
 const notices = ref<AdminNoticeItem[]>([]);
 const notifications = computed<NoticeViewItem[]>(() =>
-  notices.value.map((n) => ({
+  (notices.value ?? []).map((n) => ({
     avatar: '',
     date: n.date,
     id: n.id,
@@ -78,47 +81,71 @@ const userDesc = computed(
   () => userStore.userInfo?.username || '运营管理员',
 );
 
-let pollTimer: ReturnType<typeof setInterval> | null = null;
-let lastUnread = 0;
-let toastReady = false;
+const streamAbort = new AbortController();
+let stopNoticeStream: (() => void) | null = null;
+const toastedNoticeIds = new Set<string>();
 
-async function loadNotices(opts?: { silent?: boolean }) {
+function showNoticeToast(latest: AdminNoticeItem) {
+  if (toastedNoticeIds.has(latest.id)) return;
+  toastedNoticeIds.add(latest.id);
+  notification.info({
+    message: latest.title,
+    description: latest.message,
+    duration: 4.5,
+    placement: 'topRight',
+    onClick: () => {
+      void handleNoticeRead({
+        avatar: '',
+        date: latest.date,
+        id: latest.id,
+        isRead: latest.isRead,
+        message: latest.message,
+        refId: latest.refId,
+        refType: latest.refType,
+        title: latest.title,
+      } as NoticeViewItem);
+    },
+  });
+}
+
+function prependNotice(item: AdminNoticeItem) {
+  if (!item?.id) return;
+  const current = notices.value ?? [];
+  if (current.some((n) => n.id === item.id)) return;
+  notices.value = [item, ...current].slice(0, 20);
+  if (!item.isRead) {
+    showNoticeToast(item);
+  }
+}
+
+async function loadNotices() {
   if (!accessStore.accessToken) return;
   try {
     const data = await fetchAdminNotices(20);
-    const unread = data.unreadCount || 0;
-    if (
-      toastReady &&
-      !opts?.silent &&
-      unread > lastUnread &&
-      data.list[0] &&
-      !data.list[0].isRead
-    ) {
-      const latest = data.list[0];
-      notification.info({
-        message: latest.title,
-        description: latest.message,
-        duration: 4.5,
-        onClick: () => {
-          void handleNoticeRead({
-            avatar: '',
-            date: latest.date,
-            id: latest.id,
-            isRead: latest.isRead,
-            message: latest.message,
-            refId: latest.refId,
-            refType: latest.refType,
-            title: latest.title,
-          } as NoticeViewItem);
-        },
-      });
+    notices.value = data?.list ?? [];
+    for (const n of notices.value) {
+      if (n.isRead) toastedNoticeIds.add(n.id);
     }
-    lastUnread = unread;
-    notices.value = data.list;
-    toastReady = true;
   } catch {
     /* 未登录或接口失败时保持静默 */
   }
+}
+
+function connectStream() {
+  disconnectStream();
+  if (!accessStore.accessToken) return;
+
+  stopNoticeStream = connectAdminNoticeStream({
+    apiBase: apiURL,
+    token: accessStore.accessToken,
+    signal: streamAbort.signal,
+    onNotice: prependNotice,
+  });
+}
+
+function disconnectStream() {
+  stopNoticeStream?.();
+  stopNoticeStream = null;
 }
 
 async function handleLogout() {
@@ -132,7 +159,7 @@ async function handleNoticeClear() {
     /* ignore */
   }
   notices.value = [];
-  lastUnread = 0;
+  toastedNoticeIds.clear();
 }
 
 async function handleMakeAll() {
@@ -141,8 +168,7 @@ async function handleMakeAll() {
   } catch {
     /* ignore */
   }
-  notices.value = notices.value.map((n) => ({ ...n, isRead: true }));
-  lastUnread = 0;
+  notices.value = (notices.value ?? []).map((n) => ({ ...n, isRead: true }));
 }
 
 async function handleNoticeRead(item: NotificationItem) {
@@ -154,10 +180,9 @@ async function handleNoticeRead(item: NotificationItem) {
     } catch {
       /* ignore */
     }
-    notices.value = notices.value.map((n) =>
+    notices.value = (notices.value ?? []).map((n) =>
       n.id === notice.id ? { ...n, isRead: true } : n,
     );
-    lastUnread = notices.value.filter((n) => !n.isRead).length;
   }
   if (notice.refType === 'lead') {
     router.push('/lease/leads');
@@ -188,24 +213,34 @@ watch(
   () => accessStore.accessToken,
   (token) => {
     if (token) {
-      void loadNotices({ silent: true });
+      void loadNotices();
+      connectStream();
     } else {
+      disconnectStream();
       notices.value = [];
-      lastUnread = 0;
-      toastReady = false;
+      toastedNoticeIds.clear();
     }
   },
 );
 
+function onVisibilityChange() {
+  if (document.visibilityState === 'visible' && accessStore.accessToken) {
+    connectStream();
+  }
+}
+
 onMounted(() => {
-  void loadNotices({ silent: true });
-  pollTimer = setInterval(() => {
+  if (accessStore.accessToken) {
     void loadNotices();
-  }, 30_000);
+    connectStream();
+  }
+  document.addEventListener('visibilitychange', onVisibilityChange);
 });
 
 onUnmounted(() => {
-  if (pollTimer) clearInterval(pollTimer);
+  disconnectStream();
+  streamAbort.abort();
+  document.removeEventListener('visibilitychange', onVisibilityChange);
 });
 </script>
 

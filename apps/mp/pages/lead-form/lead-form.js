@@ -2,6 +2,8 @@ const { request } = require('../../utils/api');
 const { getAccessToken } = require('../../utils/auth');
 const cart = require('../../utils/cart');
 
+const { shareAppMessage, shareTimeline } = require('../../utils/share');
+
 Page({
   data: {
     scene: 'list',
@@ -11,6 +13,8 @@ Page({
     contactName: '',
     phone: '',
     city: '深圳',
+    monthlyVolume: '',
+    volumeOptions: [],
     submitting: false,
     success: false,
     leadCode: '',
@@ -30,6 +34,20 @@ Page({
       devices: draft.devices,
       clearIds: draft.clearIds || [],
     });
+    this.loadVolumeOptions();
+  },
+
+  loadVolumeOptions() {
+    request({ path: '/v1/web/monthly-volume-options' })
+      .then((data) => {
+        const list = (data && data.list) || [];
+        this.setData({ volumeOptions: list });
+      })
+      .catch(() => {
+        this.setData({
+          volumeOptions: ['5-10包纸', '10-20包纸', '20-30包纸', '30包纸以上'],
+        });
+      });
   },
 
   onUnload() {
@@ -51,11 +69,18 @@ Page({
     this.setData({ city: e.detail.value });
   },
 
+  onVolume(e) {
+    const value = e.currentTarget.dataset.value;
+    if (!value) return;
+    this.setData({ monthlyVolume: value });
+  },
+
   onSubmit() {
     const companyName = (this.data.companyName || '').trim();
     const contactName = (this.data.contactName || '').trim();
     const phone = (this.data.phone || '').trim();
     const city = (this.data.city || '').trim() || '深圳';
+    const monthlyVolume = (this.data.monthlyVolume || '').trim();
 
     if (!companyName) {
       wx.showToast({ title: '请填写公司名称', icon: 'none' });
@@ -69,6 +94,10 @@ Page({
       wx.showToast({ title: '请填写正确手机号', icon: 'none' });
       return;
     }
+    if (!monthlyVolume) {
+      wx.showToast({ title: '请选择月打印量', icon: 'none' });
+      return;
+    }
     if (!this.data.devices.length) {
       wx.showToast({ title: '设备清单为空', icon: 'none' });
       return;
@@ -80,12 +109,12 @@ Page({
       confirmText: '确认提交',
       success: (res) => {
         if (!res.confirm) return;
-        this.doSubmit({ companyName, contactName, phone, city });
+        this.doSubmit({ companyName, contactName, phone, city, monthlyVolume });
       },
     });
   },
 
-  doSubmit({ companyName, contactName, phone, city }) {
+  doSubmit({ companyName, contactName, phone, city, monthlyVolume }) {
     if (this.data.submitting) return;
     this.setData({ submitting: true });
     wx.showLoading({ title: '提交中', mask: true });
@@ -93,12 +122,14 @@ Page({
     request({
       path: '/v1/mp/leads',
       method: 'POST',
+      auth: !!getAccessToken(),
       data: {
         scene: this.data.scene,
         companyName,
         contactName,
         phone,
         city,
+        monthlyVolume,
         devices: this.data.devices.map((d) => ({
           id: d.id,
           name: d.name,
@@ -145,5 +176,15 @@ Page({
     }
     getApp().globalData.loginRedirect = '/pages/submissions/submissions';
     wx.navigateTo({ url: '/pages/login/login' });
+  },
+
+  onShareAppMessage() {
+    return shareAppMessage({
+      title: '矮萝卜 · 企业 IT 设备租赁',
+      path: '/pages/index/index',
+    });
+  },
+  onShareTimeline() {
+    return shareTimeline({ title: '矮萝卜 · 企业 IT 设备租赁' });
   },
 });

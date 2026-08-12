@@ -1,4 +1,4 @@
-﻿<script lang="ts" setup>
+<script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { OrderItem } from '#/api';
 
@@ -12,6 +12,7 @@ import { fetchOrders } from '#/api';
 import { ORDER_STATUS_COLOR, ORDER_STATUS_OPTIONS } from './data';
 import CreateDrawer from './modules/create-drawer.vue';
 import DetailDrawer from './modules/detail-drawer.vue';
+import { withAllOption } from '../modules/filter-select';
 
 defineOptions({ name: 'OrdersPage' });
 
@@ -37,16 +38,29 @@ function handleOpen(row: OrderItem, focusProof = false) {
   detailDrawerApi.setData({ ...row, focusProof }).open();
 }
 
+function actionButtons(row: OrderItem) {
+  const buttons: Array<{ key: string; label: string; focusProof?: boolean }> = [
+    { key: 'detail', label: '查看详情' },
+  ];
+  if (row.status === 'pending_install') {
+    if (!String(row.salesName || '').trim()) {
+      buttons.push({ key: 'assign', label: '关联商务' });
+    } else {
+      buttons.push({ key: 'proof', label: '上传装机凭证', focusProof: true });
+    }
+  }
+  return buttons;
+}
+
 const [Grid, gridApi] = useVbenVxeGrid({
   formOptions: {
     schema: [
       {
         component: 'Select',
         componentProps: {
-          allowClear: true,
-          options: ORDER_STATUS_OPTIONS,
-          placeholder: '全部状态',
+          options: withAllOption(ORDER_STATUS_OPTIONS, '全部状态'),
         },
+        defaultValue: '',
         fieldName: 'status',
         label: '状态',
       },
@@ -137,17 +151,15 @@ const [Grid, gridApi] = useVbenVxeGrid({
         </Tag>
       </template>
       <template #actions="{ row }">
-        <div class="flex flex-nowrap items-center justify-center gap-1 whitespace-nowrap">
-          <Button type="link" class="px-1" @click="handleOpen(row)">详情</Button>
-          <Button
-            v-if="row.status === 'pending_install'"
-            type="link"
-            class="px-1"
-            @click="handleOpen(row, true)"
-          >
-            上传装机凭证
-          </Button>
-        </div>
+        <Button
+          v-for="btn in actionButtons(row)"
+          :key="btn.key"
+          type="link"
+          size="small"
+          @click="handleOpen(row, !!btn.focusProof)"
+        >
+          {{ btn.label }}
+        </Button>
       </template>
     </Grid>
   </Page>

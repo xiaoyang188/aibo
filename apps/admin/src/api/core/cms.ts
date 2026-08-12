@@ -107,6 +107,27 @@ export async function saveArticleCategories(payload: {
   );
 }
 
+export interface MonthlyVolumeOption {
+  label: string;
+  enabled?: boolean;
+  sort?: number;
+}
+
+export async function fetchMonthlyVolumeOptions() {
+  return requestClient.get<{ options: MonthlyVolumeOption[] }>(
+    '/v1/admin/settings/monthly-volume-options',
+  );
+}
+
+export async function saveMonthlyVolumeOptions(payload: {
+  options: MonthlyVolumeOption[];
+}) {
+  return requestClient.put<{ options: MonthlyVolumeOption[] }>(
+    '/v1/admin/settings/monthly-volume-options',
+    payload,
+  );
+}
+
 async function listResource<T>(path: string, params?: Record<string, any>) {
   return requestClient.get<{ list: T[]; total: number }>(path, { params });
 }
@@ -137,6 +158,16 @@ export async function setSolutionCategoryStatus(id: string, status: number) {
   });
 }
 
+export async function setSolutionCategorySort(id: string, sort: number) {
+  return requestClient.post(`/v1/admin/cms/solution-categories/${id}/sort`, {
+    sort,
+  });
+}
+
+export async function deleteSolutionCategory(id: string) {
+  return requestClient.delete(`/v1/admin/cms/solution-categories/${id}`);
+}
+
 export async function fetchSolutions(params: Record<string, any> = {}) {
   return listResource('/v1/admin/cms/solutions', params);
 }
@@ -153,6 +184,10 @@ export async function saveSolution(id: string | null, payload: any) {
 
 export async function setSolutionStatus(id: string, status: number) {
   return requestClient.post(`/v1/admin/cms/solutions/${id}/status`, { status });
+}
+
+export async function deleteSolution(id: string) {
+  return requestClient.delete(`/v1/admin/cms/solutions/${id}`);
 }
 
 export async function fetchAds(params: Record<string, any> = {}) {
@@ -173,6 +208,14 @@ export async function setAdStatus(id: string, status: number) {
   return requestClient.post(`/v1/admin/cms/ads/${id}/status`, { status });
 }
 
+export async function setAdSort(id: string, sort: number) {
+  return requestClient.post(`/v1/admin/cms/ads/${id}/sort`, { sort });
+}
+
+export async function deleteAd(id: string) {
+  return requestClient.delete(`/v1/admin/cms/ads/${id}`);
+}
+
 export async function fetchArticles(params: Record<string, any> = {}) {
   return listResource('/v1/admin/cms/articles', params);
 }
@@ -189,6 +232,10 @@ export async function saveArticle(id: string | null, payload: any) {
 
 export async function setArticleStatus(id: string, status: number) {
   return requestClient.post(`/v1/admin/cms/articles/${id}/status`, { status });
+}
+
+export async function deleteArticle(id: string) {
+  return requestClient.delete(`/v1/admin/cms/articles/${id}`);
 }
 
 export async function fetchCmsPages(params: Record<string, any> = {}) {
@@ -209,6 +256,10 @@ export async function setCmsPageStatus(id: string, status: number) {
   return requestClient.post(`/v1/admin/cms/pages/${id}/status`, { status });
 }
 
+export async function deleteCmsPage(id: string) {
+  return requestClient.delete(`/v1/admin/cms/pages/${id}`);
+}
+
 export async function fetchMessages(params: Record<string, any> = {}) {
   return listResource('/v1/admin/cms/messages', params);
 }
@@ -225,6 +276,10 @@ export async function saveMessage(id: string | null, payload: any) {
 
 export async function sendMessage(id: string) {
   return requestClient.post(`/v1/admin/cms/messages/${id}/send`);
+}
+
+export async function deleteMessage(id: string) {
+  return requestClient.delete(`/v1/admin/cms/messages/${id}`);
 }
 
 export async function fetchFeedback(params: Record<string, any> = {}) {

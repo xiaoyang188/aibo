@@ -1,21 +1,25 @@
-﻿import type { VbenFormSchema } from '#/adapter/form';
+import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 
 import { z } from '#/adapter/form';
+
+import { withAllOption } from '../modules/filter-select';
 
 export function useGridFormSchema(): VbenFormSchema[] {
   return [
     {
       component: 'Select',
       componentProps: {
-        allowClear: true,
         class: 'w-full',
-        options: [
-          { label: '启用', value: 1 },
-          { label: '停用', value: 0 },
-        ],
-        placeholder: '全部状态',
+        options: withAllOption(
+          [
+            { label: '启用', value: 1 },
+            { label: '停用', value: 0 },
+          ],
+          '全部状态',
+        ),
       },
+      defaultValue: '',
       fieldName: 'status',
       label: '状态',
     },
@@ -77,7 +81,7 @@ export function useGridColumns(): VxeTableGridOptions['columns'] {
     },
     {
       title: '操作',
-      width: 100,
+      width: 140,
       fixed: 'right',
       showOverflow: false,
       slots: { default: 'actions' },

@@ -150,4 +150,43 @@ export class WechatOfficialAdapter implements WechatAuthPort {
     await this.redisService.setex(RedisKey.wxAccessToken(), ttl, token);
     return token;
   }
+
+  /** 微信文本内容安全 v2：https://developers.weixin.qq.com/miniprogram/dev/server/API/sec-center/sec-check/api_msgseccheck.html */
+  async checkTextContent(content: string, openid: string): Promise<void> {
+    const text = String(content || '').trim();
+    if (!text) return;
+
+    const accessToken = await this.getAccessToken();
+    const body = await this.getJson(
+      `https://api.weixin.qq.com/wxa/msg_sec_check?access_token=${encodeURIComponent(accessToken)}`,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          version: 2,
+          openid,
+          scene: 1,
+          content: text,
+        }),
+      }
+    );
+
+    if (body.errcode === 87014) {
+      throw new BizError(ErrorCode.VALIDATION, '昵称包含不当内容，请修改后重试');
+    }
+    if (body.errcode) {
+      throw new BizError(
+        ErrorCode.WX_UNAVAILABLE,
+        body.errmsg || '昵称安全校验失败，请稍后重试'
+      );
+    }
+
+    const suggest = body.result?.suggest;
+    if (suggest === 'risky') {
+      throw new BizError(ErrorCode.VALIDATION, '昵称包含不当内容，请修改后重试');
+    }
+    if (suggest === 'review') {
+      throw new BizError(ErrorCode.VALIDATION, '昵称需人工审核，请更换后重试');
+    }
+  }
 }

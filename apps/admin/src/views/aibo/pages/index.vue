@@ -1,15 +1,16 @@
-﻿<script lang="ts" setup>
+<script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 
 import { computed, ref } from 'vue';
 
 import { Page, useVbenDrawer } from '@vben/common-ui';
 
-import { Button, Switch, message } from 'ant-design-vue';
+import { Button, message } from 'ant-design-vue';
 
 import { useVbenForm } from '#/adapter/form';
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import {
+  deleteCmsPage,
   fetchCmsPage,
   fetchCmsPages,
   saveCmsPage,
@@ -17,6 +18,9 @@ import {
 } from '#/api';
 
 import { DrawerBody, DrawerSection } from '../modules/drawer';
+import GridRowActions from '../modules/grid-row-actions.vue';
+import GridStatusSwitch from '../modules/grid-status-switch.vue';
+import { toggleRowStatus } from '../modules/toggle-row-status';
 
 defineOptions({ name: 'CmsPagesPage' });
 
@@ -93,11 +97,11 @@ const [Drawer, drawerApi] = useVbenDrawer({
   },
 });
 
-async function toggleStatus(row: any, checked: any) {
-  const next = checked === true || checked === 1 ? 1 : 0;
-  await setCmsPageStatus(row.id, next);
-  message.success(next === 1 ? '已发布' : '已转草稿');
-  gridApi.query();
+async function toggleStatus(row: any, checked: boolean) {
+  await toggleRowStatus(row, checked, setCmsPageStatus, {
+    on: '已发布',
+    off: '已转草稿',
+  });
 }
 
 const [Grid, gridApi] = useVbenVxeGrid({
@@ -124,7 +128,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
         formatter: 'formatDateTime',
       },
       { field: 'status', title: '状态', width: 120, slots: { default: 'status' } },
-      { title: '操作', width: 100, fixed: 'right', showOverflow: false, slots: { default: 'actions' } },
+      { title: '操作', width: 140, fixed: 'right', showOverflow: false, slots: { default: 'actions' } },
     ],
     height: 'auto',
     pagerConfig: {},
@@ -162,15 +166,21 @@ const [Grid, gridApi] = useVbenVxeGrid({
         </Button>
       </template>
       <template #status="{ row }">
-        <Switch
+        <GridStatusSwitch
+          :key="row.id"
           :checked="row.status === 1"
-          checked-children="已发布"
-          un-checked-children="草稿"
+          checked-text="已发布"
+          unchecked-text="草稿"
           @change="(c) => toggleStatus(row, c)"
         />
       </template>
       <template #actions="{ row }">
-        <Button type="link" @click="drawerApi.setData(row).open()">编辑</Button>
+        <GridRowActions
+          :name="row.title"
+          :delete-fn="() => deleteCmsPage(row.id)"
+          @edit="drawerApi.setData(row).open()"
+          @deleted="gridApi.query()"
+        />
       </template>
     </Grid>
   </Page>

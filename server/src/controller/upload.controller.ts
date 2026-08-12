@@ -63,9 +63,18 @@ export class UploadController {
       webp: 'image/webp',
       gif: 'image/gif',
       pdf: 'application/pdf',
+      mp4: 'video/mp4',
+      webm: 'video/webm',
+      ogg: 'video/ogg',
+      ogv: 'video/ogg',
+      mov: 'video/quicktime',
+      m4v: 'video/x-m4v',
     };
     const mime = mimeMap[ext] || 'application/octet-stream';
-    const inline = mime.startsWith('image/') || mime === 'application/pdf';
+    const inline =
+      mime.startsWith('image/') ||
+      mime.startsWith('video/') ||
+      mime === 'application/pdf';
     this.ctx.set('Content-Type', mime);
     this.ctx.set(
       'Content-Disposition',

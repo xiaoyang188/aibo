@@ -20,11 +20,13 @@ UPDATE device SET cover_url = '/assets/mock/devices/epson-l15158.jpg', cover_key
 WHERE id = 'dev_epson_l15158';
 
 -- 兜底：仍无封面的设备轮询分配素材
+-- 兼容 MySQL 5.7（无窗口函数）：用用户变量代替 ROW_NUMBER()
+SET @cover_i := 0;
 UPDATE device d
 JOIN (
   SELECT id,
     ELT(
-      1 + (ROW_NUMBER() OVER (ORDER BY id) - 1) % 6,
+      1 + ((@cover_i := @cover_i + 1) - 1) % 6,
       '/assets/mock/devices/kyocera-taskalfa-2554.jpg',
       '/assets/mock/devices/ricoh-imc3004.jpg',
       '/assets/mock/devices/canon-ir-2425.jpg',
@@ -34,6 +36,7 @@ JOIN (
     ) AS cover_url
   FROM device
   WHERE cover_url IS NULL OR cover_url = ''
+  ORDER BY id
 ) x ON x.id = d.id
 SET d.cover_url = x.cover_url, d.updated_at = NOW();
 

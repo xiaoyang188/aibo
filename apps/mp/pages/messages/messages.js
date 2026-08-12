@@ -1,6 +1,7 @@
 const { request } = require('../../utils/api');
 const { getAccessToken } = require('../../utils/auth');
 const { waitMinLoading } = require('../../utils/loading');
+const { formatTime } = require('../../utils/time');
 
 const PAGE_SIZE = 20;
 
@@ -10,15 +11,11 @@ const CAT_ICONS = {
   order: '/assets/icons/msg-order.png',
 };
 
-function formatTime(v) {
-  if (!v) return '';
-  return String(v).replace('T', ' ').slice(0, 16);
-}
-
+const { shareAppMessage, shareTimeline } = require('../../utils/share');
 Page({
   data: {
     loggedIn: false,
-    category: 'platform',
+    category: 'all',
     list: [],
     page: 1,
     loading: false,
@@ -70,9 +67,13 @@ Page({
     const key = append ? 'loadingMore' : 'loading';
     const startedAt = Date.now();
     this.setData({ [key]: true });
-    const cat = this.data.category || 'platform';
+    const cat = this.data.category || 'all';
+    const query =
+      cat === 'all'
+        ? `/v1/mp/messages?page=${page}&pageSize=${PAGE_SIZE}`
+        : `/v1/mp/messages?category=${encodeURIComponent(cat)}&page=${page}&pageSize=${PAGE_SIZE}`;
     return request({
-      path: `/v1/mp/messages?category=${encodeURIComponent(cat)}&page=${page}&pageSize=${PAGE_SIZE}`,
+      path: query,
       auth: true,
     })
       .then((data) => {
@@ -104,7 +105,7 @@ Page({
   },
 
   onTab(e) {
-    const category = e.currentTarget.dataset.category || 'platform';
+    const category = e.currentTarget.dataset.category || 'all';
     if (category === this.data.category) return;
     this.setData({ category });
     if (this.data.loggedIn) this.reload();
@@ -146,7 +147,7 @@ Page({
       path: '/v1/mp/messages/read-all',
       method: 'POST',
       auth: true,
-      data: { category: this.data.category },
+      data: { category: this.data.category === 'all' ? 'all' : this.data.category },
     })
       .then(() => {
         wx.showToast({ title: '已全部已读', icon: 'none' });
@@ -160,5 +161,15 @@ Page({
   goLogin() {
     getApp().globalData.loginRedirect = '/pages/messages/messages';
     wx.navigateTo({ url: '/pages/login/login' });
+  },
+
+  onShareAppMessage() {
+    return shareAppMessage({
+      title: '矮萝卜 · 企业 IT 设备租赁',
+      path: '/pages/index/index',
+    });
+  },
+  onShareTimeline() {
+    return shareTimeline({ title: '矮萝卜 · 企业 IT 设备租赁' });
   },
 });

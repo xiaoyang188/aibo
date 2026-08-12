@@ -79,12 +79,14 @@
 |------|------|------|------|
 | `OSS_MODE` | 是 | `test` / `prod` | test=本地盘模拟 |
 | `OSS_LOCAL_ROOT` | test 否 | `.data/oss` | 相对 `server/` 的落盘目录 |
-| `PUBLIC_API_BASE` | test 否 | `http://127.0.0.1:7001` | 本地签名下载 URL 前缀 |
+| `PUBLIC_API_BASE` | test 否 | `http://127.0.0.1:7001` | 本地签名下载 URL 前缀；生产用 `https://api.gzxzzn.com` |
+| `WEB_ASSETS_ROOT` | 生产建议 | （空则尝试默认路径） | 官网静态图目录，小程序封面用。客户机填 `D:/aibo/web/assets` |
 | `OSS_REGION` | prod 是 | `oss-cn-hangzhou` | 与 ECS 同地域 |
 | `OSS_BUCKET` | prod 是 | `aibo-prod` | 私有读写 |
 | `OSS_ACCESS_KEY_ID` | prod 是 | `LT...` | |
 | `OSS_ACCESS_KEY_SECRET` | prod 是 | `***` | |
-| `OSS_UPLOAD_MAX_MB` | 否 | `10` | 上传大小限制 |
+| `OSS_UPLOAD_MAX_MB` | 否 | `10` | 图片/PDF 上传大小限制（MB） |
+| `OSS_UPLOAD_VIDEO_MAX_MB` | 否 | `100` | 视频上传大小限制（MB）；中间件取二者较大值 |
 
 ---
 

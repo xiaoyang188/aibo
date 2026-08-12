@@ -1,15 +1,16 @@
-﻿<script lang="ts" setup>
+<script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 
 import { computed, onMounted, reactive, ref } from 'vue';
 
 import { Page, useVbenDrawer } from '@vben/common-ui';
 
-import { Button, Input, Space, Switch, message } from 'ant-design-vue';
+import { Button, Input, Space, message } from 'ant-design-vue';
 
 import { useVbenForm } from '#/adapter/form';
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import {
+  deleteArticle,
   fetchArticle,
   fetchArticleCategories,
   fetchArticles,
@@ -27,6 +28,11 @@ import {
   DrawerPanel,
   DrawerSection,
 } from '../modules/drawer';
+import GridDeletePopconfirm from '../modules/grid-delete-popconfirm.vue';
+import { withAllOption } from '../modules/filter-select';
+import GridRowActions from '../modules/grid-row-actions.vue';
+import GridStatusSwitch from '../modules/grid-status-switch.vue';
+import { toggleRowStatus } from '../modules/toggle-row-status';
 
 defineOptions({ name: 'ArticlesPage' });
 
@@ -64,9 +70,7 @@ async function loadCategories() {
     {
       fieldName: 'category',
       componentProps: {
-        allowClear: true,
-        options: catOptions.value,
-        placeholder: '全部分类',
+        options: withAllOption(catOptions.value, '全部分类'),
       },
     },
   ]);
@@ -193,18 +197,17 @@ async function handleRemoveCat(item: ArticleCategoryItem) {
     await saveArticleCategories({
       categories: catList.value.filter((c) => c.value !== item.value),
     });
-    message.success('已删除');
     await loadCategories();
   } finally {
     catDrawerApi.unlock();
   }
 }
 
-async function toggleStatus(row: any, checked: any) {
-  const next = checked === true || checked === 1 ? 1 : 0;
-  await setArticleStatus(row.id, next);
-  message.success(next === 1 ? '已发布' : '已转草稿');
-  gridApi.query();
+async function toggleStatus(row: any, checked: boolean) {
+  await toggleRowStatus(row, checked, setArticleStatus, {
+    on: '已发布',
+    off: '已转草稿',
+  });
 }
 
 const [Grid, gridApi] = useVbenVxeGrid({
@@ -213,10 +216,9 @@ const [Grid, gridApi] = useVbenVxeGrid({
       {
         component: 'Select',
         componentProps: {
-          allowClear: true,
-          options: [],
-          placeholder: '全部分类',
+          options: withAllOption([], '全部分类'),
         },
+        defaultValue: '',
         fieldName: 'category',
         label: '分类',
       },
@@ -241,7 +243,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
         formatter: 'formatDateTime',
       },
       { field: 'status', title: '状态', width: 120, slots: { default: 'status' } },
-      { title: '操作', width: 100, fixed: 'right', showOverflow: false, slots: { default: 'actions' } },
+      { title: '操作', width: 140, fixed: 'right', showOverflow: false, slots: { default: 'actions' } },
     ],
     height: 'auto',
     pagerConfig: {},
@@ -307,15 +309,10 @@ onMounted(() => {
               <span v-if="item.builtin" class="text-muted-foreground text-xs"
                 >内置</span
               >
-              <Button
-                v-else
-                type="link"
-                danger
-                size="small"
-                @click="handleRemoveCat(item)"
-              >
-                删除
-              </Button>
+              <GridDeletePopconfirm
+                :name="item.label"
+                :delete-fn="() => handleRemoveCat(item)"
+              />
             </template>
           </DrawerListItem>
         </DrawerList>
@@ -332,15 +329,21 @@ onMounted(() => {
         </Space>
       </template>
       <template #status="{ row }">
-        <Switch
+        <GridStatusSwitch
+          :key="row.id"
           :checked="row.status === 1"
-          checked-children="已发布"
-          un-checked-children="草稿"
+          checked-text="已发布"
+          unchecked-text="草稿"
           @change="(c) => toggleStatus(row, c)"
         />
       </template>
       <template #actions="{ row }">
-        <Button type="link" @click="drawerApi.setData(row).open()">编辑</Button>
+        <GridRowActions
+          :name="row.title"
+          :delete-fn="() => deleteArticle(row.id)"
+          @edit="drawerApi.setData(row).open()"
+          @deleted="gridApi.query()"
+        />
       </template>
     </Grid>
   </Page>

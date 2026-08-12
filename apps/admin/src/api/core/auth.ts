@@ -36,11 +36,14 @@ export namespace AuthApi {
 }
 
 /** 发送后台登录短信（test 模式可能返回 debugCode） */
-export async function sendLoginSmsApi(phone: string) {
+export async function sendLoginSmsApi(
+  phone: string,
+  scene: 'admin_login' | 'admin_reset_password' = 'admin_login',
+) {
   return requestClient.post<AuthApi.SendSmsResult>('/v1/common/sms/send', {
     phone,
     captchaToken: TEST_CAPTCHA_TOKEN,
-    scene: 'admin_login',
+    scene,
   });
 }
 
@@ -56,6 +59,18 @@ export async function loginApi(data: AuthApi.SmsLoginParams) {
 export async function passwordLoginApi(data: AuthApi.PasswordLoginParams) {
   return requestClient.post<AuthApi.LoginResult>(
     '/v1/admin/auth/password-login',
+    data,
+  );
+}
+
+/** 忘记密码：手机号 + 验证码重置密码 */
+export async function resetPasswordApi(data: {
+  phone: string;
+  code: string;
+  password: string;
+}) {
+  return requestClient.post<{ ok: boolean }>(
+    '/v1/admin/auth/reset-password',
     data,
   );
 }

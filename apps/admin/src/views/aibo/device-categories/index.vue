@@ -1,16 +1,23 @@
-﻿<script lang="ts" setup>
+<script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { DeviceCategory } from '#/api';
 
 import { Page, useVbenDrawer } from '@vben/common-ui';
 
-import { Button, Switch, message } from 'ant-design-vue';
+import { Button, message } from 'ant-design-vue';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
-import { fetchDeviceCategories, updateDeviceCategory } from '#/api';
+import {
+  deleteDeviceCategory,
+  fetchDeviceCategories,
+  updateDeviceCategory,
+} from '#/api';
 
 import { useGridColumns, useGridFormSchema } from './data';
 import Form from './modules/form.vue';
+import GridRowActions from '../modules/grid-row-actions.vue';
+import GridStatusSwitch from '../modules/grid-status-switch.vue';
+import { toggleRowStatus } from '../modules/toggle-row-status';
 
 defineOptions({ name: 'DeviceCategoriesPage' });
 
@@ -31,14 +38,13 @@ function handleEdit(row: DeviceCategory) {
   formDrawerApi.setData(row).open();
 }
 
-async function handleToggleStatus(
-  row: DeviceCategory,
-  checked: boolean | string | number,
-) {
-  const next = checked === true || checked === 1 || checked === 'true' ? 1 : 0;
-  await updateDeviceCategory(row.id, { status: next });
-  message.success(next === 1 ? '已启用' : '已停用');
-  handleRefresh();
+async function handleToggleStatus(row: DeviceCategory, checked: boolean) {
+  await toggleRowStatus(row, checked, (id, status) =>
+    updateDeviceCategory(id, { status }),
+  {
+    on: '已启用',
+    off: '已停用',
+  });
 }
 
 const [Grid, gridApi] = useVbenVxeGrid({
@@ -92,15 +98,21 @@ const [Grid, gridApi] = useVbenVxeGrid({
         <Button type="primary" @click="handleCreate">新增分类</Button>
       </template>
       <template #status="{ row }">
-        <Switch
+        <GridStatusSwitch
+          :key="row.id"
           :checked="row.status === 1"
-          checked-children="启用"
-          un-checked-children="停用"
-          @change="(checked) => handleToggleStatus(row, checked)"
+          checked-text="启用"
+          unchecked-text="停用"
+          @change="(c) => handleToggleStatus(row, c)"
         />
       </template>
       <template #actions="{ row }">
-        <Button type="link" @click="handleEdit(row)">编辑</Button>
+        <GridRowActions
+          :name="row.name"
+          :delete-fn="() => deleteDeviceCategory(row.id)"
+          @edit="handleEdit(row)"
+          @deleted="handleRefresh"
+        />
       </template>
     </Grid>
   </Page>

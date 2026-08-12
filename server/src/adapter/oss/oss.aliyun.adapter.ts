@@ -75,7 +75,7 @@ export class OssAliyunAdapter implements OssPort {
           ? { 'Content-Type': options.mime }
           : undefined,
       });
-      const url = await this.getSignedUrl(key, 15 * 60);
+      const url = await this.getSignedUrl(key, 7 * 24 * 3600);
       return { key, url };
     } catch (e) {
       if (e instanceof BizError) throw e;

@@ -4,13 +4,31 @@ const {
   getCachedUser,
   clearTokens,
 } = require('../../utils/auth');
+const { computeNavMetrics } = require('../../utils/nav');
+const brand = require('../../utils/brand');
+const cart = require('../../utils/cart');
+const { shareAppMessage, shareTimeline } = require('../../utils/share');
+const { pickDisplayName, pickAvatarUrl } = require('../../utils/profile');
+
+const MINE_TAB_INDEX = 4;
 
 Page({
   data: {
     profile: null,
-    initial: '微',
+    displayName: '',
+    avatarUrl: brand.defaultAvatarUrl,
     unreadCount: 0,
     unreadLabel: '',
+    orderCount: 0,
+    cartCount: 0,
+    navPadTop: 48,
+    logoUrl: brand.logoUrl,
+    brandTagline: brand.tagline,
+  },
+
+  onLoad() {
+    const nav = computeNavMetrics();
+    this.setData({ navPadTop: nav.navTotalHeight + 12 });
   },
 
   onShow() {
@@ -21,55 +39,104 @@ Page({
     if (!getAccessToken()) {
       this.setData({
         profile: null,
-        initial: '微',
+        displayName: '',
+        avatarUrl: brand.defaultAvatarUrl,
         unreadCount: 0,
         unreadLabel: '',
+        orderCount: 0,
+        cartCount: 0,
       });
+      this.syncUnreadBadge(0, '');
       return;
     }
     const cached = getCachedUser();
     if (cached) {
       this.setData({
         profile: cached,
-        initial: (cached.nickname || '微').slice(0, 1),
+        displayName: pickDisplayName(cached),
+        avatarUrl: pickAvatarUrl(cached),
       });
     }
     try {
       const profile = await request({ path: '/v1/mp/user/profile', auth: true });
       this.setData({
         profile,
-        initial: (profile.nickname || '微').slice(0, 1),
+        displayName: pickDisplayName(profile),
+        avatarUrl: pickAvatarUrl(profile),
       });
       this.loadUnread();
+      this.loadStats();
     } catch (e) {
+      const errMsg = String((e && (e.errMsg || e.message)) || '');
+      if (errMsg.includes('request:fail')) {
+        wx.showToast({ title: '无法连接服务器', icon: 'none' });
+        return;
+      }
       clearTokens();
       this.setData({
         profile: null,
-        initial: '微',
+        displayName: '',
+        avatarUrl: brand.defaultAvatarUrl,
         unreadCount: 0,
         unreadLabel: '',
+        orderCount: 0,
+        cartCount: 0,
       });
+      this.syncUnreadBadge(0, '');
+    }
+  },
+
+  loadStats() {
+    if (!getAccessToken()) return;
+    request({ path: '/v1/mp/orders?page=1&pageSize=1', auth: true })
+      .then((data) => {
+        this.setData({ orderCount: Number((data && data.total) || 0) });
+      })
+      .catch(() => {
+        this.setData({ orderCount: 0 });
+      });
+    cart
+      .list()
+      .then((list) => {
+        this.setData({ cartCount: (list && list.length) || 0 });
+      })
+      .catch(() => {
+        this.setData({ cartCount: 0 });
+      });
+  },
+
+  syncUnreadBadge(unreadCount, unreadLabel) {
+    if (unreadCount > 0) {
+      wx.setTabBarBadge({ index: MINE_TAB_INDEX, text: unreadLabel });
+    } else {
+      wx.removeTabBarBadge({ index: MINE_TAB_INDEX });
     }
   },
 
   loadUnread() {
-    if (!getAccessToken()) return;
-    request({ path: '/v1/mp/messages?page=1&pageSize=50', auth: true })
+    if (!getAccessToken()) {
+      this.syncUnreadBadge(0, '');
+      return;
+    }
+    request({ path: '/v1/mp/messages/unread-count', auth: true })
       .then((data) => {
-        const list = (data && data.list) || [];
-        const unreadCount = list.filter((x) => x.unread).length;
-        this.setData({
-          unreadCount,
-          unreadLabel: unreadCount > 99 ? '99+' : String(unreadCount),
-        });
+        const unreadCount = Number((data && data.count) || 0);
+        const unreadLabel = unreadCount > 99 ? '99+' : String(unreadCount);
+        this.setData({ unreadCount, unreadLabel });
+        this.syncUnreadBadge(unreadCount, unreadLabel);
       })
       .catch(() => {
         this.setData({ unreadCount: 0, unreadLabel: '' });
+        this.syncUnreadBadge(0, '');
       });
   },
 
   goLoginPage() {
     wx.navigateTo({ url: '/pages/login/login' });
+  },
+
+  goProfileEdit() {
+    wx.navigateTo({ url: '/pages/profile-edit/profile-edit' });
   },
 
   goCart() {
@@ -100,6 +167,10 @@ Page({
     wx.navigateTo({ url: '/pages/feedback/feedback' });
   },
 
+  goDevices() {
+    wx.switchTab({ url: '/pages/devices/devices' });
+  },
+
   onCallService() {
     wx.switchTab({ url: '/pages/service/service' });
   },
@@ -113,12 +184,25 @@ Page({
         clearTokens();
         this.setData({
           profile: null,
-          initial: '微',
+          displayName: '',
+          avatarUrl: brand.defaultAvatarUrl,
           unreadCount: 0,
           unreadLabel: '',
+          orderCount: 0,
+          cartCount: 0,
         });
         wx.showToast({ title: '已退出', icon: 'none' });
       },
     });
+  },
+
+  onShareAppMessage() {
+    return shareAppMessage({
+      title: brand.shareTitle,
+      path: '/pages/index/index',
+    });
+  },
+  onShareTimeline() {
+    return shareTimeline({ title: brand.shareTitle });
   },
 });

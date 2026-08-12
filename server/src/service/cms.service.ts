@@ -79,6 +79,31 @@ export class CmsService {
     return this.getSolutionCategory(id);
   }
 
+  async setSolutionCategorySort(id: string, sort: number) {
+    await this.getSolutionCategory(id);
+    const next = Number.isFinite(Number(sort)) ? Math.trunc(Number(sort)) : 0;
+    await this.mysqlService.execute(
+      `UPDATE solution_category SET sort=?, updated_at=NOW() WHERE id=?`,
+      [next, id]
+    );
+    return this.getSolutionCategory(id);
+  }
+
+  async deleteSolutionCategory(id: string) {
+    await this.getSolutionCategory(id);
+    const rows = await this.mysqlService.query<RowDataPacket[]>(
+      `SELECT COUNT(1) AS cnt FROM solution WHERE category_id = ?`,
+      [id]
+    );
+    if (Number(rows[0]?.cnt || 0) > 0) {
+      throw new BizError(ErrorCode.VALIDATION, '该分类下仍有方案，无法删除');
+    }
+    await this.mysqlService.execute(
+      `DELETE FROM solution_category WHERE id = ?`,
+      [id]
+    );
+  }
+
   // —— 方案 ——
   async listSolutions(query: Dict) {
     return this.paged(
@@ -136,6 +161,11 @@ export class CmsService {
       [next, id]
     );
     return this.getSolution(id);
+  }
+
+  async deleteSolution(id: string) {
+    await this.getSolution(id);
+    await this.mysqlService.execute(`DELETE FROM solution WHERE id = ?`, [id]);
   }
 
   // —— 广告 ——
@@ -214,6 +244,21 @@ export class CmsService {
     return this.getAd(id);
   }
 
+  async setAdSort(id: string, sort: number) {
+    await this.getAd(id);
+    const next = Number.isFinite(Number(sort)) ? Math.trunc(Number(sort)) : 0;
+    await this.mysqlService.execute(
+      `UPDATE ad_item SET sort=?, updated_at=NOW() WHERE id=?`,
+      [next, id]
+    );
+    return this.getAd(id);
+  }
+
+  async deleteAd(id: string) {
+    await this.getAd(id);
+    await this.mysqlService.execute(`DELETE FROM ad_item WHERE id = ?`, [id]);
+  }
+
   // —— 文章 ——
   async listArticles(query: Dict) {
     const catLabels = await this.settingService.getArticleCategoryLabelMap();
@@ -260,6 +305,11 @@ export class CmsService {
       [next, id]
     );
     return this.getArticle(id);
+  }
+
+  async deleteArticle(id: string) {
+    await this.getArticle(id);
+    await this.mysqlService.execute(`DELETE FROM article WHERE id = ?`, [id]);
   }
 
   // —— 单页 ——
@@ -319,6 +369,11 @@ export class CmsService {
       [next, id]
     );
     return this.getPage(id);
+  }
+
+  async deletePage(id: string) {
+    await this.getPage(id);
+    await this.mysqlService.execute(`DELETE FROM cms_page WHERE id = ?`, [id]);
   }
 
   // —— 站内信 ——
@@ -381,6 +436,17 @@ export class CmsService {
     return this.getMessage(id);
   }
 
+  async deleteMessage(id: string) {
+    const current = await this.getMessage(id);
+    if (current.status === 'sent') {
+      throw new BizError(ErrorCode.VALIDATION, '已发送的站内信不可删除');
+    }
+    await this.mysqlService.execute(
+      `DELETE FROM inbox_message WHERE id = ?`,
+      [id]
+    );
+  }
+
   // —— 反馈 ——
   async listFeedback(query: Dict) {
     return this.paged(
@@ -439,7 +505,9 @@ export class CmsService {
     );
     const total = Number(countRows[0]?.total || 0);
     const rows = await this.mysqlService.query<RowDataPacket[]>(
-      `SELECT * FROM ${table} ${whereSql} ORDER BY updated_at DESC LIMIT ? OFFSET ?`,
+      `SELECT * FROM ${table} ${whereSql} ORDER BY ${
+        table === 'ad_item' ? 'sort ASC, updated_at DESC' : 'updated_at DESC'
+      } LIMIT ? OFFSET ?`,
       [...params, pageSize, (page - 1) * pageSize]
     );
     // enrich solutions with category name

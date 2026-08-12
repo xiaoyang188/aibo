@@ -72,6 +72,11 @@ export class WebPublicService {
     };
   }
 
+  async getMonthlyVolumeOptions() {
+    const list = await this.settingService.listEnabledMonthlyVolumeLabels();
+    return { list };
+  }
+
   private defaultFooterColumns() {
     return [
       {

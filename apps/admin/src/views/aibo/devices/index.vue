@@ -1,16 +1,20 @@
-﻿<script lang="ts" setup>
+<script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { DeviceItem } from '#/api';
 
 import { Page, useVbenDrawer } from '@vben/common-ui';
 
-import { Button, Switch, message } from 'ant-design-vue';
+import { Button, message } from 'ant-design-vue';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
-import { fetchDevices, setDeviceStatus } from '#/api';
+import { deleteDevice, fetchDevices, setDeviceStatus } from '#/api';
 
 import { useGridColumns, useGridFormSchema } from './data';
 import Form from './modules/form.vue';
+import GridRowActions from '../modules/grid-row-actions.vue';
+import GridStatusSwitch from '../modules/grid-status-switch.vue';
+import GridThumb from '../modules/grid-thumb.vue';
+import { toggleRowStatus } from '../modules/toggle-row-status';
 
 defineOptions({ name: 'DevicesPage' });
 
@@ -31,11 +35,11 @@ function handleEdit(row: DeviceItem) {
   formDrawerApi.setData(row).open();
 }
 
-async function handleToggleStatus(row: DeviceItem, checked: boolean | string | number) {
-  const next = checked === true || checked === 1 || checked === 'true' ? 1 : 0;
-  await setDeviceStatus(row.id, next);
-  message.success(next === 1 ? '已上架' : '已下架');
-  handleRefresh();
+async function handleToggleStatus(row: DeviceItem, checked: boolean) {
+  await toggleRowStatus(row, checked, setDeviceStatus, {
+    on: '已上架',
+    off: '已下架',
+  });
 }
 
 const [Grid, gridApi] = useVbenVxeGrid({
@@ -43,7 +47,6 @@ const [Grid, gridApi] = useVbenVxeGrid({
     collapsed: false,
     schema: useGridFormSchema(),
     showCollapseButton: false,
-    submitOnChange: false,
   },
   gridOptions: {
     columns: useGridColumns(),
@@ -89,24 +92,24 @@ const [Grid, gridApi] = useVbenVxeGrid({
         <Button type="primary" @click="handleCreate">新增设备</Button>
       </template>
       <template #cover="{ row }">
-        <img
-          v-if="row.coverUrl"
-          :src="row.coverUrl"
-          alt=""
-          class="mx-auto h-10 w-10 rounded object-cover"
-        />
-        <span v-else class="text-muted-foreground">—</span>
+        <GridThumb :src="row.coverUrl" :width="40" :height="40" />
       </template>
       <template #status="{ row }">
-        <Switch
+        <GridStatusSwitch
+          :key="row.id"
           :checked="row.status === 1"
-          checked-children="上架"
-          un-checked-children="下架"
-          @change="(checked) => handleToggleStatus(row, checked)"
+          checked-text="上架"
+          unchecked-text="下架"
+          @change="(c) => handleToggleStatus(row, c)"
         />
       </template>
       <template #actions="{ row }">
-        <Button type="link" @click="handleEdit(row)">编辑</Button>
+        <GridRowActions
+          :name="row.name"
+          :delete-fn="() => deleteDevice(row.id)"
+          @edit="handleEdit(row)"
+          @deleted="handleRefresh"
+        />
       </template>
     </Grid>
   </Page>

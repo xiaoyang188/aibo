@@ -1,11 +1,41 @@
 const { completeLogin, goHomeAfterLogin } = require('../../utils/login-flow');
+const { computeNavMetrics } = require('../../utils/nav');
+const { shareAppMessage, shareTimeline } = require('../../utils/share');
+const brand = require('../../utils/brand');
 
 Page({
   data: {
+    logoUrl: brand.logoUrl,
+    brandName: brand.name,
+    brandTagline: brand.tagline,
+    permissionTitle: brand.login.permissionTitle,
+    permissionDesc: brand.login.permissionDesc,
+    trustText: brand.login.trustText,
+    skipText: brand.login.skipText,
     phone: '',
     loading: false,
     tip: '',
     showManual: false,
+    agreed: false,
+    agreeShake: false,
+    isDev: false,
+    navPadTop: 48,
+    heroPadTop: 96,
+  },
+
+  onLoad() {
+    const nav = computeNavMetrics();
+    let isDev = false;
+    try {
+      isDev = wx.getAccountInfoSync().miniProgram.envVersion === 'develop';
+    } catch (_) {
+      /* ignore */
+    }
+    this.setData({
+      navPadTop: nav.statusBarHeight + 10,
+      heroPadTop: nav.navTotalHeight + 24,
+      isDev,
+    });
   },
 
   onPhone(e) {
@@ -14,6 +44,26 @@ Page({
 
   toggleManual() {
     this.setData({ showManual: !this.data.showManual });
+  },
+
+  toggleAgree() {
+    this.setData({ agreed: !this.data.agreed, tip: '' });
+  },
+
+  onSkip() {
+    const pages = getCurrentPages();
+    if (pages.length > 1) {
+      wx.navigateBack();
+      return;
+    }
+    wx.switchTab({ url: '/pages/index/index' });
+  },
+
+  onLoginTap() {
+    if (this.data.agreed) return;
+    this.setData({ agreeShake: true });
+    wx.showToast({ title: '请先阅读并同意用户协议', icon: 'none' });
+    setTimeout(() => this.setData({ agreeShake: false }), 480);
   },
 
   goCms(e) {
@@ -25,14 +75,21 @@ Page({
   },
 
   async onGetPhoneNumber(e) {
+    if (!this.data.agreed) {
+      this.onLoginTap();
+      return;
+    }
     const detail = e.detail || {};
     console.log('[login] getPhoneNumber', detail.errMsg, !!detail.code);
     if (detail.errMsg && !/ok/i.test(detail.errMsg)) {
+      const denied =
+        detail.errMsg.includes('deny') || detail.errMsg.includes('fail');
       this.setData({
-        tip: detail.errMsg.includes('deny') || detail.errMsg.includes('fail')
-          ? '需要授权手机号才能登录'
-          : detail.errMsg,
+        tip: denied ? '需要授权手机号才能登录' : detail.errMsg,
       });
+      if (denied) {
+        wx.showToast({ title: '需要授权手机号才能登录', icon: 'none' });
+      }
       return;
     }
 
@@ -55,6 +112,10 @@ Page({
   },
 
   async onManualLogin() {
+    if (!this.data.agreed) {
+      this.onLoginTap();
+      return;
+    }
     const phone = (this.data.phone || '').trim();
     if (!/^1\d{10}$/.test(phone)) {
       this.setData({ tip: '请输入 11 位手机号' });
@@ -72,5 +133,15 @@ Page({
     } finally {
       this.setData({ loading: false });
     }
+  },
+
+  onShareAppMessage() {
+    return shareAppMessage({
+      title: brand.shareTitle,
+      path: '/pages/index/index',
+    });
+  },
+  onShareTimeline() {
+    return shareTimeline({ title: brand.shareTitle });
   },
 });

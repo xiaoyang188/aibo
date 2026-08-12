@@ -233,6 +233,15 @@ export class DeviceService {
     return this.update(id, { status: status === 0 ? 0 : 1 });
   }
 
+  async delete(id: string) {
+    await this.getById(id);
+    await this.mysqlService.execute(
+      `DELETE FROM mp_cart_item WHERE device_id = ?`,
+      [id]
+    );
+    await this.mysqlService.execute(`DELETE FROM device WHERE id = ?`, [id]);
+  }
+
   private normalizeRegions(regions?: string[]) {
     const list = (regions || [])
       .map((r) => String(r || '').trim())

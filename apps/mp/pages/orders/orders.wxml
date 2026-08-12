@@ -1,7 +1,7 @@
 <navbar title="我的订单" show-back="{{true}}" />
 
 <view class="page orders" wx:if="{{loggedIn}}">
-  <text class="hint">订单由后台签约生成，小程序仅可查看装机进度，不会在此创建订单。</text>
+  
 
   <view class="tabs">
     <view
@@ -23,26 +23,80 @@
 
   <view class="list" wx:if="{{list.length}}">
     <view
-      class="card"
+      class="order-card"
       wx:for="{{list}}"
       wx:key="id"
       data-id="{{item.id}}"
       bindtap="onOrderTap"
     >
-      <view class="card-header">
-        <text class="code">{{ item.code }}</text>
-        <text class="status status--{{item.statusClass}}">{{ item.statusLabel }}</text>
+      <view class="order-card-head">
+        <text class="order-code">{{ item.code }}</text>
+        <text class="order-status order-status--{{item.statusClass}}">{{ item.statusLabel }}</text>
       </view>
-      <view class="card-body">
-        <text class="devices">{{ item.deviceSummary || '设备明细见合同' }}</text>
-        <view class="meta" wx:if="{{item.rentText || item.leaseMonths}}">
-          <text wx:if="{{item.rentText}}">{{ item.rentText }}</text>
-          <text wx:if="{{item.leaseMonths}}"> · {{ item.leaseMonths }}个月</text>
+
+      <view class="order-card-main">
+        <!-- 单设备 -->
+        <view class="order-single" wx:if="{{!item.isMultiDevice}}">
+          <view class="order-thumb">
+            <image
+              wx:if="{{item.devices[0].coverUrl}}"
+              class="order-thumb-img order-thumb-img--cover"
+              src="{{item.devices[0].coverUrl}}"
+              mode="aspectFill"
+            />
+            <image
+              wx:else
+              class="order-thumb-img order-thumb-img--ph"
+              src="/assets/icons/quick-device.png"
+              mode="aspectFit"
+            />
+          </view>
+          <view class="order-info">
+            <text class="order-device">{{ item.devices[0].name }}</text>
+            <text class="order-device-qty-inline" wx:if="{{item.devices[0].qty > 1}}">×{{ item.devices[0].qty }}</text>
+          </view>
         </view>
-        <view class="card-foot-meta">
-          <text class="time" wx:if="{{item.signedAtText}}">签约 {{ item.signedAtText }}</text>
-          <text class="guide">查看详情 →</text>
+
+        <!-- 多设备（清单提交） -->
+        <view class="order-device-list" wx:else>
+          <view
+            class="order-device-row"
+            wx:for="{{item.devices}}"
+            wx:for-item="dev"
+            wx:for-index="devIdx"
+            wx:key="devIdx"
+          >
+            <view class="order-thumb order-thumb--sm">
+              <image
+                wx:if="{{dev.coverUrl}}"
+                class="order-thumb-img order-thumb-img--cover"
+                src="{{dev.coverUrl}}"
+                mode="aspectFill"
+              />
+              <image
+                wx:else
+                class="order-thumb-img order-thumb-img--ph"
+                src="/assets/icons/quick-device.png"
+                mode="aspectFit"
+              />
+            </view>
+            <view class="order-device-meta">
+              <text class="order-device-name">{{ dev.name }}</text>
+              <text class="order-device-qty" wx:if="{{dev.qty > 1}}">×{{ dev.qty }}</text>
+            </view>
+          </view>
         </view>
+
+        <view class="order-rent" wx:if="{{item.rentText || item.leaseMonths}}">
+          <text class="price" wx:if="{{item.rentText}}">{{ item.rentText }}</text>
+          <text class="order-rent-extra" wx:if="{{item.leaseMonths}}"> · {{ item.leaseMonths }}个月</text>
+        </view>
+        <text class="order-hint" wx:if="{{item.statusHint}}">{{ item.statusHint }}</text>
+      </view>
+
+      <view class="order-card-foot">
+        <text class="order-time" wx:if="{{item.signedAtText}}">签约 {{ item.signedAtText }}</text>
+        <view class="order-action">查看详情</view>
       </view>
     </view>
   </view>
@@ -54,6 +108,7 @@
   <view wx:elif="{{empty}}" class="state-empty">
     <image class="state-empty-img" src="/assets/icons/quexingtu.png" mode="aspectFit" />
     <text class="state-empty-text">暂无相关订单</text>
+    <text class="state-empty-sub">签约完成后，订单将出现在这里</text>
   </view>
 
   <view wx:if="{{loadingMore}}" class="page-loading page-loading--more">
@@ -64,7 +119,8 @@
 </view>
 
 <view class="page orders-guest" wx:else>
+  <image class="guest-ico" src="/assets/icons/menu-order.png" mode="aspectFit" />
   <text class="guest-title">登录后查看订单</text>
-  <text class="guest-desc">订单按绑定手机号匹配签约客户。请先登录并授权手机号。</text>
+  <text class="guest-desc">订单按登录账号匹配签约记录，请先登录。</text>
   <button class="btn btn-primary btn-block" bindtap="goLogin">去登录</button>
 </view>

@@ -4,6 +4,10 @@ import { MysqlService } from './mysql.service';
 import { BizError } from '../common/biz-error';
 import { ErrorCode } from '../common/error-codes';
 import { newId } from '../common/crypto';
+import {
+  AdminNoticePayload,
+  AdminNoticeStreamService,
+} from './admin-notice-stream.service';
 
 export interface AdminNoticeRow extends RowDataPacket {
   id: string;
@@ -34,6 +38,28 @@ export class AdminNoticeService {
   @Inject()
   mysqlService: MysqlService;
 
+  @Inject()
+  adminNoticeStreamService: AdminNoticeStreamService;
+
+  private toPayload(
+    r: Pick<
+      AdminNoticeRow,
+      'id' | 'type' | 'title' | 'message' | 'ref_type' | 'ref_id' | 'is_read' | 'created_at'
+    >
+  ): AdminNoticePayload {
+    return {
+      id: r.id,
+      type: r.type,
+      title: r.title,
+      message: r.message,
+      refType: r.ref_type,
+      refId: r.ref_id,
+      isRead: Number(r.is_read) === 1,
+      date: relativeTime(new Date(r.created_at)),
+      createdAt: new Date(r.created_at).toISOString(),
+    };
+  }
+
   async notifyNewLead(input: {
     leadId: string;
     code: string;
@@ -49,8 +75,8 @@ export class AdminNoticeService {
     ].filter(Boolean);
     const id = newId('notice');
     await this.mysqlService.execute(
-      `INSERT INTO admin_notice (id, type, title, message, ref_type, ref_id, is_read)
-       VALUES (?, 'lead', ?, ?, 'lead', ?, 0)`,
+      `INSERT INTO admin_notice (id, type, title, message, ref_type, ref_id, is_read, created_at)
+       VALUES (?, 'lead', ?, ?, 'lead', ?, 0, NOW())`,
       [
         id,
         '新留资线索',
@@ -58,6 +84,17 @@ export class AdminNoticeService {
         input.leadId,
       ]
     );
+    const item = this.toPayload({
+      id,
+      type: 'lead',
+      title: '新留资线索',
+      message: parts.join(' · '),
+      ref_type: 'lead',
+      ref_id: input.leadId,
+      is_read: 0,
+      created_at: new Date(),
+    });
+    this.adminNoticeStreamService.publishNotice(item);
     return id;
   }
 
@@ -71,17 +108,7 @@ export class AdminNoticeService {
       `SELECT COUNT(1) AS total FROM admin_notice WHERE is_read = 0`
     );
     return {
-      list: rows.map((r) => ({
-        id: r.id,
-        type: r.type,
-        title: r.title,
-        message: r.message,
-        refType: r.ref_type,
-        refId: r.ref_id,
-        isRead: Number(r.is_read) === 1,
-        date: relativeTime(new Date(r.created_at)),
-        createdAt: new Date(r.created_at).toISOString(),
-      })),
+      list: rows.map((r) => this.toPayload(r)),
       unreadCount: Number(unreadRows[0]?.total || 0),
     };
   }

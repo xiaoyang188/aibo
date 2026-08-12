@@ -26,6 +26,17 @@ class LogoutDTO {
   refreshToken?: string;
 }
 
+class ResetPasswordDTO {
+  @Rule(RuleType.string().required())
+  phone: string;
+
+  @Rule(RuleType.string().required())
+  code: string;
+
+  @Rule(RuleType.string().min(6).max(64).required())
+  password: string;
+}
+
 @Controller('/v1/admin/auth')
 export class AdminAuthController {
   @Inject()
@@ -64,6 +75,17 @@ export class AdminAuthController {
       },
       this.ctx.requestId
     );
+  }
+
+  @Post('/reset-password')
+  async resetPassword(@Body() body: ResetPasswordDTO) {
+    const result = await this.adminAuthService.resetPasswordBySms({
+      phone: body.phone,
+      code: body.code,
+      password: body.password,
+      ip: this.ctx.ip,
+    });
+    return ok(result, this.ctx.requestId);
   }
 
   @Get('/me', { middleware: [AuthMiddleware] })

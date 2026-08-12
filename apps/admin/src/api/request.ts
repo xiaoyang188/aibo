@@ -107,6 +107,8 @@ function createRequestClient(baseURL: string, options?: RequestClientOptions) {
 
 export const requestClient = createRequestClient(apiURL, {
   responseReturn: 'data',
+  // 后台含合同/凭证/封面等上传，默认 2 分钟，单请求可再覆盖
+  timeout: 120_000,
 });
 
 export const baseRequestClient = new RequestClient({ baseURL: apiURL });

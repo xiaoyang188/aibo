@@ -1,15 +1,16 @@
-﻿<script lang="ts" setup>
+<script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 
 import { computed, ref } from 'vue';
 
 import { Page, useVbenDrawer } from '@vben/common-ui';
 
-import { Button, Image, Switch, message } from 'ant-design-vue';
+import { Button, message } from 'ant-design-vue';
 
 import { useVbenForm } from '#/adapter/form';
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import {
+  deleteSolution,
   fetchSolution,
   fetchSolutionCategories,
   fetchSolutions,
@@ -19,6 +20,11 @@ import {
 } from '#/api';
 
 import { DrawerBody, DrawerSection } from '../modules/drawer';
+import { withAllOption } from '../modules/filter-select';
+import GridRowActions from '../modules/grid-row-actions.vue';
+import GridStatusSwitch from '../modules/grid-status-switch.vue';
+import GridThumb from '../modules/grid-thumb.vue';
+import { toggleRowStatus } from '../modules/toggle-row-status';
 
 defineOptions({ name: 'SolutionsPage' });
 
@@ -26,11 +32,11 @@ const editing = ref<any>();
 const catOptions = ref<{ label: string; value: string }[]>([]);
 const title = computed(() => (editing.value?.id ? '编辑方案' : '新建方案'));
 
-async function toggleStatus(row: any, checked: any) {
-  const next = checked === true || checked === 1 ? 1 : 0;
-  await setSolutionStatus(row.id, next);
-  message.success(next === 1 ? '已发布' : '已转草稿');
-  gridApi.query();
+async function toggleStatus(row: any, checked: boolean) {
+  await toggleRowStatus(row, checked, setSolutionStatus, {
+    on: '已发布',
+    off: '已转草稿',
+  });
 }
 
 const [Form, formApi] = useVbenForm({
@@ -165,14 +171,16 @@ const [Grid, gridApi] = useVbenVxeGrid({
       {
         component: 'ApiSelect',
         componentProps: {
-          allowClear: true,
           api: async () => {
             const list = await fetchSolutionCategories();
             return list.map((c: any) => ({ label: c.name, value: c.id }));
           },
+          afterFetch: (list: { label: string; value: string }[]) =>
+            withAllOption(list || [], '全部行业'),
           class: 'w-full',
           placeholder: '全部行业',
         },
+        defaultValue: '',
         fieldName: 'categoryId',
         label: '行业分类',
       },
@@ -185,13 +193,15 @@ const [Grid, gridApi] = useVbenVxeGrid({
       {
         component: 'Select',
         componentProps: {
-          allowClear: true,
-          options: [
-            { label: '已发布', value: 1 },
-            { label: '草稿', value: 0 },
-          ],
-          placeholder: '全部状态',
+          options: withAllOption(
+            [
+              { label: '已发布', value: 1 },
+              { label: '草稿', value: 0 },
+            ],
+            '全部状态',
+          ),
         },
+        defaultValue: '',
         fieldName: 'status',
         label: '状态',
       },
@@ -216,7 +226,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
         formatter: 'formatDateTime',
       },
       { field: 'status', title: '状态', width: 120, slots: { default: 'status' } },
-      { title: '操作', width: 100, fixed: 'right', showOverflow: false, slots: { default: 'actions' } },
+      { title: '操作', width: 140, fixed: 'right', showOverflow: false, slots: { default: 'actions' } },
     ],
     height: 'auto',
     pagerConfig: {},
@@ -256,26 +266,24 @@ const [Grid, gridApi] = useVbenVxeGrid({
         </Button>
       </template>
       <template #thumb="{ row }">
-        <Image
-          v-if="row.coverUrl"
-          :src="row.coverUrl"
-          :width="56"
-          :height="36"
-          class="rounded object-cover"
-          :preview="{ src: row.coverUrl }"
-        />
-        <span v-else class="text-muted-foreground">—</span>
+        <GridThumb :src="row.coverUrl" />
       </template>
       <template #status="{ row }">
-        <Switch
+        <GridStatusSwitch
+          :key="row.id"
           :checked="row.status === 1"
-          checked-children="已发布"
-          un-checked-children="草稿"
+          checked-text="已发布"
+          unchecked-text="草稿"
           @change="(c) => toggleStatus(row, c)"
         />
       </template>
       <template #actions="{ row }">
-        <Button type="link" @click="drawerApi.setData(row).open()">编辑</Button>
+        <GridRowActions
+          :name="row.title"
+          :delete-fn="() => deleteSolution(row.id)"
+          @edit="drawerApi.setData(row).open()"
+          @deleted="gridApi.query()"
+        />
       </template>
     </Grid>
   </Page>

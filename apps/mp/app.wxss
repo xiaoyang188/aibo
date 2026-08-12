@@ -1,7 +1,14 @@
 page {
   /* 视觉标准：纯白页底 · 橙强调 · 奶油次级面 · 白卡 · 胶囊搜索 */
   --aibo-accent: #c94c1a;
+  --aibo-accent-deep: #b04316;
+  --aibo-accent-bright: #e06428;
   --aibo-accent-light: #fdf3ee;
+  --aibo-gradient-primary: linear-gradient(135deg, #e06428 0%, #c94c1a 50%, #b04316 100%);
+  --aibo-gradient-soft: linear-gradient(135deg, #fff4ec 0%, #fde8dc 100%);
+  --aibo-gradient-ghost: linear-gradient(135deg, #ffffff 0%, #fff6f1 100%);
+  --aibo-gradient-disabled: linear-gradient(135deg, #eceef2 0%, #e2e5ea 100%);
+  --aibo-shadow-btn: 0 10rpx 24rpx rgba(201, 76, 26, 0.22);
   --aibo-brand: #0e4b6e;
   --aibo-ink: #12141a;
   --aibo-ink-2: #5c616b;
@@ -170,31 +177,54 @@ button::after {
   font-weight: 600;
 }
 
-/* ===== 共用：主/次按钮 ===== */
+/* ===== 共用：主/次按钮（统一橙色渐变） ===== */
 .btn {
   margin: 0 !important;
   height: 80rpx !important;
   line-height: 80rpx !important;
-  border-radius: var(--aibo-radius) !important;
+  border-radius: var(--aibo-radius-pill) !important;
   font-size: 28rpx !important;
   font-weight: 600;
   padding: 0 16rpx !important;
+  box-sizing: border-box;
 }
 
 .btn::after {
   border: none;
 }
 
-.btn-ghost {
-  background: var(--aibo-surface) !important;
-  color: var(--aibo-accent) !important;
-  border: 2rpx solid rgba(201, 76, 26, 0.45) !important;
-}
-
 .btn-primary {
-  background: var(--aibo-accent) !important;
+  background: var(--aibo-gradient-primary) !important;
   color: #fff !important;
   border: none !important;
+  box-shadow: var(--aibo-shadow-btn);
+}
+
+.btn-soft {
+  background: var(--aibo-gradient-soft) !important;
+  color: var(--aibo-accent) !important;
+  border: 1rpx solid rgba(201, 76, 26, 0.2) !important;
+  box-shadow: none;
+}
+
+.btn-ghost {
+  background: var(--aibo-gradient-ghost) !important;
+  color: var(--aibo-accent) !important;
+  border: 2rpx solid rgba(201, 76, 26, 0.38) !important;
+  box-shadow: var(--aibo-shadow-sm);
+}
+
+.btn-pill {
+  border-radius: var(--aibo-radius-pill) !important;
+}
+
+.btn-primary[disabled],
+.btn-soft[disabled],
+.btn-ghost[disabled] {
+  background: var(--aibo-gradient-disabled) !important;
+  color: #8a9099 !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
 }
 
 /* ===== 共用：白底分割线列表（禁止白底再叠白卡阴影） ===== */

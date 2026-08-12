@@ -1,15 +1,19 @@
 const { request } = require('../../utils/api');
 const { getAccessToken } = require('../../utils/auth');
 const { waitMinLoading } = require('../../utils/loading');
+const { formatTime } = require('../../utils/time');
+const { mapOrderDevices } = require('../../utils/order-devices');
 
 const PAGE_SIZE = 20;
 
-function formatTime(v) {
-  if (!v) return '';
-  const s = String(v).replace('T', ' ');
-  return s.length >= 16 ? s.slice(0, 16) : s.slice(0, 10);
+function statusHint(status) {
+  if (status === 'pending_install') return '商务将安排上门装机';
+  if (status === 'cancelled') return '订单已取消';
+  if (status === 'done') return '履约已完成';
+  return '设备已装机，可正常使用';
 }
 
+const { shareAppMessage, shareTimeline } = require('../../utils/share');
 Page({
   data: {
     loggedIn: false,
@@ -73,18 +77,23 @@ Page({
     return request({ path: `/v1/mp/orders?${qs}`, auth: true })
       .then((data) => {
         const raw = (data && data.list) || [];
-        const mapped = raw.map((item) => ({
-          ...item,
-          signedAtText: formatTime(item.signedAt || item.createdAt),
-          rentText:
-            item.monthlyRent != null ? `¥${item.monthlyRent}/月` : '',
-          statusClass:
-            item.status === 'pending_install'
-              ? 'pending'
-              : item.status === 'cancelled'
-                ? 'cancelled'
-                : 'installed',
-        }));
+        const mapped = raw.map((item) => {
+          const deviceView = mapOrderDevices(item);
+          return {
+            ...item,
+            ...deviceView,
+            signedAtText: formatTime(item.signedAt || item.createdAt),
+            rentText:
+              item.monthlyRent != null ? `¥${item.monthlyRent}/月` : '',
+            statusClass:
+              item.status === 'pending_install'
+                ? 'pending'
+                : item.status === 'cancelled'
+                  ? 'cancelled'
+                  : 'installed',
+            statusHint: statusHint(item.status),
+          };
+        });
         const list = append ? this.data.list.concat(mapped) : mapped;
         const total = Number((data && data.total) || 0);
         return waitMinLoading(startedAt, append ? 280 : undefined).then(() => {
@@ -123,5 +132,15 @@ Page({
   goLogin() {
     getApp().globalData.loginRedirect = '/pages/orders/orders';
     wx.navigateTo({ url: '/pages/login/login' });
+  },
+
+  onShareAppMessage() {
+    return shareAppMessage({
+      title: '矮萝卜 · 企业 IT 设备租赁',
+      path: '/pages/index/index',
+    });
+  },
+  onShareTimeline() {
+    return shareTimeline({ title: '矮萝卜 · 企业 IT 设备租赁' });
   },
 });

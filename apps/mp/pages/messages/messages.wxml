@@ -4,6 +4,11 @@
   <view class="toolbar">
     <view class="tabs">
       <view
+        class="tab {{category === 'all' ? 'tab--on' : ''}}"
+        data-category="all"
+        bindtap="onTab"
+      >全部</view>
+      <view
         class="tab {{category === 'platform' ? 'tab--on' : ''}}"
         data-category="platform"
         bindtap="onTab"

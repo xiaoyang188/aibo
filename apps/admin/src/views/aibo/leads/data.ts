@@ -1,8 +1,10 @@
-﻿import type { VbenFormSchema } from '#/adapter/form';
+import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 
 import { z } from '#/adapter/form';
 import { fetchSales } from '#/api';
+
+import { withAllOption } from '../modules/filter-select';
 
 export const LEAD_SOURCE_OPTIONS = [
   { label: '小程序 · 清单提交', value: 'mp_list' },
@@ -38,22 +40,20 @@ export function useGridFormSchema(): VbenFormSchema[] {
     {
       component: 'Select',
       componentProps: {
-        allowClear: true,
         class: 'w-full',
-        options: LEAD_SOURCE_OPTIONS,
-        placeholder: '全部来源',
+        options: withAllOption(LEAD_SOURCE_OPTIONS, '全部来源'),
       },
+      defaultValue: '',
       fieldName: 'source',
       label: '来源',
     },
     {
       component: 'Select',
       componentProps: {
-        allowClear: true,
         class: 'w-full',
-        options: LEAD_STATUS_OPTIONS,
-        placeholder: '全部状态',
+        options: withAllOption(LEAD_STATUS_OPTIONS, '全部状态'),
       },
+      defaultValue: '',
       fieldName: 'followStatus',
       label: '跟进状态',
     },
@@ -69,6 +69,87 @@ export function useGridFormSchema(): VbenFormSchema[] {
   ];
 }
 
+/** 步骤一：仅关联商务（状态由系统自动变为跟进中） */
+export function useAssignSalesFormSchema(): VbenFormSchema[] {
+  return [
+    {
+      component: 'ApiSelect',
+      componentProps: {
+        allowClear: false,
+        api: async () => {
+          const list = await fetchSales({ status: 1 });
+          return list.map((s) => ({
+            label: `${s.name} · ${s.phone}${s.regions?.length ? ` · ${s.regions.join('/')}` : ''}`,
+            value: s.name,
+          }));
+        },
+        class: 'w-full',
+        placeholder: '选择商务人员',
+      },
+      fieldName: 'salesName',
+      label: '关联商务',
+      rules: z.string().min(1, { message: '请选择商务人员' }),
+    },
+    {
+      component: 'Textarea',
+      componentProps: {
+        placeholder: '可选：首次沟通纪要、下次联系时间等',
+        rows: 3,
+      },
+      fieldName: 'followNote',
+      label: '跟进备注',
+    },
+  ];
+}
+
+/** 步骤二：跟进中可改备注 / 标记无效；商务已关联 */
+export function useFollowingFormSchema(): VbenFormSchema[] {
+  return [
+    {
+      component: 'ApiSelect',
+      componentProps: {
+        allowClear: false,
+        api: async () => {
+          const list = await fetchSales({ status: 1 });
+          return list.map((s) => ({
+            label: `${s.name} · ${s.phone}${s.regions?.length ? ` · ${s.regions.join('/')}` : ''}`,
+            value: s.name,
+          }));
+        },
+        class: 'w-full',
+        placeholder: '选择商务人员',
+      },
+      fieldName: 'salesName',
+      label: '关联商务',
+      rules: z.string().min(1, { message: '请选择商务人员' }),
+    },
+    {
+      component: 'Select',
+      componentProps: {
+        class: 'w-full',
+        options: [
+          { label: '跟进中', value: 'following' },
+          { label: '无效线索', value: 'invalid' },
+        ],
+      },
+      fieldName: 'followStatus',
+      label: '跟进状态',
+      rules: z.string().min(1, { message: '请选择跟进状态' }),
+    },
+    {
+      component: 'Textarea',
+      componentProps: {
+        placeholder: '跟进纪要、下次联系时间等',
+        rows: 4,
+      },
+      fieldName: 'followNote',
+      formItemClass: 'col-span-2',
+      label: '跟进备注',
+    },
+  ];
+}
+
+/** @deprecated 使用分步 schema：useAssignSalesFormSchema / useFollowingFormSchema */
 export function useFollowFormSchema(readOnly = false): VbenFormSchema[] {
   return [
     {
@@ -230,7 +311,7 @@ export function useGridColumns(): VxeTableGridOptions['columns'] {
     },
     {
       title: '操作',
-      width: 110,
+      width: 200,
       fixed: 'right',
       showOverflow: false,
       slots: { default: 'actions' },

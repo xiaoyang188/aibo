@@ -190,6 +190,67 @@ export class AdminAuthService {
     return { userId, created: true };
   }
 
+  /**
+   * 忘记密码：手机号 + 短信验证码重置密码。
+   * 仅允许已存在且启用的后台账号；不自动开户。
+   */
+  async resetPasswordBySms(input: {
+    phone: string;
+    code: string;
+    password: string;
+    ip: string;
+  }) {
+    if (!isMobilePhone(input.phone)) {
+      throw new BizError(ErrorCode.VALIDATION, '手机号格式错误');
+    }
+    const password = String(input.password || '');
+    if (password.length < 6 || password.length > 64) {
+      throw new BizError(ErrorCode.VALIDATION, '密码长度需为 6–64 位');
+    }
+
+    const lockKey = RedisKey.loginLockIp(input.ip || 'unknown');
+    if (await this.redisService.exists(lockKey)) {
+      throw new BizError(ErrorCode.RATE_LIMIT);
+    }
+
+    try {
+      await this.smsService.verifyAndConsume(input.phone, input.code);
+    } catch (err) {
+      const fails = await this.redisService.incr(
+        `login:fail:ip:${input.ip || 'unknown'}`
+      );
+      if (fails === 1) {
+        await this.redisService.expire(
+          `login:fail:ip:${input.ip || 'unknown'}`,
+          900
+        );
+      }
+      if (fails >= 5) {
+        await this.redisService.setex(lockKey, 900, '1');
+      }
+      throw err;
+    }
+
+    const phoneHash = hashPhone(input.phone);
+    const rows = await this.mysqlService.query<AdminRow[]>(
+      'SELECT id, status FROM admin_user WHERE phone_hash = ? LIMIT 1',
+      [phoneHash]
+    );
+    if (!rows.length) {
+      throw new BizError(ErrorCode.VALIDATION, '该手机号未注册后台账号');
+    }
+    if (rows[0].status !== 1) {
+      throw new BizError(ErrorCode.LOGIN_FAILED, '账号已停用，无法重置密码');
+    }
+
+    const passwordHash = hashPassword(password);
+    await this.mysqlService.execute(
+      `UPDATE admin_user SET password_hash = ?, updated_at = NOW() WHERE id = ?`,
+      [passwordHash, rows[0].id]
+    );
+    return { ok: true };
+  }
+
   async me(userId: string) {
     const rows = await this.mysqlService.query<AdminRow[]>(
       'SELECT id, phone_cipher, role, status FROM admin_user WHERE id = ? LIMIT 1',

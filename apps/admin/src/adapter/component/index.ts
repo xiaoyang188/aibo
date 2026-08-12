@@ -15,6 +15,11 @@ import { $t } from '@vben/locales';
 
 import { notification } from 'ant-design-vue';
 
+import {
+  searchableSelectProps,
+  searchableTreeSelectProps,
+} from '../select-search';
+
 const AutoComplete = defineAsyncComponent(
   () => import('ant-design-vue/es/auto-complete'),
 );
@@ -138,6 +143,7 @@ async function initComponentAdapter() {
       },
       'select',
       {
+        ...searchableSelectProps,
         component: Select,
         loadingSlot: 'suffixIcon',
         visibleEvent: 'onDropdownVisibleChange',
@@ -151,6 +157,7 @@ async function initComponentAdapter() {
       },
       'select',
       {
+        ...searchableTreeSelectProps,
         component: TreeSelect,
         fieldNames: { label: 'label', value: 'value', children: 'children' },
         loadingSlot: 'suffixIcon',
@@ -186,12 +193,16 @@ async function initComponentAdapter() {
     RangePicker,
     Rate,
     RichText,
-    Select: withDefaultPlaceholder(Select, 'select'),
+    Select: withDefaultPlaceholder(Select, 'select', {
+      ...searchableSelectProps,
+    }),
     Space,
     Switch,
     Textarea: withDefaultPlaceholder(Textarea, 'input'),
     TimePicker,
-    TreeSelect: withDefaultPlaceholder(TreeSelect, 'select'),
+    TreeSelect: withDefaultPlaceholder(TreeSelect, 'select', {
+      ...searchableTreeSelectProps,
+    }),
     Upload,
   };
 

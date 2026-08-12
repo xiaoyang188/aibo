@@ -119,6 +119,21 @@ export class DeviceCategoryService {
     return this.toDto(rows[0]);
   }
 
+  async delete(id: string) {
+    await this.getById(id);
+    const rows = await this.mysqlService.query<RowDataPacket[]>(
+      `SELECT COUNT(1) AS cnt FROM device WHERE category_id = ?`,
+      [id]
+    );
+    if (Number(rows[0]?.cnt || 0) > 0) {
+      throw new BizError(ErrorCode.VALIDATION, '该分类下仍有设备，无法删除');
+    }
+    await this.mysqlService.execute(
+      `DELETE FROM device_category WHERE id = ?`,
+      [id]
+    );
+  }
+
   private toDto(r: DeviceCategoryRow) {
     return {
       id: r.id,

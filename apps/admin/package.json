@@ -6,7 +6,8 @@
   "license": "UNLICENSED",
   "type": "module",
   "scripts": {
-    "build": "pnpm vite build --mode production",
+    "build:deps": "node scripts/build-deps.mjs",
+    "build": "pnpm run build:deps && pnpm vite build --mode production",
     "build:analyze": "pnpm vite build --mode analyze",
     "dev": "pnpm vite --mode development",
     "preview": "vite preview",

@@ -7,8 +7,19 @@
 ```bash
 # 在仓库根目录
 mysql -h 127.0.0.1 -u aibo -p --default-character-set=utf8mb4 aibo < server/sql/001_auth_tables.sql
-# … 依次到 026
+# … 依次到 027
 ```
+
+### Windows / HeidiSQL 乱码（???）一键修复
+
+若在 HeidiSQL 或 Windows 命令行导入后出现中文变 `???`，**不要逐条手修**，在服务器 `server` 目录执行：
+
+```bash
+node scripts/fix-all-utf8.mjs
+```
+
+脚本以 `utf8mb4` 重灌全部中文种子（配置、广告、方案、文章、设备、线索等），可重复执行。完成后刷新官网 **Ctrl+F5**。
+
 
 或一次性（注意失败会中断；已执行过的 ALTER 需跳过）：
 
@@ -26,7 +37,7 @@ node scripts/check-sql-tables.mjs
 # 需环境变量 MYSQL_HOST / MYSQL_USER / MYSQL_PASSWORD / MYSQL_DATABASE
 ```
 
-## 文件一览（001 → 026）
+## 文件一览（001 → 027）
 
 | 文件 | 作用 | 幂等提示 |
 |------|------|----------|
@@ -59,6 +70,10 @@ node scripts/check-sql-tables.mjs
 | `024_device_specs.sql` | （已废弃）见 `025` | 勿再执行 ALTER |
 | `025_device_specs.sql` | **设备参数 specs_json** | **关键**；`ALTER` 可能已存在 |
 | `026_mp_cart.sql` | **小程序云端清单** | **关键** |
+| `027_merge_media_into_strength.sql` | 媒体背书广告并入企业视频介绍 | `UPDATE` 幂等 |
+| `028_mp_user_profile.sql` | **小程序用户资料**（头像 / 性别 / 生日） | `ALTER` 可能已存在 |
+| `029_monthly_volume_options.sql` | **月打印量选项**默认种子 | `INSERT` 幂等 |
+| `030_mp_user_lead.sql` | **小程序留资按账号关联**（`mp_user_id`） | `ALTER` 可能已存在 |
 
 ## 上线必查（漏了会直接 500）
 

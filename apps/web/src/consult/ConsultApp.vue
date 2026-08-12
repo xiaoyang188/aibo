@@ -4,15 +4,15 @@ import SiteChrome from '@/shared/SiteChrome.vue';
 import SiteFooter from '@/shared/SiteFooter.vue';
 import {
   createCaptchaChallenge,
+  fetchMonthlyVolumeOptions,
   fetchSiteConfig,
   submitCoopLead,
   verifyCaptchaChallenge,
   type SiteConfig,
 } from '@/shared/api';
 
-const VOLUME_OPTIONS = ['5-10包纸', '10-20包纸', '20-30包纸', '30包纸以上'];
-
 const site = ref<SiteConfig | null>(null);
+const volumeOptions = ref<string[]>([]);
 const submitting = ref(false);
 const doneCode = ref('');
 const error = ref('');
@@ -45,6 +45,14 @@ onMounted(async () => {
     site.value = await fetchSiteConfig();
   } catch {
     /* ignore */
+  }
+  try {
+    const data = await fetchMonthlyVolumeOptions();
+    volumeOptions.value = data.list?.length
+      ? data.list
+      : ['5-10包纸', '10-20包纸', '20-30包纸', '30包纸以上'];
+  } catch {
+    volumeOptions.value = ['5-10包纸', '10-20包纸', '20-30包纸', '30包纸以上'];
   }
   await loadCaptcha();
 });
@@ -146,7 +154,7 @@ async function onSubmit() {
             <div class="form-group">
               <label>企业每个月打印量 <span>*</span></label>
               <div class="form-radio-group">
-                <label v-for="opt in VOLUME_OPTIONS" :key="opt" class="form-radio">
+                <label v-for="opt in volumeOptions" :key="opt" class="form-radio">
                   <input v-model="form.monthlyVolume" type="radio" :value="opt" />
                   {{ opt }}
                 </label>

@@ -37,6 +37,20 @@ function handleOpen(row: LeadItem) {
   followDrawerApi.setData(row).open();
 }
 
+/** 操作列：按状态展示对应动作 */
+function actionButtons(row: LeadItem) {
+  const buttons: Array<{ key: string; label: string }> = [
+    { key: 'detail', label: '查看详情' },
+  ];
+  if (row.readOnly) return buttons;
+  if (row.followStatus === 'pending') {
+    buttons.push({ key: 'assign', label: '关联商务' });
+  } else if (row.followStatus === 'following') {
+    buttons.push({ key: 'contract', label: '上传合同' });
+  }
+  return buttons;
+}
+
 async function handleExport() {
   try {
     const values = (await gridApi.formApi?.getValues?.()) || {};
@@ -105,8 +119,14 @@ const [Grid, gridApi] = useVbenVxeGrid({
         </Tag>
       </template>
       <template #actions="{ row }">
-        <Button type="link" @click="handleOpen(row)">
-          {{ row.readOnly ? '详情' : '跟进' }}
+        <Button
+          v-for="btn in actionButtons(row)"
+          :key="btn.key"
+          type="link"
+          size="small"
+          @click="handleOpen(row)"
+        >
+          {{ btn.label }}
         </Button>
       </template>
     </Grid>

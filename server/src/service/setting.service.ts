@@ -19,11 +19,24 @@ export type CategoryItem = {
   builtin?: boolean;
 };
 
+export type MonthlyVolumeOption = {
+  label: string;
+  enabled?: boolean;
+  sort?: number;
+};
+
+/** 已下线广告位编码（读取/保存时剔除） */
+const RETIRED_AD_SLOTS = new Set(['media_banner']);
+
 export const DEFAULT_AD_SLOTS: AdSlotItem[] = [
   { label: '首页轮播', value: 'home_banner', channel: 'web', builtin: true },
   { label: '活动横幅', value: 'promo_banner', channel: 'web', builtin: true },
-  { label: '媒体背书', value: 'media_banner', channel: 'web', builtin: true },
-  { label: '企业实力', value: 'strength_banner', channel: 'web', builtin: true },
+  {
+    label: '企业视频介绍',
+    value: 'strength_banner',
+    channel: 'web',
+    builtin: true,
+  },
   { label: '服务网络', value: 'map_banner', channel: 'web', builtin: true },
   { label: '杂志横幅', value: 'mag_banner', channel: 'web', builtin: true },
   { label: '首页轮播', value: 'mp_home_banner', channel: 'mp', builtin: true },
@@ -80,12 +93,20 @@ export class SettingService {
     const seen = new Set<string>();
     for (const item of list) {
       const value = String(item?.value || '').trim();
-      const label = String(item?.label || '').trim();
-      if (!value || !label || seen.has(value)) continue;
+      if (!value || seen.has(value) || RETIRED_AD_SLOTS.has(value)) continue;
+      const def = DEFAULT_AD_SLOTS.find((s) => s.value === value);
+      const label = def
+        ? def.label
+        : String(item?.label || '').trim();
+      if (!label) continue;
       seen.add(value);
       const channel = normalizeChannel(item?.channel, value);
-      const builtin = DEFAULT_AD_SLOTS.some((s) => s.value === value);
-      slots.push({ label, value, channel, builtin });
+      slots.push({
+        label,
+        value,
+        channel,
+        builtin: Boolean(def),
+      });
     }
     for (const def of DEFAULT_AD_SLOTS) {
       if (!seen.has(def.value)) {
@@ -124,7 +145,11 @@ export class SettingService {
       const value = String(item?.value || '')
         .trim()
         .replace(/\s+/g, '_');
-      const label = String(item?.label || '').trim();
+      if (RETIRED_AD_SLOTS.has(value)) continue;
+      const def = DEFAULT_AD_SLOTS.find((s) => s.value === value);
+      const label = def
+        ? def.label
+        : String(item?.label || '').trim();
       if (!value || !label) {
         throw new BizError(ErrorCode.VALIDATION, '广告位名称和编码不能为空');
       }
@@ -139,8 +164,12 @@ export class SettingService {
       }
       seen.add(value);
       const channel = normalizeChannel(item?.channel, value);
-      const builtin = DEFAULT_AD_SLOTS.some((s) => s.value === value);
-      slots.push({ label, value, channel, builtin });
+      slots.push({
+        label,
+        value,
+        channel,
+        builtin: Boolean(def),
+      });
     }
     for (const def of DEFAULT_AD_SLOTS) {
       if (!seen.has(def.value)) {
@@ -243,5 +272,101 @@ export class SettingService {
       map[c.value] = c.label;
     }
     return map;
+  }
+
+  static DEFAULT_MONTHLY_VOLUME_OPTIONS: MonthlyVolumeOption[] = [
+    { label: '5-10包纸', enabled: true, sort: 1 },
+    { label: '10-20包纸', enabled: true, sort: 2 },
+    { label: '20-30包纸', enabled: true, sort: 3 },
+    { label: '30包纸以上', enabled: true, sort: 4 },
+  ];
+
+  private normalizeMonthlyVolumeOptions(list: any[]): MonthlyVolumeOption[] {
+    const options: MonthlyVolumeOption[] = [];
+    const seen = new Set<string>();
+    for (const item of list) {
+      const label = String(item?.label || '').trim();
+      if (!label || seen.has(label)) continue;
+      seen.add(label);
+      options.push({
+        label,
+        enabled: item?.enabled !== false,
+        sort: Number(item?.sort) || options.length + 1,
+      });
+    }
+    options.sort((a, b) => (a.sort || 0) - (b.sort || 0));
+    return options;
+  }
+
+  async getMonthlyVolumeOptions(): Promise<{ options: MonthlyVolumeOption[] }> {
+    const rows = await this.mysqlService.query<RowDataPacket[]>(
+      `SELECT setting_json FROM app_setting WHERE setting_key = ? LIMIT 1`,
+      ['monthly_volume_options']
+    );
+    const defaults = SettingService.DEFAULT_MONTHLY_VOLUME_OPTIONS;
+    if (!rows.length) {
+      return { options: defaults.map((o) => ({ ...o })) };
+    }
+    let raw: any = rows[0].setting_json;
+    if (typeof raw === 'string') {
+      try {
+        raw = JSON.parse(raw);
+      } catch {
+        raw = {};
+      }
+    }
+    const list = Array.isArray(raw?.options) ? raw.options : [];
+    const normalized = this.normalizeMonthlyVolumeOptions(list);
+    return {
+      options: normalized.length
+        ? normalized
+        : defaults.map((o) => ({ ...o })),
+    };
+  }
+
+  async saveMonthlyVolumeOptions(input: { options?: MonthlyVolumeOption[] }) {
+    const list = Array.isArray(input?.options) ? input.options : [];
+    const options: MonthlyVolumeOption[] = [];
+    const seen = new Set<string>();
+    for (const item of list) {
+      const label = String(item?.label || '').trim();
+      if (!label) {
+        throw new BizError(ErrorCode.VALIDATION, '月打印量选项不能为空');
+      }
+      if (label.length > 64) {
+        throw new BizError(ErrorCode.VALIDATION, '月打印量选项最多 64 个字符');
+      }
+      if (seen.has(label)) {
+        throw new BizError(ErrorCode.VALIDATION, `月打印量选项重复：${label}`);
+      }
+      seen.add(label);
+      options.push({
+        label,
+        enabled: item?.enabled !== false,
+        sort: Number(item?.sort) || options.length + 1,
+      });
+    }
+    if (!options.length) {
+      throw new BizError(ErrorCode.VALIDATION, '请至少保留一个月打印量选项');
+    }
+    options.sort((a, b) => (a.sort || 0) - (b.sort || 0));
+    await this.save('monthly_volume_options', { options });
+    return this.getMonthlyVolumeOptions();
+  }
+
+  async listEnabledMonthlyVolumeLabels(): Promise<string[]> {
+    const { options } = await this.getMonthlyVolumeOptions();
+    return options.filter((o) => o.enabled !== false).map((o) => o.label);
+  }
+
+  async assertMonthlyVolume(label: string) {
+    const value = String(label || '').trim();
+    if (!value) {
+      throw new BizError(ErrorCode.VALIDATION, '请选择月打印量');
+    }
+    const allowed = await this.listEnabledMonthlyVolumeLabels();
+    if (!allowed.includes(value)) {
+      throw new BizError(ErrorCode.VALIDATION, '月打印量选项无效，请重新选择');
+    }
   }
 }

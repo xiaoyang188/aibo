@@ -1,58 +1,124 @@
-.page.detail {
-  padding: 24rpx 32rpx 48rpx;
-  background: var(--aibo-bg);
+.page.msg-detail {
+  min-height: 100vh;
+  background: var(--aibo-paper);
   box-sizing: border-box;
 }
 
-.detail-head {
-  margin-bottom: 24rpx;
-  padding-bottom: 24rpx;
-  border-bottom: 1rpx solid var(--aibo-border-soft);
+/* ===== 顶部分类头 ===== */
+.msg-hero {
+  padding: 28rpx 32rpx 32rpx;
+  box-sizing: border-box;
 }
 
-.title {
-  display: block;
-  font-size: 40rpx;
-  font-weight: 700;
-  color: var(--aibo-ink);
-  line-height: 1.35;
-  margin-bottom: 16rpx;
+.msg-hero--platform {
+  background: linear-gradient(135deg, #eef4f8 0%, #e8f0f6 100%);
 }
 
-.meta {
+.msg-hero--system {
+  background: linear-gradient(135deg, #eef8f2 0%, #e6f2ec 100%);
+}
+
+.msg-hero--order {
+  background: var(--aibo-gradient-soft);
+}
+
+.msg-hero-top {
   display: flex;
   align-items: center;
+  justify-content: space-between;
   gap: 16rpx;
+  margin-bottom: 20rpx;
 }
 
-.tag {
-  font-size: 22rpx;
+.msg-cat {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+  min-width: 0;
+}
+
+.msg-cat-ico {
+  width: 40rpx;
+  height: 40rpx;
+  flex-shrink: 0;
+}
+
+.msg-cat-label {
+  font-size: 24rpx;
+  font-weight: 600;
   color: var(--aibo-accent);
-  background: var(--aibo-accent-light);
-  padding: 4rpx 12rpx;
-  border-radius: 8rpx;
 }
 
-.time {
+.msg-hero--platform .msg-cat-label {
+  color: #3b6ea8;
+}
+
+.msg-hero--system .msg-cat-label {
+  color: var(--aibo-success);
+}
+
+.msg-time {
+  flex-shrink: 0;
   font-size: 22rpx;
   color: var(--aibo-muted);
 }
 
-.content {
-  padding: 0;
-  background: var(--aibo-bg);
-  font-size: 28rpx;
-  color: var(--aibo-ink-2);
-  line-height: 1.65;
-  overflow: hidden;
+.msg-title {
+  display: block;
+  font-size: 36rpx;
+  font-weight: 700;
+  color: var(--aibo-ink);
+  line-height: 1.45;
+  letter-spacing: -0.02em;
 }
 
-.btn-del {
-  margin-top: 40rpx !important;
+/* ===== 正文与操作 ===== */
+.msg-panel {
+  margin: 0 24rpx 48rpx;
+  padding: 32rpx 28rpx 24rpx;
+  background: var(--aibo-bg);
+  border: 1rpx solid var(--aibo-border);
+  border-radius: var(--aibo-radius-lg);
+  box-sizing: border-box;
+}
+
+.msg-body {
+  display: flex;
+  flex-direction: column;
+  gap: 20rpx;
+}
+
+.msg-para {
+  display: block;
+  font-size: 28rpx;
+  color: var(--aibo-ink-2);
+  line-height: 1.75;
+  text-align: justify;
+}
+
+.msg-empty {
+  display: block;
+  font-size: 28rpx;
+  color: var(--aibo-muted);
+  line-height: 1.6;
+}
+
+.msg-actions {
+  margin-top: 40rpx;
+  padding-top: 32rpx;
+  border-top: 1rpx solid var(--aibo-border-soft);
+}
+
+.msg-btn-main {
   width: 100% !important;
-  height: 80rpx !important;
-  line-height: 80rpx !important;
-  font-size: 28rpx !important;
+}
+
+.msg-delete {
+  margin-top: 24rpx;
+  text-align: center;
+  font-size: 26rpx;
+  color: var(--aibo-muted);
+  padding: 12rpx 0 4rpx;
 }
 
 .state {

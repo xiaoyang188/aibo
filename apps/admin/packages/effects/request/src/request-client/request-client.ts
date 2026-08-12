@@ -63,6 +63,7 @@ class RequestClient {
       timeout: 10_000,
     };
     const { ...axiosConfig } = options;
+    // defu 只填充 undefined 字段：用户传入的 responseReturn / timeout 等必须写在前面
     const requestConfig = merge(axiosConfig, defaultConfig);
     requestConfig.paramsSerializer = getParamsSerializer(
       requestConfig.paramsSerializer,

@@ -1,48 +1,70 @@
-<navbar title="登录" show-back="{{true}}" />
+<view class="login-page">
+  <view class="login-bg" aria-hidden="true">
+    <image class="login-bg-photo login-bg-photo--sharp" src="/assets/login-bg.jpg" mode="aspectFill" />
+    <view class="login-bg-blur">
+      <image class="login-bg-photo login-bg-photo--blur" src="/assets/login-bg.jpg" mode="aspectFill" />
+      <view class="login-bg-blur-fade" />
+    </view>
+    <view class="login-bg-mask" />
+    <view class="login-bg-glow" />
+  </view>
 
-<view class="page login">
   <view class="login-body">
-    <view class="login-brand">
-      <view class="login-logo"><text>矮</text></view>
-      <text class="login-title">矮萝卜</text>
-      <text class="login-sub">企业打印与 IT 设备租赁</text>
+    <view class="login-hero" >
+      <view class="login-brand">
+        <view class="login-brand-card">
+          <image
+            class="login-logo"
+            src="{{logoUrl}}"
+            mode="aspectFit"
+            show-menu-by-longpress="{{false}}"
+          />
+          <text class="login-name">{{brandName}}</text>
+          <text class="login-tagline">{{brandTagline}}</text>
+        </view>
+      </view>
     </view>
 
-    <view class="login-actions">
-      <button
-        class="btn btn-primary login-btn"
-        loading="{{loading}}"
-        open-type="getPhoneNumber"
-        bindgetphonenumber="onGetPhoneNumber"
+    <view class="login-dock">
+      <view class="login-permission">
+        <text class="login-permission-title">{{permissionTitle}}</text>
+        <text class="login-permission-desc">{{permissionDesc}}</text>
+      </view>
+
+      <view
+        class="login-agree {{agreeShake ? 'login-agree--shake' : ''}}"
+        bindtap="toggleAgree"
       >
-        一键登录
+        <view class="login-check {{agreed ? 'login-check--on' : ''}}">
+          <view wx:if="{{agreed}}" class="login-check-mark" />
+        </view>
+        <view class="login-agree-text">
+          <text>我已阅读并同意</text>
+          <text class="agree-link" catchtap="goCms" data-path="/agreement">《用户协议》</text>
+          <text>与</text>
+          <text class="agree-link" catchtap="goCms" data-path="/privacy">《隐私政策》</text>
+        </view>
+      </view>
+
+      <button
+        class="login-btn {{agreed ? 'login-btn--ready' : 'login-btn--locked'}}"
+        loading="{{loading}}"
+        disabled="{{loading}}"
+        open-type="{{agreed ? 'getPhoneNumber' : ''}}"
+        hover-class="{{agreed ? 'login-btn--hover' : 'none'}}"
+        bindgetphonenumber="onGetPhoneNumber"
+        bindtap="onLoginTap"
+      >
+        手机号一键登录
       </button>
-      <view class="login-agree">
-        <text>登录即表示同意</text>
-        <text class="agree-link" data-path="/agreement" bindtap="goCms">《用户协议》</text>
-        <text>与</text>
-        <text class="agree-link" data-path="/privacy" bindtap="goCms">《隐私政策》</text>
+
+      <view class="login-foot">
+        <view class="login-skip" hover-class="login-skip--hover" bindtap="onSkip">
+          {{skipText}}
+        </view>
       </view>
+
+      <text class="login-tip" wx:if="{{tip}}">{{ tip }}</text>
     </view>
-
-    <view class="manual-toggle" bindtap="toggleManual">
-      <text>{{ showManual ? '收起联调' : '开发联调' }}</text>
-    </view>
-
-    <block wx:if="{{showManual}}">
-      <view class="field">
-        <input
-          class="input"
-          type="number"
-          maxlength="11"
-          placeholder="仅 WECHAT_MODE=test 可用"
-          value="{{phone}}"
-          bindinput="onPhone"
-        />
-      </view>
-      <button class="btn btn-soft manual-btn" loading="{{loading}}" bindtap="onManualLogin">手动登录</button>
-    </block>
-
-    <text class="tip" wx:if="{{tip}}">{{ tip }}</text>
   </view>
 </view>

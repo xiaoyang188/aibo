@@ -1,5 +1,4 @@
 {
-  "usingComponents": {
-    "navbar": "/components/navbar/navbar"
-  }
+  "enableShareAppMessage": true,
+  "enableShareTimeline": true
 }

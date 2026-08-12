@@ -3,6 +3,7 @@ import {
   Get,
   Post,
   Put,
+  Del,
   Body,
   Inject,
   Query,
@@ -126,5 +127,11 @@ export class DeviceController {
   async setStatus(@Param('id') id: string, @Body() body: DeviceStatusDTO) {
     const item = await this.deviceService.setStatus(id, body.status);
     return ok(item, this.ctx.requestId);
+  }
+
+  @Del('/:id')
+  async remove(@Param('id') id: string) {
+    await this.deviceService.delete(id);
+    return ok({ ok: true }, this.ctx.requestId);
   }
 }

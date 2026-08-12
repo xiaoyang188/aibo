@@ -3,6 +3,7 @@ import {
   Get,
   Post,
   Put,
+  Del,
   Body,
   Inject,
   Query,
@@ -69,5 +70,11 @@ export class RegionController {
   @Put('/:id')
   async update(@Param('id') id: string, @Body() body: RegionUpdateDTO) {
     return ok(await this.regionService.update(id, body), this.ctx.requestId);
+  }
+
+  @Del('/:id')
+  async remove(@Param('id') id: string) {
+    await this.regionService.delete(id);
+    return ok({ ok: true }, this.ctx.requestId);
   }
 }

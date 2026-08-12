@@ -1,9 +1,25 @@
 const { request } = require('../../utils/api');
 const { waitMinLoading } = require('../../utils/loading');
+const { formatTime } = require('../../utils/time');
 
-function formatTime(v) {
-  if (!v) return '';
-  return String(v).replace('T', ' ').slice(0, 16);
+const { shareAppMessage, shareTimeline } = require('../../utils/share');
+
+const CAT_ICONS = {
+  platform: '/assets/icons/msg-platform.png',
+  system: '/assets/icons/msg-system.png',
+  order: '/assets/icons/msg-order.png',
+};
+
+function splitContent(text) {
+  const raw = String(text || '').trim();
+  if (!raw) return [];
+  if (raw.includes('\n')) {
+    return raw.split(/\n+/).map((s) => s.trim()).filter(Boolean);
+  }
+  return raw
+    .split(/(?<=[。！？])/)
+    .map((s) => s.trim())
+    .filter(Boolean);
 }
 
 Page({
@@ -11,6 +27,8 @@ Page({
     id: '',
     loading: true,
     item: null,
+    contentLines: [],
+    catIcon: CAT_ICONS.platform,
   },
 
   onLoad(query) {
@@ -32,12 +50,16 @@ Page({
     })
       .then((item) =>
         waitMinLoading(startedAt).then(() => {
+          const category = item.category || 'platform';
           this.setData({
             item: {
               ...item,
               content: item.content || '',
               sentAtText: formatTime(item.sentAt),
+              category,
             },
+            contentLines: splitContent(item.content),
+            catIcon: CAT_ICONS[category] || CAT_ICONS.platform,
             loading: false,
           });
         })
@@ -48,6 +70,14 @@ Page({
           wx.showToast({ title: (e && e.message) || '加载失败', icon: 'none' });
         })
       );
+  },
+
+  goOrder() {
+    const item = this.data.item;
+    if (!item || item.refType !== 'order' || !item.refId) return;
+    wx.navigateTo({
+      url: `/pages/order-detail/order-detail?id=${encodeURIComponent(item.refId)}`,
+    });
   },
 
   onDelete() {
@@ -71,5 +101,15 @@ Page({
           });
       },
     });
+  },
+
+  onShareAppMessage() {
+    return shareAppMessage({
+      title: '矮萝卜 · 企业 IT 设备租赁',
+      path: '/pages/index/index',
+    });
+  },
+  onShareTimeline() {
+    return shareTimeline({ title: '矮萝卜 · 企业 IT 设备租赁' });
   },
 });

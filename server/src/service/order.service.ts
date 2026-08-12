@@ -1,6 +1,8 @@
 import { Provide, Inject } from '@midwayjs/core';
 import { RowDataPacket } from 'mysql2';
 import { MysqlService } from './mysql.service';
+import { UploadService } from './upload.service';
+import { MpMessageService } from './mp-message.service';
 import { BizError } from '../common/biz-error';
 import { ErrorCode } from '../common/error-codes';
 import { newId, randomDigits } from '../common/crypto';
@@ -10,6 +12,13 @@ export type OrderStatus =
   | 'fulfilling'
   | 'done'
   | 'cancelled';
+
+interface MpOrderDevice {
+  name: string;
+  qty: number;
+  monthlyRent?: number | null;
+  coverUrl?: string | null;
+}
 
 interface OrderRow extends RowDataPacket {
   id: string;
@@ -32,6 +41,10 @@ interface OrderRow extends RowDataPacket {
   installed_at: string | Date | null;
   created_at: Date;
   updated_at: Date;
+}
+
+interface OrderRowWithLead extends OrderRow {
+  devices_json?: unknown;
 }
 
 const STATUS_LABEL: Record<OrderStatus, string> = {
@@ -58,6 +71,12 @@ function ymd(d = new Date()) {
 export class OrderService {
   @Inject()
   mysqlService: MysqlService;
+
+  @Inject()
+  uploadService: UploadService;
+
+  @Inject()
+  mpMessageService: MpMessageService;
 
   async list(query: {
     status?: string;
@@ -100,21 +119,21 @@ export class OrderService {
     };
   }
 
-  /** 小程序：按客户手机号查本人订单（JOIN customer） */
-  async listByCustomerPhone(query: {
-    phone: string;
+  /** 小程序：按登录账号查本人订单（经线索 mp_user_id 关联，与留资手机号无关） */
+  async listByMpUser(query: {
+    mpUserId: string;
     tab?: string;
     page?: number;
     pageSize?: number;
   }) {
-    const phone = String(query.phone || '').trim();
-    if (!/^1\d{10}$/.test(phone)) {
-      throw new BizError(ErrorCode.VALIDATION, '手机号无效');
+    const mpUserId = String(query.mpUserId || '').trim();
+    if (!mpUserId) {
+      throw new BizError(ErrorCode.VALIDATION, '用户无效');
     }
     const page = Math.max(1, Number(query.page || 1));
     const pageSize = Math.min(50, Math.max(1, Number(query.pageSize || 20)));
-    const where: string[] = ['c.phone = ?'];
-    const params: any[] = [phone];
+    const where: string[] = ['l.mp_user_id = ?'];
+    const params: any[] = [mpUserId];
 
     const tab = query.tab || 'all';
     if (tab === 'pending') {
@@ -124,50 +143,70 @@ export class OrderService {
     }
 
     const whereSql = `WHERE ${where.join(' AND ')}`;
+    const fromSql = `FROM lease_order o
+       INNER JOIN lead_intent l ON l.id = o.lead_id`;
     const countRows = await this.mysqlService.query<RowDataPacket[]>(
-      `SELECT COUNT(1) AS total
-       FROM lease_order o
-       INNER JOIN customer c ON c.id = o.customer_id
+      `SELECT COUNT(DISTINCT o.id) AS total
+       ${fromSql}
        ${whereSql}`,
       params
     );
     const total = Number(countRows[0]?.total || 0);
-    const rows = await this.mysqlService.query<OrderRow[]>(
-      `SELECT o.*
-       FROM lease_order o
-       INNER JOIN customer c ON c.id = o.customer_id
+    const rows = await this.mysqlService.query<OrderRowWithLead[]>(
+      `SELECT o.*, l.devices_json
+       ${fromSql}
        ${whereSql}
        ORDER BY o.updated_at DESC
        LIMIT ? OFFSET ?`,
       [...params, pageSize, (page - 1) * pageSize]
     );
 
+    const list = await this.enrichMpOrderList(rows);
+
     return {
-      list: rows.map((r) => this.toMpPublic(r)),
+      list,
       total,
       page,
       pageSize,
     };
   }
 
-  /** 小程序详情：校验订单归属当前手机号 */
-  async getByIdForPhone(id: string, phone: string) {
-    const phoneNorm = String(phone || '').trim();
-    if (!/^1\d{10}$/.test(phoneNorm)) {
-      throw new BizError(ErrorCode.VALIDATION, '手机号无效');
+  /** 小程序详情：校验订单归属当前登录账号 */
+  async getByIdForMpUser(id: string, mpUserId: string) {
+    const userId = String(mpUserId || '').trim();
+    if (!userId) {
+      throw new BizError(ErrorCode.VALIDATION, '用户无效');
     }
-    const rows = await this.mysqlService.query<OrderRow[]>(
-      `SELECT o.*
+    const key = String(id || '').trim();
+    if (!key) {
+      throw new BizError(ErrorCode.NOT_FOUND, '订单不存在');
+    }
+    const rows = await this.mysqlService.query<OrderRowWithLead[]>(
+      `SELECT o.*, l.devices_json
        FROM lease_order o
-       INNER JOIN customer c ON c.id = o.customer_id
-       WHERE o.id = ? AND c.phone = ?
+       INNER JOIN lead_intent l ON l.id = o.lead_id
+       WHERE (o.id = ? OR o.code = ?) AND l.mp_user_id = ?
        LIMIT 1`,
-      [id, phoneNorm]
+      [key, key, userId]
     );
     if (!rows.length) {
       throw new BizError(ErrorCode.NOT_FOUND, '订单不存在');
     }
     const pub = this.toMpPublic(rows[0], true);
+    const devices = await this.resolveOrderDevices(
+      rows[0].devices_json,
+      rows[0].device_summary
+    );
+    pub.devices = devices;
+    pub.deviceCoverUrl = devices[0]?.coverUrl || null;
+    pub.contractUrl = await this.uploadService.resolveUrl(
+      rows[0].contract_key,
+      pub.contractUrl
+    );
+    pub.installProofUrl = await this.uploadService.resolveUrl(
+      rows[0].install_proof_key,
+      pub.installProofUrl
+    );
     if (pub.salesName) {
       const sales = await this.mysqlService.query<RowDataPacket[]>(
         `SELECT phone FROM sales_person WHERE name = ? LIMIT 1`,
@@ -273,6 +312,8 @@ export class OrderService {
       ]
     );
 
+    await this.mpMessageService.notifyOrderSigned(orderId, orderCode);
+
     return this.getById(orderId);
   }
 
@@ -310,6 +351,15 @@ export class OrderService {
       dto.createSource = 'manual';
       dto.createSourceLabel = '手工录入';
     }
+
+    dto.contractUrl = await this.uploadService.resolveUrl(
+      dto.contractKey,
+      dto.contractUrl
+    );
+    dto.installProofUrl = await this.uploadService.resolveUrl(
+      dto.installProofKey,
+      dto.installProofUrl
+    );
 
     return dto;
   }
@@ -394,6 +444,12 @@ export class OrderService {
       ]
     );
 
+    await this.mpMessageService.notifyOrderInstalled(
+      id,
+      current.code,
+      installQty
+    );
+
     return this.getById(id);
   }
 
@@ -415,6 +471,13 @@ export class OrderService {
       `UPDATE lease_order SET status = ?, updated_at = NOW() WHERE id = ?`,
       [status, id]
     );
+
+    if (status === 'cancelled' && current.status !== 'cancelled') {
+      await this.mpMessageService.notifyOrderCancelled(id, current.code);
+    } else if (status === 'done' && current.status !== 'done') {
+      await this.mpMessageService.notifyOrderDone(id, current.code);
+    }
+
     return this.getById(id);
   }
 
@@ -543,6 +606,150 @@ export class OrderService {
   }
 
   /** 小程序公开字段：不含客户明文手机号 */
+  private parseDevicesFromLeadJson(raw: unknown): MpOrderDevice[] {
+    let list: unknown[] = [];
+    if (Array.isArray(raw)) list = raw;
+    else if (typeof raw === 'string') {
+      try {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) list = parsed;
+      } catch {
+        /* ignore */
+      }
+    }
+    return list
+      .map((item) => {
+        const row = item as Record<string, unknown>;
+        const name = String(row.name || '').trim();
+        if (!name) return null;
+        return {
+          name,
+          qty: Math.max(1, Number(row.qty) || 1),
+          monthlyRent:
+            row.monthlyRent == null ? null : Number(row.monthlyRent),
+        } as MpOrderDevice;
+      })
+      .filter(Boolean) as MpOrderDevice[];
+  }
+
+  private parseDevicesFromSummary(summary?: string | null): MpOrderDevice[] {
+    const raw = String(summary || '').trim();
+    if (!raw) return [{ name: '租赁设备', qty: 1 }];
+    return raw
+      .split(/[、,]/)
+      .map((part) => {
+        const text = part.trim();
+        if (!text) return null;
+        const m = text.match(/^(.+?)\s*[×x]\s*(\d+)$/i);
+        if (m) {
+          return {
+            name: m[1].trim(),
+            qty: Math.max(1, Number(m[2]) || 1),
+          } as MpOrderDevice;
+        }
+        return { name: text, qty: 1 } as MpOrderDevice;
+      })
+      .filter(Boolean) as MpOrderDevice[];
+  }
+
+  private resolveDeviceItems(
+    devicesJson: unknown,
+    summary?: string | null
+  ): MpOrderDevice[] {
+    const fromLead = this.parseDevicesFromLeadJson(devicesJson);
+    if (fromLead.length) return fromLead;
+    return this.parseDevicesFromSummary(summary);
+  }
+
+  private async normalizeDeviceCoverUrl(
+    coverKey?: string | null,
+    coverUrl?: string | null
+  ) {
+    const resolved = await this.uploadService.resolveUrl(
+      coverKey || null,
+      coverUrl || null
+    );
+    if (resolved) return resolved;
+    const raw = String(coverUrl || '').trim();
+    if (raw.startsWith('/assets/') || raw.startsWith('assets/')) {
+      return raw.startsWith('/') ? raw : `/${raw}`;
+    }
+    return null;
+  }
+
+  /** 按设备型号名批量解析封面 URL */
+  private async resolveDeviceCoverMapByNames(names: string[]) {
+    const unique = [...new Set(names.map((n) => String(n || '').trim()).filter(Boolean))];
+    const map = new Map<string, string>();
+    if (!unique.length) return map;
+
+    const placeholders = unique.map(() => '?').join(',');
+    const rows = await this.mysqlService.query<RowDataPacket[]>(
+      `SELECT name, cover_key, cover_url FROM device WHERE status = 1 AND name IN (${placeholders})`,
+      unique
+    );
+    for (const r of rows) {
+      const url = await this.normalizeDeviceCoverUrl(r.cover_key, r.cover_url);
+      if (url) map.set(String(r.name), url);
+    }
+
+    const missing = unique.filter((n) => !map.has(n));
+    for (const name of missing) {
+      const fuzzy = await this.mysqlService.query<RowDataPacket[]>(
+        `SELECT name, cover_key, cover_url FROM device
+         WHERE status = 1 AND (name LIKE ? OR name LIKE ?)
+         ORDER BY CHAR_LENGTH(name) ASC
+         LIMIT 1`,
+        [`%${name}%`, `${name}%`]
+      );
+      if (!fuzzy.length) continue;
+      const url = await this.normalizeDeviceCoverUrl(
+        fuzzy[0].cover_key,
+        fuzzy[0].cover_url
+      );
+      if (url) map.set(name, url);
+    }
+
+    return map;
+  }
+
+  private async resolveOrderDevices(
+    devicesJson: unknown,
+    summary?: string | null
+  ): Promise<MpOrderDevice[]> {
+    const items = this.resolveDeviceItems(devicesJson, summary);
+    const coverMap = await this.resolveDeviceCoverMapByNames(
+      items.map((d) => d.name)
+    );
+    return items.map((d) => ({
+      ...d,
+      coverUrl: coverMap.get(d.name) || null,
+    }));
+  }
+
+  private async enrichMpOrderList(rows: OrderRowWithLead[]) {
+    const allItems = rows.flatMap((r) =>
+      this.resolveDeviceItems(r.devices_json, r.device_summary)
+    );
+    const coverMap = await this.resolveDeviceCoverMapByNames(
+      allItems.map((d) => d.name)
+    );
+
+    return rows.map((r) => {
+      const item = this.toMpPublic(r);
+      const devices = this.resolveDeviceItems(
+        r.devices_json,
+        r.device_summary
+      ).map((d) => ({
+        ...d,
+        coverUrl: coverMap.get(d.name) || null,
+      }));
+      item.devices = devices;
+      item.deviceCoverUrl = devices[0]?.coverUrl || null;
+      return item;
+    });
+  }
+
   private toMpPublic(r: OrderRow, withDetail = false) {
     const status = r.status as OrderStatus;
     const base: {
@@ -551,13 +758,17 @@ export class OrderService {
       status: OrderStatus;
       statusLabel: string;
       deviceSummary: string;
+      devices?: MpOrderDevice[];
+      deviceCoverUrl?: string | null;
       monthlyRent: number | null;
       leaseMonths: number | null;
       signedAt: string | Date | null;
       createdAt: Date;
       contractNo?: string | null;
       contractUrl?: string | null;
+      contractKey?: string | null;
       installProofUrl?: string | null;
+      installProofKey?: string | null;
       installQty?: number | null;
       installedAt?: string | Date | null;
       salesName?: string | null;
@@ -576,7 +787,9 @@ export class OrderService {
     if (withDetail) {
       base.contractNo = r.contract_no ?? null;
       base.contractUrl = r.contract_url ?? null;
+      base.contractKey = r.contract_key ?? null;
       base.installProofUrl = r.install_proof_url ?? null;
+      base.installProofKey = r.install_proof_key ?? null;
       base.installQty = r.install_qty ?? null;
       base.installedAt = r.installed_at ?? null;
       base.salesName = r.sales_name ?? null;
