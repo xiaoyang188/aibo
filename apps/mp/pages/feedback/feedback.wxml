@@ -1,7 +1,10 @@
 <navbar title="意见反馈" show-back="{{true}}" />
 
 <view class="page feedback" wx:if="{{!success}}">
-  <text class="hint">告诉我们您的想法，帮助我们做得更好。我们会在 1–3 个工作日内处理。</text>
+  <view class="head-row">
+    <text class="hint">告诉我们您的想法，帮助我们做得更好。我们会在 1–3 个工作日内处理。</text>
+    <text class="history-link" bindtap="goHistory">历史记录 ›</text>
+  </view>
 
   <view class="card">
     <text class="label">反馈类型 <text class="req">*</text></text>
@@ -31,6 +34,7 @@
     <input
       class="input"
       placeholder="手机号或微信，方便我们回访（选填）"
+      maxlength="64"
       value="{{contact}}"
       bindinput="onContact"
     />
@@ -43,6 +47,7 @@
 <view class="page feedback-success" wx:else>
   <image class="success-icon" src="/assets/icons/icon-check.png" mode="aspectFit" />
   <text class="success-title">提交成功</text>
-  <text class="success-desc">感谢您的反馈，我们会尽快处理。</text>
-  <button class="btn btn-primary btn-block" bindtap="goMine">返回我的</button>
+  <text class="success-desc">感谢您的反馈，我们会尽快处理。登录账号可在「历史记录」查看处理结果。</text>
+  <button class="btn btn-primary btn-block" bindtap="goHistory">查看处理进度</button>
+  <button class="btn btn-ghost btn-block success-secondary" bindtap="goMine">返回我的</button>
 </view>

@@ -11,6 +11,8 @@ import {
   type SiteConfig,
 } from '@/shared/api';
 
+const MOBILE_PHONE_RE = /^1[3-9]\d{9}$/;
+
 const site = ref<SiteConfig | null>(null);
 const volumeOptions = ref<string[]>([]);
 const submitting = ref(false);
@@ -62,6 +64,10 @@ async function onSubmit() {
   doneCode.value = '';
   if (!form.contactName.trim() || !form.phone.trim() || !form.city.trim()) {
     error.value = '请填写称呼、手机号与城市';
+    return;
+  }
+  if (!MOBILE_PHONE_RE.test(form.phone.trim())) {
+    error.value = '请填写正确的11位手机号';
     return;
   }
   if (!form.monthlyVolume) {
@@ -136,7 +142,12 @@ async function onSubmit() {
           <form @submit.prevent="onSubmit">
             <div class="form-group">
               <label>如何称呼您 <span>*</span></label>
-              <input v-model="form.contactName" required placeholder="请输入您的称呼" />
+              <input
+                v-model="form.contactName"
+                required
+                maxlength="64"
+                placeholder="请输入您的称呼"
+              />
             </div>
             <div class="form-group">
               <label>联系方式 <span>*</span></label>
@@ -144,12 +155,19 @@ async function onSubmit() {
                 v-model="form.phone"
                 required
                 maxlength="11"
-                placeholder="请输入手机号码"
+                inputmode="numeric"
+                placeholder="请输入11位手机号"
+                @input="form.phone = form.phone.replace(/\D/g, '').slice(0, 11)"
               />
             </div>
             <div class="form-group">
               <label>企业所在城市 <span>*</span></label>
-              <input v-model="form.city" required placeholder="请输入企业所在城市" />
+              <input
+                v-model="form.city"
+                required
+                maxlength="64"
+                placeholder="请输入企业所在城市"
+              />
             </div>
             <div class="form-group">
               <label>企业每个月打印量 <span>*</span></label>
@@ -164,6 +182,7 @@ async function onSubmit() {
               <label>企业所属行业及需求</label>
               <textarea
                 v-model="form.industryNeed"
+                maxlength="2000"
                 placeholder="请简要描述所属行业、设备类型或租赁需求（选填）"
               />
             </div>

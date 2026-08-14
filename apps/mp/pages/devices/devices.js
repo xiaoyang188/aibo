@@ -21,6 +21,11 @@ Page({
     categoryId: '',
     categories: [],
     sort: '',
+    sortOptions: [
+      { value: 'default', label: '综合排序' },
+      { value: 'rent_asc', label: '价格 ↑' },
+      { value: 'rent_desc', label: '价格 ↓' },
+    ],
     list: [],
     page: 1,
     total: 0,
@@ -153,10 +158,12 @@ Page({
   },
 
   onSort(e) {
-    const sort = e.currentTarget.dataset.sort || '';
+    const raw = e.currentTarget.dataset.value;
+    const sort = !raw || raw === 'default' ? '' : String(raw);
     if (sort === this.data.sort) return;
-    this.setData({ sort });
-    this.reload();
+    this.setData({ sort }, () => {
+      this.reload();
+    });
   },
 
   async onCity() {

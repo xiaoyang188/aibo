@@ -1,6 +1,7 @@
 {
   "usingComponents": {
-    "navbar": "/components/navbar/navbar"
+    "navbar": "/components/navbar/navbar",
+    "rich-content": "/components/rich-content/rich-content"
   },
   "enableShareAppMessage": true,
   "enableShareTimeline": true

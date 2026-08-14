@@ -18,11 +18,21 @@ function onChange(value: boolean | string | number) {
 </script>
 
 <template>
-  <Switch
-    :checked="checked"
-    :loading="loading"
-    :checked-children="checkedText"
-    :un-checked-children="uncheckedText"
-    @change="onChange"
-  />
+  <div class="grid-status-switch">
+    <Switch
+      :checked="checked"
+      :loading="loading"
+      :checked-children="checkedText"
+      :un-checked-children="uncheckedText"
+      @change="onChange"
+    />
+  </div>
 </template>
+
+<style scoped>
+.grid-status-switch {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 0;
+}
+</style>

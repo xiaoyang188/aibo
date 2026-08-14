@@ -32,7 +32,7 @@ function render(trend?: DashboardTrend | null) {
       top: 28,
     },
     legend: {
-      data: ['留资线索', '成交订单'],
+      data: ['留资线索', '新增订单'],
       right: 0,
       top: 0,
     },
@@ -49,7 +49,7 @@ function render(trend?: DashboardTrend | null) {
         areaStyle: { opacity: 0.1 },
         data: orders,
         itemStyle: { color: '#019680' },
-        name: '成交订单',
+        name: '新增订单',
         smooth: true,
         type: 'line',
       },

@@ -31,6 +31,7 @@
           placeholder="请输入企业全称"
           placeholder-class="cell-placeholder"
           value="{{companyName}}"
+          maxlength="128"
           bindinput="onCompany"
         />
       </view>
@@ -41,6 +42,7 @@
           placeholder="请输入联系人姓名"
           placeholder-class="cell-placeholder"
           value="{{contactName}}"
+          maxlength="64"
           bindinput="onContact"
         />
       </view>
@@ -76,6 +78,7 @@
           placeholder="默认深圳"
           placeholder-class="cell-placeholder"
           value="{{city}}"
+          maxlength="64"
           bindinput="onCity"
         />
       </view>

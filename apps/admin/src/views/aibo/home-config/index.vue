@@ -52,11 +52,13 @@ const advantageSchema = [1, 2, 3, 4].flatMap((n, i) => [
     component: 'Input' as const,
     fieldName: `advTitle${i}`,
     label: `优势 ${n} 标题`,
+    componentProps: { maxlength: 64 },
   },
   {
     component: 'Input' as const,
     fieldName: `advDesc${i}`,
     label: `优势 ${n} 说明`,
+    componentProps: { maxlength: 128 },
   },
 ]);
 

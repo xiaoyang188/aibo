@@ -13,7 +13,7 @@ import { Context } from '@midwayjs/koa';
 import { Rule, RuleType } from '@midwayjs/validate';
 import { ok } from '../common/api-response';
 import { AuthMiddleware } from '../middleware/auth.middleware';
-import { DeviceService } from '../service/device.service';
+import { DeviceService, type DeviceGalleryItem, type DeviceVideo } from '../service/device.service';
 
 class DeviceCreateDTO {
   @Rule(RuleType.string().required().max(128))
@@ -34,8 +34,14 @@ class DeviceCreateDTO {
   @Rule(RuleType.string().optional().allow('').max(255))
   coverKey?: string;
 
-  @Rule(RuleType.string().optional().allow('').max(512))
+  @Rule(RuleType.string().optional().allow('').max(2048))
   coverUrl?: string;
+
+  @Rule(RuleType.array().items(RuleType.object()).optional())
+  gallery?: DeviceGalleryItem[];
+
+  @Rule(RuleType.object().optional().allow(null))
+  video?: DeviceVideo | null;
 
   @Rule(RuleType.string().optional().allow(''))
   detailHtml?: string;
@@ -63,8 +69,14 @@ class DeviceUpdateDTO {
   @Rule(RuleType.string().optional().allow(null, '').max(255))
   coverKey?: string | null;
 
-  @Rule(RuleType.string().optional().allow(null, '').max(512))
+  @Rule(RuleType.string().optional().allow(null, '').max(2048))
   coverUrl?: string | null;
+
+  @Rule(RuleType.array().items(RuleType.object()).optional().allow(null))
+  gallery?: DeviceGalleryItem[] | null;
+
+  @Rule(RuleType.object().optional().allow(null))
+  video?: DeviceVideo | null;
 
   @Rule(RuleType.string().optional().allow(null, ''))
   detailHtml?: string | null;

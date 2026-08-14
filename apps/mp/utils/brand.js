@@ -5,6 +5,10 @@ module.exports = {
   /** 默认用户头像（未设置自定义头像时） */
   defaultAvatarUrl:
     'https://wx.qlogo.cn/mmhead/tqRiaNianNl1ntGdxIviaZdYq2iczk1xV1RJ67Q9Xia7MNRG672ogZXY7qHkK7RPtFzwdJ9grHvePCYw/0',
+  /** 冷启动开屏图（本地资源，固定展示约 3 秒） */
+  splashImage: '/assets/splash.jpg',
+  /** 开屏停留毫秒 */
+  splashDurationMs: 3000,
   /** 登录页背景（Unsplash 免费可商用，Efe Kekikciler） */
   loginBg: '/assets/login-bg.jpg',
   /** 微信官方小程序名称 */

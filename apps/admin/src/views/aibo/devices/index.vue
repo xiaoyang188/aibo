@@ -92,7 +92,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
         <Button type="primary" @click="handleCreate">新增设备</Button>
       </template>
       <template #cover="{ row }">
-        <GridThumb :src="row.coverUrl" :width="40" :height="40" />
+        <GridThumb :src="row.coverUrl" />
       </template>
       <template #status="{ row }">
         <GridStatusSwitch

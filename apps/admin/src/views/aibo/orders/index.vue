@@ -5,6 +5,8 @@ import type { OrderItem } from '#/api';
 import { Page, useVbenDrawer } from '@vben/common-ui';
 
 import { Button, Tag } from 'ant-design-vue';
+import { nextTick, onMounted } from 'vue';
+import { useRoute } from 'vue-router';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { fetchOrders } from '#/api';
@@ -15,6 +17,8 @@ import DetailDrawer from './modules/detail-drawer.vue';
 import { withAllOption } from '../modules/filter-select';
 
 defineOptions({ name: 'OrdersPage' });
+
+const route = useRoute();
 
 const [DetailPanel, detailDrawerApi] = useVbenDrawer({
   connectedComponent: DetailDrawer,
@@ -134,6 +138,14 @@ const [Grid, gridApi] = useVbenVxeGrid({
     rowConfig: { isHover: true, keyField: 'id' },
     toolbarConfig: { custom: true, refresh: true, search: true, zoom: true },
   } as VxeTableGridOptions<OrderItem>,
+});
+
+onMounted(async () => {
+  const status = String(route.query.status || '').trim();
+  if (!status) return;
+  await nextTick();
+  await gridApi.formApi?.setValues({ status });
+  await gridApi.query();
 });
 </script>
 

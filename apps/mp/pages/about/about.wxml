@@ -9,7 +9,7 @@
   </view>
 
   <view class="card" wx:if="{{content}}">
-    <rich-text nodes="{{content}}" />
+    <rich-content html="{{content}}" />
   </view>
   <view wx:else class="state-empty">
     <image class="state-empty-img" src="/assets/icons/quexingtu.png" mode="aspectFit" />

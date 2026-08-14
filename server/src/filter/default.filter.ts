@@ -47,8 +47,12 @@ export class DefaultErrorFilter {
       );
     }
 
-    // Midway validate 错误
-    if (anyErr.name === 'MidwayValidationError' || anyErr.status === 422) {
+    // Midway / Joi 校验
+    if (
+      anyErr.name === 'MidwayValidationError' ||
+      anyErr.name === 'ValidationError' ||
+      anyErr.status === 422
+    ) {
       ctx.status = 400;
       return fail(
         ErrorCode.VALIDATION,

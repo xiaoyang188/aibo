@@ -6,7 +6,7 @@ import { MpMessageService } from './mp-message.service';
 import { SettingService } from './setting.service';
 import { BizError } from '../common/biz-error';
 import { ErrorCode } from '../common/error-codes';
-import { newId, randomDigits, maskPhone } from '../common/crypto';
+import { newId, randomDigits, maskPhone, isMobilePhone } from '../common/crypto';
 
 export type LeadSource =
   | 'mp_list'
@@ -278,7 +278,7 @@ export class LeadService {
     pageSize?: number;
   }) {
     const phone = String(query.phone || '').trim();
-    if (!/^1\d{10}$/.test(phone)) {
+    if (!isMobilePhone(phone)) {
       throw new BizError(ErrorCode.VALIDATION, '手机号无效');
     }
     const page = Math.max(1, Number(query.page || 1));
@@ -359,7 +359,7 @@ export class LeadService {
     if (!contactName) {
       throw new BizError(ErrorCode.VALIDATION, '请填写联系人');
     }
-    if (!/^1\d{10}$/.test(phone)) {
+    if (!isMobilePhone(phone)) {
       throw new BizError(ErrorCode.VALIDATION, '请填写正确手机号');
     }
 

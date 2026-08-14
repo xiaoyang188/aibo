@@ -1,7 +1,7 @@
 ﻿<script lang="ts" setup>
 import type { UploadFile } from 'ant-design-vue';
 
-import type { DeviceItem } from '#/api';
+import type { DeviceGalleryItem, DeviceItem, DeviceVideo } from '#/api';
 
 import { computed, ref } from 'vue';
 
@@ -14,6 +14,7 @@ import { createDevice, fetchDevice, updateDevice } from '#/api';
 
 import { useFormSchema } from '../data';
 import { DrawerBody, DrawerSection } from '../../modules/drawer';
+import { VIDEO_POSTER_FALLBACK } from '#/utils/video-poster';
 
 const emit = defineEmits<{ success: [] }>();
 
@@ -34,52 +35,121 @@ const [Form, formApi] = useVbenForm({
   wrapperClass: 'grid-cols-1',
 });
 
+function isVideoFile(file: UploadFile) {
+  const name = file.name || '';
+  const type = file.type || '';
+  return (
+    type.startsWith('video/') ||
+    /\.(mp4|webm|ogg|ogv|mov|m4v)$/i.test(name)
+  );
+}
+
 function buildCoverFileList(row?: DeviceItem | null): UploadFile[] {
   if (!row?.coverUrl) return [];
   return [
     {
-      uid: '-1',
+      uid: 'cover',
       name: 'cover',
       status: 'done',
       url: row.coverUrl,
+      thumbUrl: row.coverUrl,
+      response: { key: row.coverKey, url: row.coverUrl },
+    },
+  ];
+}
+
+function buildAlbumFileList(row?: DeviceItem | null): UploadFile[] {
+  const images = (row?.gallery || []).filter((item) => item.type !== 'video');
+  return images.map((item, index) => ({
+    uid: `album-${index}`,
+    name: 'image',
+    status: 'done' as const,
+    url: item.url,
+    thumbUrl: item.url,
+    type: 'image/jpeg',
+    response: {
+      key: item.key,
+      url: item.url,
+      type: 'image',
+    },
+  }));
+}
+
+function buildVideoFileList(row?: DeviceItem | null): UploadFile[] {
+  const video = row?.video;
+  if (!video?.url) return [];
+  return [
+    {
+      uid: 'video',
+      name: 'video.mp4',
+      status: 'done',
+      url: video.url,
+      thumbUrl: video.posterUrl || VIDEO_POSTER_FALLBACK,
+      type: 'video/mp4',
       response: {
-        key: row.coverKey,
-        url: row.coverUrl,
+        key: video.key,
+        url: video.url,
+        type: 'video',
+        posterKey: video.posterKey,
+        posterUrl: video.posterUrl,
       },
     },
   ];
 }
 
-function specsToText(specs?: { label: string; value: string }[] | null) {
-  if (!Array.isArray(specs) || !specs.length) return '';
-  return specs.map((s) => `${s.label}|${s.value}`).join('\n');
-}
-
-function textToSpecs(text?: string) {
-  const lines = String(text || '').split(/\r?\n/);
-  const specs: { label: string; value: string }[] = [];
-  for (const line of lines) {
-    const raw = line.trim();
-    if (!raw) continue;
-    const sep = raw.includes('|') ? '|' : raw.includes('：') ? '：' : ':';
-    const idx = raw.indexOf(sep);
-    if (idx <= 0) continue;
-    const label = raw.slice(0, idx).trim();
-    const value = raw.slice(idx + sep.length).trim();
-    if (label && value) specs.push({ label, value });
-  }
-  return specs;
-}
-
 function pickCover(fileList?: UploadFile[]) {
   const file = fileList?.[0];
-  const response = (file?.response || {}) as {
+  if (!file || (file.status && file.status !== 'done')) {
+    return null;
+  }
+  const response = (file.response || {}) as { key?: string; url?: string };
+  const url = response.url || file.url;
+  if (!url) return null;
+  return {
+    coverKey: response.key || null,
+    coverUrl: url,
+  };
+}
+
+function pickAlbum(fileList?: UploadFile[]): DeviceGalleryItem[] {
+  const gallery: DeviceGalleryItem[] = [];
+  for (const file of fileList || []) {
+    if (file.status && file.status !== 'done') continue;
+    const response = (file.response || {}) as { key?: string; url?: string };
+    const url = response.url || file.url;
+    if (!url) continue;
+    gallery.push({
+      type: 'image',
+      key: response.key || null,
+      url,
+      posterKey: null,
+      posterUrl: null,
+    });
+  }
+  return gallery;
+}
+
+function pickVideo(fileList?: UploadFile[]): DeviceVideo | null {
+  const file = fileList?.[0];
+  if (!file || (file.status && file.status !== 'done')) {
+    return null;
+  }
+  const response = (file.response || {}) as {
     key?: string;
     url?: string;
+    type?: string;
+    posterKey?: string | null;
+    posterUrl?: string | null;
   };
+  const url = response.url || file.url;
+  if (!url || (response.type !== 'video' && !isVideoFile(file))) {
+    return null;
+  }
   return {
-    coverKey: response.key || formData.value?.coverKey || null,
-    coverUrl: response.url || file?.url || formData.value?.coverUrl || null,
+    key: response.key || null,
+    url,
+    posterKey: response.posterKey || null,
+    posterUrl: response.posterUrl || null,
   };
 }
 
@@ -89,20 +159,37 @@ const [Drawer, drawerApi] = useVbenDrawer({
     const { valid } = await formApi.validate();
     if (!valid) return;
 
+    const values = await formApi.getValues();
+    const cover = pickCover(values.coverFileList as UploadFile[]);
+    const gallery = pickAlbum(values.albumFileList as UploadFile[]);
+    const video = pickVideo(values.videoFileList as UploadFile[]);
+
+    if (!cover?.coverUrl) {
+      message.warning('请上传设备主图');
+      return;
+    }
+    if (!gallery.length) {
+      message.warning('请至少上传一张设备图册');
+      return;
+    }
+    if (gallery.length > 9) {
+      message.warning('设备图册最多上传 9 张');
+      return;
+    }
+
     drawerApi.lock();
     try {
-      const values = await formApi.getValues();
-      const cover = pickCover(values.coverFileList as UploadFile[]);
       const payload = {
         name: String(values.name || '').trim(),
         categoryId: String(values.categoryId || ''),
         monthlyRent: Number(values.monthlyRent) || 0,
         status: values.status === 0 ? 0 : 1,
-        regions: (values.regions as string[]) || [],
+        regions: values.region ? [String(values.region)] : [],
         coverKey: cover.coverKey,
         coverUrl: cover.coverUrl,
+        gallery,
+        video,
         detailHtml: (values.detailHtml as string) || null,
-        specs: textToSpecs(values.specsText as string),
       };
 
       if (formData.value?.id) {
@@ -129,12 +216,14 @@ const [Drawer, drawerApi] = useVbenDrawer({
     const data = drawerApi.getData<DeviceItem>();
     if (!data?.id) {
       formData.value = undefined;
+      const defaultRegion = await fetchDefaultDeviceRegion();
       await formApi.setValues({
         status: 1,
-        regions: ['深圳'],
+        region: defaultRegion,
         monthlyRent: 0,
         coverFileList: [],
-        specsText: '',
+        albumFileList: [],
+        videoFileList: [],
       });
       return;
     }
@@ -148,10 +237,11 @@ const [Drawer, drawerApi] = useVbenDrawer({
         categoryId: detail.categoryId,
         monthlyRent: detail.monthlyRent,
         status: detail.status,
-        regions: detail.regions || [],
+        region: (detail.regions && detail.regions[0]) || '',
         detailHtml: detail.detailHtml || '',
-        specsText: specsToText(detail.specs),
         coverFileList: buildCoverFileList(detail),
+        albumFileList: buildAlbumFileList(detail),
+        videoFileList: buildVideoFileList(detail),
       });
     } finally {
       drawerApi.unlock();

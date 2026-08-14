@@ -1,10 +1,4 @@
 <script lang="ts" setup>
-import type { EchartsUIType } from '@vben/plugins/echarts';
-
-import { ref, watch } from 'vue';
-
-import { EchartsUI, useEcharts } from '@vben/plugins/echarts';
-
 import type { DashboardFunnelItem } from '#/api/core/dashboard';
 
 const props = defineProps<{
@@ -12,66 +6,45 @@ const props = defineProps<{
   loading?: boolean;
 }>();
 
-const chartRef = ref<EchartsUIType>();
-const { renderEcharts } = useEcharts(chartRef);
-
 const fallback: DashboardFunnelItem[] = [
-  { name: '留资线索', value: 0, color: '#5ab1ef' },
-  { name: '商务跟进', value: 0, color: '#b6a2de' },
-  { name: '已签合同', value: 0, color: '#67e0e3' },
-  { name: '装机完成', value: 0, color: '#2ec7c9' },
+  { name: '留资线索', value: 0, color: '#c45a12', rate: null },
+  { name: '商务跟进', value: 0, color: '#8a5a32', rate: null },
+  { name: '已签合同', value: 0, color: '#5c616b', rate: null },
+  { name: '装机完成', value: 0, color: '#3d7a5a', rate: null },
 ];
 
-function render(items?: DashboardFunnelItem[] | null) {
-  const funnel = items?.length ? items : fallback;
-  renderEcharts({
-    grid: {
-      bottom: 0,
-      containLabel: true,
-      left: 8,
-      right: 24,
-      top: 8,
-    },
-    series: [
-      {
-        barWidth: 16,
-        data: funnel.map((item) => ({
-          itemStyle: { color: item.color },
-          value: item.value,
-        })),
-        label: {
-          formatter: '{c}',
-          position: 'right',
-          show: true,
-        },
-        name: '数量',
-        type: 'bar',
-      },
-    ],
-    tooltip: {
-      trigger: 'axis',
-      axisPointer: { type: 'shadow' },
-    },
-    xAxis: {
-      show: false,
-      type: 'value',
-    },
-    yAxis: {
-      data: funnel.map((item) => item.name),
-      type: 'category',
-    },
-  });
+function items() {
+  return props.data?.length ? props.data : fallback;
 }
 
-watch(
-  () => [props.data, props.loading] as const,
-  ([data, loading]) => {
-    if (!loading) render(data);
-  },
-  { immediate: true, deep: true },
-);
+function maxValue() {
+  return Math.max(1, ...items().map((item) => item.value));
+}
 </script>
 
 <template>
-  <EchartsUI ref="chartRef" height="260px" />
+  <div v-if="loading" class="text-muted-foreground py-10 text-center text-sm">
+    加载中…
+  </div>
+  <div v-else class="flex flex-col gap-3 py-1">
+    <div v-for="item in items()" :key="item.name" class="flex items-center gap-3">
+      <div class="w-20 shrink-0 text-sm">{{ item.name }}</div>
+      <div class="bg-muted h-2 flex-1 overflow-hidden rounded-full">
+        <div
+          class="h-full rounded-full"
+          :style="{
+            width: `${Math.round((item.value / maxValue()) * 100)}%`,
+            background: item.color,
+          }"
+        />
+      </div>
+      <div class="w-24 shrink-0 text-right text-sm tabular-nums">
+        {{ item.value }}
+        <span
+          v-if="item.rate != null"
+          class="text-muted-foreground ml-1 text-xs"
+        >{{ item.rate }}%</span>
+      </div>
+    </div>
+  </div>
 </template>

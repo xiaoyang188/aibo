@@ -1,11 +1,9 @@
+/** 本地联调时改为 true，并勾选「不校验合法域名」 */
+const USE_LOCAL_API = true;
+
 App({
   globalData: {
-    /**
-     * API 根地址。
-     * - 开发者工具（develop）：默认打本地，与后台联调同一库
-     * - 体验版 / 正式版：打线上
-     * 本地联调需勾选：详情 → 本地设置 → 不校验合法域名
-     */
+    /** API 根地址（正式/体验版/开发者工具默认均走线上） */
     apiBase: 'https://api.gzxzzn.com',
     /** 首页搜索 → 设备 Tab（switchTab 不能带 query） */
     deviceQuery: null,
@@ -15,6 +13,7 @@ App({
     loginRedirect: null,
   },
   onLaunch() {
+    if (!USE_LOCAL_API) return;
     try {
       const env = wx.getAccountInfoSync().miniProgram.envVersion;
       if (env === 'develop') {

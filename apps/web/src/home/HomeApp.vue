@@ -2,6 +2,7 @@
 import { computed, onMounted, onUnmounted, ref } from 'vue';
 import SiteChrome from '@/shared/SiteChrome.vue';
 import SiteFooter from '@/shared/SiteFooter.vue';
+import SplashOverlay from '@/shared/SplashOverlay.vue';
 import {
   fetchAds,
   fetchHomeConfig,
@@ -11,6 +12,12 @@ import {
   type HomeAdvantage,
   type SolutionItem,
 } from '@/shared/api';
+
+const showSplash = ref(true);
+
+function onSplashDone() {
+  showSplash.value = false;
+}
 
 const PLACEHOLDER_IMG = '/assets/quexingtu.png';
 
@@ -299,6 +306,7 @@ onUnmounted(() => {
 
 <template>
   <div class="page-bg page-home-ref">
+    <SplashOverlay v-if="showSplash" @done="onSplashDone" />
     <SiteChrome active="home" />
 
     <p v-if="error" class="container" style="color: #b42318; padding: 12px 16px">

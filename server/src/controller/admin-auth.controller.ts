@@ -6,7 +6,7 @@ import { AdminAuthService } from '../service/admin-auth.service';
 import { AuthMiddleware } from '../middleware/auth.middleware';
 
 class SmsLoginDTO {
-  @Rule(RuleType.string().required())
+  @Rule(RuleType.string().required().max(11).pattern(/^1[3-9]\d{9}$/))
   phone: string;
 
   @Rule(RuleType.string().required())
@@ -14,7 +14,7 @@ class SmsLoginDTO {
 }
 
 class PasswordLoginDTO {
-  @Rule(RuleType.string().required())
+  @Rule(RuleType.string().required().max(11).pattern(/^1[3-9]\d{9}$/))
   phone: string;
 
   @Rule(RuleType.string().required())
@@ -27,7 +27,7 @@ class LogoutDTO {
 }
 
 class ResetPasswordDTO {
-  @Rule(RuleType.string().required())
+  @Rule(RuleType.string().required().max(11).pattern(/^1[3-9]\d{9}$/))
   phone: string;
 
   @Rule(RuleType.string().required())

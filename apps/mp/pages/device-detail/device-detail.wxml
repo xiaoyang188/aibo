@@ -2,60 +2,115 @@
 
 <view class="page detail" wx:if="{{device}}" style="height: calc(100vh - {{navTotalHeight}}px);">
   <scroll-view class="detail-scroll" scroll-y enhanced show-scrollbar="{{false}}">
-    <image
-      wx:if="{{device.coverUrl}}"
-      class="detail-hero"
-      src="{{device.coverUrl}}"
-      mode="aspectFill"
-    />
-    <view wx:else class="detail-hero detail-hero--ph"><text>暂无封面</text></view>
-
-    <view class="detail-info">
-      <text class="detail-name">{{ device.name }}</text>
-      <view class="detail-price-row">
-        <text class="price">¥{{ device.monthlyRent }}</text>
-        <text class="price-unit">/月（含维保）</text>
+    <!-- 主图轮播 -->
+    <view class="gallery-section" wx:if="{{gallery.length}}">
+      <swiper
+        class="detail-gallery"
+        circular
+        autoplay="{{galleryAutoplay}}"
+        interval="4000"
+        bindchange="onGalleryChange"
+      >
+        <swiper-item wx:for="{{gallery}}" wx:key="id">
+          <view class="gallery-slide">
+            <image
+              wx:if="{{item.type === 'image'}}"
+              class="gallery-media"
+              src="{{item.url}}"
+              mode="aspectFit"
+              bindtap="onPreviewImage"
+              data-url="{{item.url}}"
+            />
+            <video
+              wx:else
+              id="gallery-video-{{index}}"
+              class="gallery-media gallery-video"
+              src="{{item.url}}"
+              poster="{{item.posterUrl}}"
+              controls
+              show-center-play-btn
+              object-fit="contain"
+              preload="none"
+              bindplay="onVideoPlay"
+              bindended="onVideoEnded"
+            />
+          </view>
+        </swiper-item>
+      </swiper>
+      <view class="gallery-index" wx:if="{{gallery.length > 1}}">
+        <text>{{galleryCurrent + 1}}</text>
+        <text class="gallery-index-sep">/</text>
+        <text>{{gallery.length}}</text>
       </view>
-      <view class="tag-row">
-        <text wx:if="{{device.categoryName}}" class="tag tag--accent">{{ device.categoryName }}</text>
-        <text class="tag tag--success">现货可租</text>
+    </view>
+    <view wx:else class="gallery-section gallery-section--empty">
+      <text class="gallery-empty-text">暂无图片</text>
+    </view>
+
+    <!-- 价格 + 标题 -->
+    <view class="product-card product-card--main">
+      <view class="price-block">
+        <view class="price-main">
+          <text class="price-symbol">¥</text>
+          <text class="price-num">{{rentPrice}}</text>
+          <text class="price-suffix">/月</text>
+        </view>
+      </view>
+      <text class="product-title">{{ device.name }}</text>
+    </view>
+
+    <!-- 可租区域 -->
+    <view class="product-card product-card--info" wx:if="{{device.regions.length}}">
+      <view class="info-row">
+        <text class="info-label">可租区域</text>
+        <text class="info-value">{{regionsText}}</text>
+      </view>
+      <view class="info-row" wx:if="{{device.categoryName}}">
+        <text class="info-label">设备类型</text>
+        <text class="info-value">{{ device.categoryName }}</text>
       </view>
     </view>
 
-    <view class="section" wx:if="{{device.specs.length}}">
-      <text class="section-title">设备参数</text>
-      <view class="param-table">
-        <view class="param-row" wx:for="{{device.specs}}" wx:key="label">
-          <text class="param-label">{{ item.label }}</text>
-          <text class="param-value">{{ item.value }}</text>
+    <!-- 参数规格 -->
+    <view class="product-card" wx:if="{{device.specs.length}}">
+      <view class="card-head">
+        <text class="card-head-title">参数规格</text>
+      </view>
+      <view class="spec-table">
+        <view class="spec-row" wx:for="{{device.specs}}" wx:key="label">
+          <text class="spec-label">{{ item.label }}</text>
+          <text class="spec-value">{{ item.value }}</text>
         </view>
       </view>
     </view>
 
-    <view class="section" wx:if="{{device.regions.length}}">
-      <text class="section-title">可租赁区域</text>
-      <view class="region-tags">
-        <text class="tag tag--muted" wx:for="{{device.regions}}" wx:key="*this">{{ item }}</text>
+    <!-- 图文详情 -->
+    <view class="detail-section" wx:if="{{hasDetail}}">
+      <view class="detail-divider">
+        <view class="detail-divider-line" />
+        <text class="detail-divider-text">设备详情</text>
+        <view class="detail-divider-line" />
       </view>
-    </view>
-
-    <view class="section" wx:if="{{detailNodes}}">
-      <text class="section-title">商品详情</text>
-      <view class="detail-html">
-        <rich-text nodes="{{detailNodes}}" />
-      </view>
+      <rich-content class="detail-html" html="{{detailHtml}}" />
     </view>
 
     <view class="scroll-pad" />
   </scroll-view>
 
+  <!-- 底部操作栏 -->
   <view class="bottom-bar">
-    <view class="action-icon" bindtap="goService">
-      <image class="action-icon-img" src="/assets/icons/service-chat.png" mode="aspectFit" />
-      <text class="action-icon-label">客服</text>
+    <view class="bar-icons">
+      <view class="bar-icon" bindtap="goService">
+        <image class="bar-icon-img" src="/assets/icons/service-chat.png" mode="aspectFit" />
+        <text class="bar-icon-label">客服</text>
+      </view>
     </view>
-    <button class="btn btn-ghost" bindtap="onAddCart">加入清单</button>
-    <button class="btn btn-primary" bindtap="onConsult">提交咨询</button>
+    <view class="bar-actions">
+      <button class="bar-btn bar-btn--cart" bindtap="onAddCart" disabled="{{adding}}">
+        {{adding ? '加入中' : '加入清单'}}
+      </button>
+      <button class="bar-btn bar-btn--buy" bindtap="onConsult">提交咨询</button>
+    </view>
   </view>
 </view>
 

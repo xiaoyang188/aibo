@@ -21,6 +21,7 @@ import { DrawerBody, DrawerSection } from '../modules/drawer';
 import GridRowActions from '../modules/grid-row-actions.vue';
 import GridStatusSwitch from '../modules/grid-status-switch.vue';
 import { toggleRowStatus } from '../modules/toggle-row-status';
+import { RICH_TEXT_UPLOAD_HELP } from '../modules/upload-size-hint';
 
 defineOptions({ name: 'CmsPagesPage' });
 
@@ -33,13 +34,14 @@ const [Form, formApi] = useVbenForm({
   schema: [
     {
       component: 'Input',
+      componentProps: { maxlength: 128 },
       fieldName: 'title',
       label: '页面标题',
       rules: 'required',
     },
     {
       component: 'Input',
-      componentProps: { placeholder: '/agreement' },
+      componentProps: { placeholder: '/agreement', maxlength: 128 },
       fieldName: 'path',
       label: '路径',
       rules: 'required',
@@ -50,6 +52,7 @@ const [Form, formApi] = useVbenForm({
       fieldName: 'content',
       formItemClass: 'col-span-2',
       label: '正文',
+      help: RICH_TEXT_UPLOAD_HELP,
     },
   ],
   showDefaultActions: false,

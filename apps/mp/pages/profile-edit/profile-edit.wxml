@@ -61,9 +61,7 @@
           bindchange="onBirthdayChange"
         >
           <view class="cell-right">
-            <text class="cell-value {{ birthday ? '' : 'cell-value--placeholder' }}">
-              {{ birthday || '请选择' }}
-            </text>
+            <text class="cell-value {{ birthday ? '' : 'cell-value--placeholder' }}">{{ birthday || '请选择' }}</text>
             <text class="cell-arrow">›</text>
           </view>
         </picker>

@@ -1,0 +1,24 @@
+.rich-content {
+  box-sizing: border-box;
+  padding: 0 4rpx;
+  font-size: 28rpx;
+  color: var(--aibo-ink-2);
+  line-height: 1.7;
+  overflow: hidden;
+  word-break: break-word;
+}
+
+.rich-content__text {
+  display: block;
+  width: 100%;
+}
+
+.rich-content__video {
+  display: block;
+  width: 100%;
+  height: 400rpx;
+  margin: 24rpx 0;
+  background: #000;
+  border-radius: 12rpx;
+  overflow: hidden;
+}

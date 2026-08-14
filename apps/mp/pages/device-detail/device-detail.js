@@ -3,9 +3,18 @@ const { absUrl } = require('../../utils/url');
 const { computeNavMetrics } = require('../../utils/nav');
 const { waitMinLoading } = require('../../utils/loading');
 const { getAccessToken } = require('../../utils/auth');
+const { hasRichHtmlContent } = require('../../utils/rich-html');
+const { buildDeviceGallery } = require('../../utils/device-gallery');
 const cart = require('../../utils/cart');
 
 const { shareAppMessage, shareTimeline } = require('../../utils/share');
+
+function formatRent(value) {
+  const n = Number(value);
+  if (!Number.isFinite(n)) return '0';
+  return n % 1 === 0 ? String(n) : n.toFixed(2);
+}
+
 Page({
   data: {
     id: '',
@@ -13,8 +22,14 @@ Page({
     navTotalHeight: 64,
     loading: true,
     device: null,
-    detailNodes: '',
+    gallery: [],
+    galleryCurrent: 0,
+    galleryAutoplay: true,
+    detailHtml: '',
+    hasDetail: false,
     adding: false,
+    rentPrice: '0',
+    regionsText: '',
   },
 
   onLoad(query) {
@@ -35,27 +50,71 @@ Page({
     this.setData({ loading: true });
     return request({ path: `/v1/mp/devices/${encodeURIComponent(id)}` })
       .then((item) => {
-        const html = (item && item.detailHtml) || '';
+        const detailHtml = (item && item.detailHtml) || '';
+        const gallery = buildDeviceGallery(item);
+        const coverUrl =
+          absUrl(item.coverUrl) ||
+          (gallery.find((g) => g.type === 'image') || {}).url ||
+          '';
         return waitMinLoading(startedAt).then(() => {
+          const regions = item.regions || [];
           this.setData({
             device: {
               ...item,
-              coverUrl: absUrl(item.coverUrl),
-              regions: item.regions || [],
+              coverUrl,
+              regions,
               specs: Array.isArray(item.specs) ? item.specs : [],
             },
-            detailNodes: html,
+            gallery,
+            galleryCurrent: 0,
+            // 首帧是视频时勿自动轮播，避免一进页就抢带宽下视频
+            galleryAutoplay:
+              gallery.length > 1 &&
+              !(gallery[0] && gallery[0].type === 'video'),
+            detailHtml,
+            hasDetail: hasRichHtmlContent(detailHtml),
             navTitle: (item && item.name) || '设备详情',
+            rentPrice: formatRent(item.monthlyRent),
+            regionsText: regions.join('、'),
             loading: false,
           });
         });
       })
       .catch((e) =>
         waitMinLoading(startedAt).then(() => {
-          this.setData({ loading: false, device: null, navTitle: '设备详情' });
+          this.setData({
+            loading: false,
+            device: null,
+            gallery: [],
+            navTitle: '设备详情',
+          });
           wx.showToast({ title: (e && e.message) || '设备不存在或已下架', icon: 'none' });
         })
       );
+  },
+
+  onGalleryChange(e) {
+    const current = Number((e.detail && e.detail.current) || 0);
+    this.setData({ galleryCurrent: current });
+  },
+
+  onPreviewImage(e) {
+    const url = e.currentTarget.dataset.url;
+    const images = (this.data.gallery || [])
+      .filter((item) => item.type === 'image')
+      .map((item) => item.url);
+    if (!url || !images.length) return;
+    wx.previewImage({ current: url, urls: images });
+  },
+
+  onVideoPlay() {
+    this.setData({ galleryAutoplay: false });
+  },
+
+  onVideoEnded() {
+    if ((this.data.gallery || []).length > 1) {
+      this.setData({ galleryAutoplay: true });
+    }
   },
 
   goService() {

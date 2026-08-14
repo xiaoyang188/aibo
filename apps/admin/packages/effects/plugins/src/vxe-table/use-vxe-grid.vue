@@ -225,9 +225,9 @@ const options = computed(() => {
         pageSize: 20,
         background: true,
         pageSizes: [10, 20, 30, 50, 100, 200],
-        className: 'mt-2 w-full',
+        className: 'mt-3 w-full',
         layouts: isMobile.value ? mobileLayouts : layouts,
-        size: 'mini' as const,
+        size: 'small' as const,
       },
     );
   }
@@ -369,9 +369,9 @@ onUnmounted(() => {
       ref="gridRef"
       :class="
         cn(
-          'p-2',
+          'px-3 pb-3 pt-3',
           {
-            'pt-0': showToolbar && !formOptions,
+            'pt-2': showToolbar && !formOptions,
           },
           gridClass,
         )
@@ -422,14 +422,14 @@ onUnmounted(() => {
           v-show="showSearchForm !== false"
           :class="
             cn(
-              'relative rounded py-3',
+              'relative rounded py-4',
               isCompactForm
                 ? isSeparator
-                  ? 'pb-6'
-                  : 'pb-3'
+                  ? 'pb-7'
+                  : 'pb-4'
                 : isSeparator
-                  ? 'pb-4'
-                  : 'pb-0',
+                  ? 'pb-5'
+                  : 'pb-1',
             )
           "
         >

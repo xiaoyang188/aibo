@@ -14,6 +14,7 @@ import { Rule, RuleType } from '@midwayjs/validate';
 import { ok } from '../common/api-response';
 import { AuthMiddleware } from '../middleware/auth.middleware';
 import { CmsService } from '../service/cms.service';
+import { FieldLimit } from '../common/field-limits';
 
 class StatusDTO {
   @Rule(RuleType.number().valid(0, 1).required())
@@ -23,6 +24,125 @@ class StatusDTO {
 class SortDTO {
   @Rule(RuleType.number().integer().required())
   sort: number;
+}
+
+class CategorySaveDTO {
+  @Rule(RuleType.string().required().max(FieldLimit.name))
+  name: string;
+
+  @Rule(RuleType.number().optional())
+  sort?: number;
+
+  @Rule(RuleType.number().valid(0, 1).optional())
+  status?: number;
+}
+
+class SolutionSaveDTO {
+  @Rule(RuleType.string().required().max(FieldLimit.title))
+  title: string;
+
+  @Rule(RuleType.string().required().max(32))
+  categoryId: string;
+
+  @Rule(RuleType.string().optional().allow('', null).max(FieldLimit.summary))
+  summary?: string | null;
+
+  @Rule(RuleType.string().optional().allow('', null).max(FieldLimit.richText))
+  content?: string | null;
+
+  @Rule(RuleType.string().optional().allow('', null).max(FieldLimit.url))
+  coverUrl?: string | null;
+
+  @Rule(RuleType.string().optional().allow('', null).max(255))
+  coverKey?: string | null;
+
+  @Rule(RuleType.number().valid(0, 1).optional())
+  status?: number;
+}
+
+class AdSaveDTO {
+  @Rule(RuleType.string().required().max(FieldLimit.title))
+  title: string;
+
+  @Rule(RuleType.string().required().max(64))
+  slot: string;
+
+  @Rule(RuleType.string().optional().allow('', null).max(FieldLimit.url))
+  imageUrl?: string | null;
+
+  @Rule(RuleType.string().optional().allow('', null).max(255))
+  imageKey?: string | null;
+
+  @Rule(RuleType.string().optional().allow('', null).max(FieldLimit.url))
+  linkUrl?: string | null;
+
+  @Rule(RuleType.string().optional().allow('', null).max(1024))
+  videoUrl?: string | null;
+
+  @Rule(RuleType.string().optional().allow('', null))
+  startAt?: string | null;
+
+  @Rule(RuleType.string().optional().allow('', null))
+  endAt?: string | null;
+
+  @Rule(RuleType.number().valid(0, 1).optional())
+  status?: number;
+
+  @Rule(RuleType.number().optional())
+  sort?: number;
+}
+
+class ArticleSaveDTO {
+  @Rule(RuleType.string().required().max(FieldLimit.title))
+  title: string;
+
+  @Rule(RuleType.string().optional().max(64))
+  category?: string;
+
+  @Rule(RuleType.string().optional().allow('', null).max(FieldLimit.richText))
+  content?: string | null;
+
+  @Rule(RuleType.number().valid(0, 1).optional())
+  status?: number;
+}
+
+class PageSaveDTO {
+  @Rule(RuleType.string().required().max(FieldLimit.title))
+  title: string;
+
+  @Rule(RuleType.string().required().max(FieldLimit.path))
+  path: string;
+
+  @Rule(RuleType.string().optional().allow('', null).max(FieldLimit.richText))
+  content?: string | null;
+
+  @Rule(RuleType.number().valid(0, 1).optional())
+  status?: number;
+}
+
+class MessageSaveDTO {
+  @Rule(RuleType.string().required().max(FieldLimit.title))
+  title: string;
+
+  @Rule(RuleType.string().optional().allow('', null).max(64))
+  audience?: string;
+
+  @Rule(RuleType.string().optional().allow('', null).max(32))
+  category?: string;
+
+  @Rule(RuleType.string().optional().allow('', null).max(FieldLimit.richText))
+  content?: string | null;
+
+  @Rule(RuleType.string().optional().valid('draft', 'sent'))
+  status?: string;
+}
+
+class FeedbackHandleDTO {
+  @Rule(RuleType.string().optional().valid('pending', 'done'))
+  status?: string;
+
+  @Rule(RuleType.string().optional().allow('', null).max(FieldLimit.note))
+  replyNote?: string | null;
 }
 
 @Controller('/v1/admin/cms', { middleware: [AuthMiddleware] })
@@ -51,7 +171,7 @@ export class CmsController {
   }
 
   @Post('/solution-categories')
-  async createSolutionCategory(@Body() body: any) {
+  async createSolutionCategory(@Body() body: CategorySaveDTO) {
     return ok(
       await this.cmsService.saveSolutionCategory(null, body || {}),
       this.ctx.requestId
@@ -59,7 +179,7 @@ export class CmsController {
   }
 
   @Put('/solution-categories/:id')
-  async updateSolutionCategory(@Param('id') id: string, @Body() body: any) {
+  async updateSolutionCategory(@Param('id') id: string, @Body() body: CategorySaveDTO) {
     return ok(
       await this.cmsService.saveSolutionCategory(id, body || {}),
       this.ctx.requestId
@@ -121,7 +241,7 @@ export class CmsController {
   }
 
   @Post('/solutions')
-  async createSolution(@Body() body: any) {
+  async createSolution(@Body() body: SolutionSaveDTO) {
     return ok(
       await this.cmsService.saveSolution(null, body || {}),
       this.ctx.requestId
@@ -129,7 +249,7 @@ export class CmsController {
   }
 
   @Put('/solutions/:id')
-  async updateSolution(@Param('id') id: string, @Body() body: any) {
+  async updateSolution(@Param('id') id: string, @Body() body: SolutionSaveDTO) {
     return ok(
       await this.cmsService.saveSolution(id, body || {}),
       this.ctx.requestId
@@ -179,12 +299,12 @@ export class CmsController {
   }
 
   @Post('/ads')
-  async createAd(@Body() body: any) {
+  async createAd(@Body() body: AdSaveDTO) {
     return ok(await this.cmsService.saveAd(null, body || {}), this.ctx.requestId);
   }
 
   @Put('/ads/:id')
-  async updateAd(@Param('id') id: string, @Body() body: any) {
+  async updateAd(@Param('id') id: string, @Body() body: AdSaveDTO) {
     return ok(await this.cmsService.saveAd(id, body || {}), this.ctx.requestId);
   }
 
@@ -237,7 +357,7 @@ export class CmsController {
   }
 
   @Post('/articles')
-  async createArticle(@Body() body: any) {
+  async createArticle(@Body() body: ArticleSaveDTO) {
     return ok(
       await this.cmsService.saveArticle(null, body || {}),
       this.ctx.requestId
@@ -245,7 +365,7 @@ export class CmsController {
   }
 
   @Put('/articles/:id')
-  async updateArticle(@Param('id') id: string, @Body() body: any) {
+  async updateArticle(@Param('id') id: string, @Body() body: ArticleSaveDTO) {
     return ok(
       await this.cmsService.saveArticle(id, body || {}),
       this.ctx.requestId
@@ -291,7 +411,7 @@ export class CmsController {
   }
 
   @Post('/pages')
-  async createPage(@Body() body: any) {
+  async createPage(@Body() body: PageSaveDTO) {
     return ok(
       await this.cmsService.savePage(null, body || {}),
       this.ctx.requestId
@@ -299,7 +419,7 @@ export class CmsController {
   }
 
   @Put('/pages/:id')
-  async updatePage(@Param('id') id: string, @Body() body: any) {
+  async updatePage(@Param('id') id: string, @Body() body: PageSaveDTO) {
     return ok(
       await this.cmsService.savePage(id, body || {}),
       this.ctx.requestId
@@ -345,7 +465,7 @@ export class CmsController {
   }
 
   @Post('/messages')
-  async createMessage(@Body() body: any) {
+  async createMessage(@Body() body: MessageSaveDTO) {
     return ok(
       await this.cmsService.saveMessage(null, body || {}),
       this.ctx.requestId
@@ -353,7 +473,7 @@ export class CmsController {
   }
 
   @Put('/messages/:id')
-  async updateMessage(@Param('id') id: string, @Body() body: any) {
+  async updateMessage(@Param('id') id: string, @Body() body: MessageSaveDTO) {
     return ok(
       await this.cmsService.saveMessage(id, body || {}),
       this.ctx.requestId
@@ -391,7 +511,7 @@ export class CmsController {
   }
 
   @Put('/feedback/:id')
-  async handleFeedback(@Param('id') id: string, @Body() body: any) {
+  async handleFeedback(@Param('id') id: string, @Body() body: FeedbackHandleDTO) {
     return ok(
       await this.cmsService.handleFeedback(id, body || {}),
       this.ctx.requestId

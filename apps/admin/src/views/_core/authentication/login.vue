@@ -10,6 +10,7 @@ import { $t } from '@vben/locales';
 import { message } from 'ant-design-vue';
 
 import { sendLoginSmsApi } from '#/api';
+import { isMobilePhone } from '#/utils/phone';
 import { useAuthStore } from '#/store';
 
 defineOptions({ name: 'Login' });
@@ -30,7 +31,7 @@ const isDev = import.meta.env.DEV;
 const phoneRule = z
   .string()
   .min(1, { message: $t('authentication.mobileTip') })
-  .refine((v) => /^1\d{10}$/.test(v), {
+  .refine((v) => isMobilePhone(v), {
     message: $t('authentication.mobileErrortip'),
   });
 
@@ -50,7 +51,7 @@ async function sendCode() {
     throw new Error('captcha required');
   }
   const phone = String(values.phone || '').trim();
-  if (!/^1\d{10}$/.test(phone)) {
+  if (!isMobilePhone(phone)) {
     message.warning($t('authentication.mobileTip'));
     throw new Error('invalid phone');
   }
@@ -67,9 +68,10 @@ async function sendCode() {
 const formSchema = computed((): VbenFormSchema[] => {
   const phoneField: VbenFormSchema = {
     component: 'VbenInput',
-    componentProps: {
-      placeholder: $t('authentication.mobilePlaceholder'),
-    },
+      componentProps: {
+        placeholder: $t('authentication.mobilePlaceholder'),
+        maxlength: 11,
+      },
     defaultValue: DEFAULT_PHONE,
     fieldName: 'phone',
     label: $t('authentication.mobile'),

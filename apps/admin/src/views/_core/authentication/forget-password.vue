@@ -16,6 +16,7 @@ import { $t } from '@vben/locales';
 import { message } from 'ant-design-vue';
 
 import { resetPasswordApi, sendLoginSmsApi } from '#/api';
+import { isMobilePhone } from '#/utils/phone';
 
 defineOptions({ name: 'ForgetPassword' });
 
@@ -29,7 +30,7 @@ const formRef = ref<{ getFormApi: () => any } | null>(null);
 const phoneRule = z
   .string()
   .min(1, { message: $t('authentication.mobileTip') })
-  .refine((v) => /^1\d{10}$/.test(v), {
+  .refine((v) => isMobilePhone(v), {
     message: $t('authentication.mobileErrortip'),
   });
 
@@ -41,7 +42,7 @@ async function sendCode() {
     throw new Error('captcha required');
   }
   const phone = String(values.phone || '').trim();
-  if (!/^1\d{10}$/.test(phone)) {
+  if (!isMobilePhone(phone)) {
     message.warning($t('authentication.mobileTip'));
     throw new Error('invalid phone');
   }
@@ -59,6 +60,7 @@ const formSchema = computed((): VbenFormSchema[] => [
   {
     component: 'VbenInput',
     componentProps: {
+      maxlength: 11,
       placeholder: $t('authentication.mobilePlaceholder'),
     },
     fieldName: 'phone',

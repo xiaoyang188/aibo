@@ -7,8 +7,9 @@ import { useVbenDrawer } from '@vben/common-ui';
 
 import { message } from 'ant-design-vue';
 
-import { useVbenForm, z } from '#/adapter/form';
+import { useVbenForm } from '#/adapter/form';
 import { createSales, fetchSalesPerson, updateSales } from '#/api';
+import { phoneInputProps, requiredMobilePhone } from '#/utils/phone';
 
 import { DrawerBody } from '../../modules/drawer';
 
@@ -34,15 +35,17 @@ const [Form, formApi] = useVbenForm({
   schema: [
     {
       component: 'Input',
+      componentProps: { maxlength: 64 },
       fieldName: 'name',
       label: '姓名',
       rules: 'required',
     },
     {
       component: 'Input',
+      componentProps: phoneInputProps,
       fieldName: 'phone',
       label: '手机号',
-      rules: z.string().regex(/^1\d{10}$/, { message: '请输入正确手机号' }),
+      rules: requiredMobilePhone(),
     },
     {
       component: 'Select',

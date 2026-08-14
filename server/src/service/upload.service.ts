@@ -145,6 +145,11 @@ export class UploadService {
     return this.ossLocalAdapter.readObject(key);
   }
 
+  /** 流式读取本地文件，避免大视频整文件进内存 */
+  openLocalStream(key: string) {
+    return this.ossLocalAdapter.openReadStream(key);
+  }
+
   verifyLocalSign(key: string, exp: string, sign: string) {
     this.ossLocalAdapter.verifySign(key, exp, sign);
   }

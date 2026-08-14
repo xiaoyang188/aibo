@@ -1,4 +1,4 @@
-﻿<script lang="ts" setup>
+<script lang="ts" setup>
 import type { OrderItem } from '#/api';
 
 import { computed, nextTick, ref } from 'vue';
@@ -36,6 +36,7 @@ import {
   type DrawerMetaItem,
 } from '../../modules/drawer';
 import ContractFilePreview from '../../modules/contract-file-preview.vue';
+import { UPLOAD_SIZE, uploadHelp } from '../../modules/upload-size-hint';
 
 const emit = defineEmits<{ success: [] }>();
 
@@ -435,7 +436,11 @@ async function handleCancel() {
                 <span class="order-upload-title">
                   {{ proofUploading ? '正在上传…' : '点击上传凭证' }}
                 </span>
-                <span class="order-upload-hint">支持 PDF、JPG、PNG，单文件</span>
+                <span class="order-upload-hint">
+                  支持 PDF、JPG、PNG，单文件；{{
+                    uploadHelp('图片', UPLOAD_SIZE.DOCUMENT_IMAGE)
+                  }}
+                </span>
               </button>
               <Button
                 v-else

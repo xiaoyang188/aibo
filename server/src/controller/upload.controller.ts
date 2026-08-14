@@ -42,7 +42,7 @@ export class UploadController {
     return ok(result, this.ctx.requestId);
   }
 
-  /** 本地签名下载（OSS_MODE=test）；prod 走 OSS 签名 URL 直链 */
+  /** 本地签名下载（OSS_MODE=test）；prod 应走 OSS 直链，勿经此接口拉大视频 */
   @Get('/files/download')
   async download(
     @Query('key') key: string,
@@ -53,7 +53,7 @@ export class UploadController {
       throw new BizError(ErrorCode.VALIDATION, '缺少签名参数');
     }
     this.uploadService.verifyLocalSign(key, exp, sign);
-    const buf = await this.uploadService.readLocal(key);
+    const { stream, size } = await this.uploadService.openLocalStream(key);
     const name = key.split('/').pop() || 'file';
     const ext = (name.split('.').pop() || '').toLowerCase();
     const mimeMap: Record<string, string> = {
@@ -76,12 +76,13 @@ export class UploadController {
       mime.startsWith('video/') ||
       mime === 'application/pdf';
     this.ctx.set('Content-Type', mime);
+    this.ctx.set('Content-Length', String(size));
     this.ctx.set(
       'Content-Disposition',
       `${inline ? 'inline' : 'attachment'}; filename="${encodeURIComponent(name)}"`
     );
     this.ctx.set('Cache-Control', 'private, max-age=3600');
-    this.ctx.body = buf;
+    this.ctx.body = stream;
   }
 
   @Post('/files/sign', { middleware: [LoginRequiredMiddleware] })

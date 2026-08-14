@@ -25,6 +25,11 @@ import GridRowActions from '../modules/grid-row-actions.vue';
 import GridStatusSwitch from '../modules/grid-status-switch.vue';
 import GridThumb from '../modules/grid-thumb.vue';
 import { toggleRowStatus } from '../modules/toggle-row-status';
+import {
+  RICH_TEXT_UPLOAD_HELP,
+  UPLOAD_SIZE,
+  uploadHelp,
+} from '../modules/upload-size-hint';
 
 defineOptions({ name: 'SolutionsPage' });
 
@@ -45,6 +50,7 @@ const [Form, formApi] = useVbenForm({
   schema: [
     {
       component: 'Input',
+      componentProps: { maxlength: 128 },
       fieldName: 'title',
       label: '方案标题',
       rules: 'required',
@@ -61,6 +67,7 @@ const [Form, formApi] = useVbenForm({
     },
     {
       component: 'Input',
+      componentProps: { maxlength: 512 },
       fieldName: 'summary',
       label: '摘要',
     },
@@ -84,6 +91,11 @@ const [Form, formApi] = useVbenForm({
       fieldName: 'coverFileList',
       formItemClass: 'col-span-2',
       label: '封面图',
+      help: uploadHelp(
+        '单图上传',
+        UPLOAD_SIZE.SOLUTION_COVER,
+        '官网方案列表与详情头图，宽高比约 16:9',
+      ),
       renderComponentContent: () => ({ default: () => '上传' }),
     },
     {
@@ -92,6 +104,7 @@ const [Form, formApi] = useVbenForm({
       fieldName: 'content',
       formItemClass: 'col-span-2',
       label: '正文',
+      help: RICH_TEXT_UPLOAD_HELP,
     },
   ],
   showDefaultActions: false,

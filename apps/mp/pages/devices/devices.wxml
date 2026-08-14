@@ -43,20 +43,12 @@
 
   <view class="sort-bar">
     <view
-      class="sort-item {{sort === '' ? 'sort-item--active' : ''}}"
-      data-sort=""
-      bindtap="onSort"
-    >综合排序</view>
-    <view
-      class="sort-item {{sort === 'rent_asc' ? 'sort-item--active' : ''}}"
-      data-sort="rent_asc"
-      bindtap="onSort"
-    >价格 ↑</view>
-    <view
-      class="sort-item {{sort === 'rent_desc' ? 'sort-item--active' : ''}}"
-      data-sort="rent_desc"
-      bindtap="onSort"
-    >价格 ↓</view>
+      wx:for="{{sortOptions}}"
+      wx:key="value"
+      class="sort-item {{(sort || 'default') === item.value ? 'sort-item--active' : ''}}"
+      data-value="{{item.value}}"
+      catchtap="onSort"
+    >{{item.label}}</view>
   </view>
 
   <view class="device-list" wx:if="{{list.length}}">

@@ -7,8 +7,9 @@ import { useVbenDrawer } from '@vben/common-ui';
 
 import { Button, Empty, Tag, message } from 'ant-design-vue';
 
-import { useVbenForm, z } from '#/adapter/form';
+import { useVbenForm } from '#/adapter/form';
 import { fetchCustomer, updateCustomer } from '#/api';
+import { optionalMobilePhone, phoneInputProps } from '#/utils/phone';
 
 import {
   DrawerBody,
@@ -72,28 +73,27 @@ const [Form, formApi] = useVbenForm({
   schema: [
     {
       component: 'Input',
+      componentProps: { maxlength: 128 },
       fieldName: 'name',
       label: '客户名称',
       rules: 'required',
     },
     {
       component: 'Input',
+      componentProps: { maxlength: 64 },
       fieldName: 'contactName',
       label: '联系人',
     },
     {
       component: 'Input',
+      componentProps: phoneInputProps,
       fieldName: 'phone',
       label: '联系电话',
-      rules: z
-        .string()
-        .optional()
-        .refine((v) => !v || /^1\d{10}$/.test(v), {
-          message: '请输入正确手机号',
-        }),
+      rules: optionalMobilePhone(),
     },
     {
       component: 'Input',
+      componentProps: { maxlength: 64 },
       fieldName: 'city',
       label: '城市',
     },

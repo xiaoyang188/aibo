@@ -11,9 +11,7 @@
     <text class="cat" wx:if="{{item.categoryName}}">{{ item.categoryName }}</text>
     <text class="title">{{ item.title }}</text>
     <text class="summary" wx:if="{{item.summary}}">{{ item.summary }}</text>
-    <view class="content" wx:if="{{item.content}}">
-      <rich-text nodes="{{item.content}}" />
-    </view>
+    <rich-content wx:if="{{item.content}}" class="content" html="{{item.content}}" />
     <button class="btn btn-primary cta" bindtap="goService">咨询方案</button>
   </view>
 </view>

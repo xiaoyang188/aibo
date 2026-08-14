@@ -6,8 +6,15 @@ import { UploadService } from './upload.service';
 import { BizError } from '../common/biz-error';
 import { ErrorCode } from '../common/error-codes';
 import { newId } from '../common/crypto';
+import { FieldLimit } from '../common/field-limits';
 
 type Dict = Record<string, any>;
+
+function assertLen(value: string | null | undefined, max: number, label: string) {
+  if (value != null && String(value).length > max) {
+    throw new BizError(ErrorCode.VALIDATION, `${label}不能超过 ${max} 字`);
+  }
+}
 
 @Provide()
 export class CmsService {
@@ -45,6 +52,7 @@ export class CmsService {
   async saveSolutionCategory(id: string | null, input: Dict) {
     const name = String(input.name || '').trim();
     if (!name) throw new BizError(ErrorCode.VALIDATION, '分类名称不能为空');
+    assertLen(name, FieldLimit.name, '分类名称');
     const sort = Number(input.sort ?? 0);
     const status = input.status === 0 ? 0 : 1;
     if (id) {
@@ -122,6 +130,10 @@ export class CmsService {
     const categoryId = String(input.categoryId || '').trim();
     if (!title) throw new BizError(ErrorCode.VALIDATION, '方案标题不能为空');
     if (!categoryId) throw new BizError(ErrorCode.VALIDATION, '请选择行业分类');
+    assertLen(title, FieldLimit.title, '方案标题');
+    assertLen(input.summary, FieldLimit.summary, '摘要');
+    assertLen(input.content, FieldLimit.richText, '正文');
+    assertLen(input.coverUrl, FieldLimit.url, '封面地址');
     const summary = input.summary ?? null;
     const content = input.content ?? null;
     const coverUrl = input.coverUrl || null;
@@ -201,6 +213,10 @@ export class CmsService {
     const slot = String(input.slot || '').trim();
     if (!title) throw new BizError(ErrorCode.VALIDATION, '广告标题不能为空');
     if (!slot) throw new BizError(ErrorCode.VALIDATION, '请选择广告位');
+    assertLen(title, FieldLimit.title, '广告标题');
+    assertLen(input.imageUrl, FieldLimit.url, '图片地址');
+    assertLen(input.linkUrl, FieldLimit.url, '链接');
+    assertLen(input.videoUrl, 1024, '视频地址');
     const vals = [
       title,
       slot,
@@ -274,6 +290,8 @@ export class CmsService {
   async saveArticle(id: string | null, input: Dict) {
     const title = String(input.title || '').trim();
     if (!title) throw new BizError(ErrorCode.VALIDATION, '文章标题不能为空');
+    assertLen(title, FieldLimit.title, '文章标题');
+    assertLen(input.content, FieldLimit.richText, '正文');
     const category = String(input.category || 'help');
     const content = input.content ?? null;
     const status = input.status === 0 ? 0 : 1;
@@ -326,6 +344,9 @@ export class CmsService {
     if (!path.startsWith('/')) {
       throw new BizError(ErrorCode.VALIDATION, '路径需以 / 开头');
     }
+    assertLen(title, FieldLimit.title, '页面标题');
+    assertLen(path, FieldLimit.path, '路径');
+    assertLen(input.content, FieldLimit.richText, '正文');
     const content = input.content ?? null;
     const status = input.status === 0 ? 0 : 1;
     if (id) {
@@ -378,12 +399,18 @@ export class CmsService {
 
   // —— 站内信 ——
   async listMessages(query: Dict) {
+    const extraParts: string[] = [`category <> 'order'`];
+    const extraParams: any[] = [];
+    if (query.status) {
+      extraParts.push('status = ?');
+      extraParams.push(query.status);
+    }
     return this.paged(
       'inbox_message',
       query,
       ['title'],
       (r) => this.mapMessage(r),
-      query.status ? { sql: 'status = ?', params: [query.status] } : undefined
+      { sql: extraParts.join(' AND '), params: extraParams }
     );
   }
 
@@ -394,10 +421,12 @@ export class CmsService {
   async saveMessage(id: string | null, input: Dict) {
     const title = String(input.title || '').trim();
     if (!title) throw new BizError(ErrorCode.VALIDATION, '标题不能为空');
-    const audience = String(input.audience || 'all');
+    assertLen(title, FieldLimit.title, '标题');
+    assertLen(input.content, FieldLimit.richText, '内容');
+    const audience = 'all';
     let category = String(input.category || 'platform');
-    if (!['platform', 'system', 'order'].includes(category)) {
-      category = 'platform';
+    if (!['platform', 'system'].includes(category)) {
+      throw new BizError(ErrorCode.VALIDATION, '类型仅支持平台公告或系统通知');
     }
     const content = input.content ?? null;
     let status = String(input.status || 'draft');
@@ -463,6 +492,7 @@ export class CmsService {
     if (!['pending', 'done'].includes(status)) {
       throw new BizError(ErrorCode.VALIDATION, '状态不合法');
     }
+    assertLen(input.replyNote, FieldLimit.note, '处理说明');
     await this.getOne('user_feedback', id, (r) => r);
     await this.mysqlService.execute(
       `UPDATE user_feedback SET status=?, reply_note=?, updated_at=NOW() WHERE id=?`,
@@ -616,7 +646,7 @@ export class CmsService {
 
   private mapMessage(r: RowDataPacket) {
     const audienceLabel: Record<string, string> = {
-      all: '全部用户',
+      all: '全部受众',
       order_users: '订单用户',
     };
     const statusLabel: Record<string, string> = {

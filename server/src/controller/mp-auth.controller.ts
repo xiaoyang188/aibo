@@ -14,7 +14,7 @@ class BindPhoneDTO {
   @Rule(RuleType.string().required())
   wxSessionId: string;
 
-  @Rule(RuleType.string().optional().allow(''))
+  @Rule(RuleType.string().optional().allow('').max(11))
   phone?: string;
 
   @Rule(RuleType.string().optional().allow(''))

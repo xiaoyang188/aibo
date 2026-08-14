@@ -10,7 +10,21 @@ const SOURCE_CHART_LABEL: Record<string, string> = {
   admin: '后台录入',
 };
 
-const FUNNEL_COLORS = ['#5ab1ef', '#b6a2de', '#67e0e3', '#2ec7c9'];
+const FUNNEL_COLORS = ['#c45a12', '#8a5a32', '#5c616b', '#3d7a5a'];
+
+const LEAD_STATUS_LABEL: Record<string, string> = {
+  pending: '待跟进',
+  following: '跟进中',
+  contracted: '已签合同',
+  invalid: '无效线索',
+};
+
+const ORDER_STATUS_LABEL: Record<string, string> = {
+  pending_install: '待装机',
+  fulfilling: '已装机',
+  done: '已完成',
+  cancelled: '已取消',
+};
 
 function pad2(n: number) {
   return String(n).padStart(2, '0');
@@ -22,10 +36,6 @@ function ymdLocal(d: Date) {
 
 function weekdayLabel(d: Date) {
   return ['周日', '周一', '周二', '周三', '周四', '周五', '周六'][d.getDay()];
-}
-
-function wan(amount: number) {
-  return Math.round((amount / 10000) * 10) / 10;
 }
 
 /** mysql2 可能返回 Date 对象，避免 String(date).slice(0,10) 变成 "Mon Aug 03" */
@@ -48,7 +58,6 @@ export class DashboardService {
     const today = ymdLocal(new Date());
     const now = new Date();
     const monthStart = `${now.getFullYear()}-${pad2(now.getMonth() + 1)}-01`;
-    const yearStart = `${now.getFullYear()}-01-01`;
 
     const [
       leadsToday,
@@ -58,8 +67,6 @@ export class DashboardService {
       ordersMonth,
       fulfillingOrders,
       ordersTotal,
-      monthDeal,
-      yearDeal,
       funnelLeads,
       funnelFollowing,
       funnelContracted,
@@ -67,6 +74,8 @@ export class DashboardService {
       trendLeads,
       trendOrders,
       sources,
+      queueLeads,
+      queueOrders,
     ] = await Promise.all([
       this.count(
         `SELECT COUNT(1) AS total FROM lead_intent WHERE DATE(created_at) = ?`,
@@ -92,9 +101,9 @@ export class DashboardService {
       this.count(
         `SELECT COUNT(1) AS total FROM lease_order WHERE status <> 'cancelled'`
       ),
-      this.sumDeal(monthStart),
-      this.sumDeal(yearStart),
-      this.count(`SELECT COUNT(1) AS total FROM lead_intent`),
+      this.count(
+        `SELECT COUNT(1) AS total FROM lead_intent WHERE follow_status <> 'invalid'`
+      ),
       this.count(
         `SELECT COUNT(1) AS total FROM lead_intent WHERE follow_status IN ('following','contracted')`
       ),
@@ -102,7 +111,7 @@ export class DashboardService {
         `SELECT COUNT(1) AS total FROM lead_intent WHERE follow_status = 'contracted'`
       ),
       this.count(
-        `SELECT COUNT(1) AS total FROM lease_order WHERE status IN ('fulfilling','done')`
+        `SELECT COUNT(1) AS total FROM lease_order WHERE status = 'done'`
       ),
       this.mysqlService.query<RowDataPacket[]>(
         `SELECT DATE(created_at) AS d, COUNT(1) AS total
@@ -119,6 +128,20 @@ export class DashboardService {
       ),
       this.mysqlService.query<RowDataPacket[]>(
         `SELECT source, COUNT(1) AS total FROM lead_intent GROUP BY source`
+      ),
+      this.mysqlService.query<RowDataPacket[]>(
+        `SELECT id, code, contact_name, city, follow_status, created_at
+         FROM lead_intent
+         WHERE follow_status IN ('pending','following')
+         ORDER BY created_at DESC
+         LIMIT 8`
+      ),
+      this.mysqlService.query<RowDataPacket[]>(
+        `SELECT id, code, customer_name, device_summary, status, created_at
+         FROM lease_order
+         WHERE status = 'pending_install'
+         ORDER BY created_at DESC
+         LIMIT 8`
       ),
     ]);
 
@@ -142,12 +165,25 @@ export class DashboardService {
       ordersSeries.push(orderMap.get(key) || 0);
     }
 
-    const funnel = [
-      { name: '留资线索', value: funnelLeads, color: FUNNEL_COLORS[0] },
-      { name: '商务跟进', value: funnelFollowing, color: FUNNEL_COLORS[1] },
-      { name: '已签合同', value: funnelContracted, color: FUNNEL_COLORS[2] },
-      { name: '装机完成', value: funnelInstalled, color: FUNNEL_COLORS[3] },
+    const funnelValues = [
+      funnelLeads,
+      funnelFollowing,
+      funnelContracted,
+      funnelInstalled,
     ];
+    const funnelNames = ['留资线索', '商务跟进', '已签合同', '装机完成'];
+    const funnel = funnelNames.map((name, i) => {
+      const value = funnelValues[i];
+      const prev = i === 0 ? null : funnelValues[i - 1];
+      const rate =
+        prev && prev > 0 ? Math.round((value / prev) * 100) : null;
+      return {
+        name,
+        value,
+        color: FUNNEL_COLORS[i],
+        rate,
+      };
+    });
 
     const leadSources = sources
       .map((r) => ({
@@ -165,8 +201,7 @@ export class DashboardService {
         ordersMonth,
         fulfillingOrders,
         ordersTotal,
-        monthDealWan: wan(monthDeal),
-        yearDealWan: wan(yearDeal),
+        pendingLeads,
       },
       header: {
         pendingLeads,
@@ -180,22 +215,34 @@ export class DashboardService {
       },
       funnel,
       leadSources,
+      queue: {
+        leads: queueLeads.map((r) => ({
+          id: String(r.id),
+          code: String(r.code || ''),
+          title: String(r.contact_name || r.code || '线索'),
+          extra: String(r.city || ''),
+          status: String(r.follow_status || ''),
+          statusLabel:
+            LEAD_STATUS_LABEL[String(r.follow_status)] ||
+            String(r.follow_status || ''),
+          createdAt: r.created_at,
+        })),
+        orders: queueOrders.map((r) => ({
+          id: String(r.id),
+          code: String(r.code || ''),
+          title: String(r.customer_name || r.code || '订单'),
+          extra: String(r.device_summary || ''),
+          status: String(r.status || ''),
+          statusLabel:
+            ORDER_STATUS_LABEL[String(r.status)] || String(r.status || ''),
+          createdAt: r.created_at,
+        })),
+      },
     };
   }
 
   private async count(sql: string, params: any[] = []) {
     const rows = await this.mysqlService.query<RowDataPacket[]>(sql, params);
-    return Number(rows[0]?.total || 0);
-  }
-
-  private async sumDeal(fromDate: string) {
-    const rows = await this.mysqlService.query<RowDataPacket[]>(
-      `SELECT COALESCE(SUM(COALESCE(monthly_rent, 0) * COALESCE(lease_months, 0)), 0) AS total
-       FROM lease_order
-       WHERE status <> 'cancelled'
-         AND created_at >= ?`,
-      [fromDate]
-    );
     return Number(rows[0]?.total || 0);
   }
 }

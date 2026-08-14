@@ -6,7 +6,7 @@
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import zlib from 'node:zlib';
 
 const ROOT = path.resolve(process.env.ADMIN_ROOT || 'D:/aibo/admin');
 const PORT = Number(process.env.GATEWAY_ADMIN_PORT || 8092);
@@ -25,24 +25,54 @@ const MIME = {
   '.zip': 'application/zip',
 };
 
-function proxy(req, res, body) {
+const GZIP_EXTS = new Set(['.html', '.js', '.css', '.json', '.svg', '.xml', '.txt']);
+
+function cacheControl(filePath) {
+  const base = path.basename(filePath);
+  if (base === 'index.html' || base === '_app.config.js') {
+    return 'no-cache';
+  }
+  if (/[-.][\da-f]{8,}\./i.test(base)) {
+    return 'public, max-age=31536000, immutable';
+  }
+  return 'public, max-age=3600';
+}
+
+function proxy(req, res) {
+  // 视频等大文件上传可能超过默认超时，禁用两端空闲超时
+  req.setTimeout(0);
+  res.setTimeout(0);
+
   const opts = {
     hostname: API_HOST,
     port: API_PORT,
     path: req.url,
     method: req.method,
     headers: { ...req.headers, host: `${API_HOST}:${API_PORT}` },
+    timeout: 0,
   };
   const p = http.request(opts, (r) => {
     res.writeHead(r.statusCode || 502, r.headers);
     r.pipe(res);
   });
-  p.on('error', () => {
-    res.writeHead(502);
-    res.end('Bad Gateway');
+  p.setTimeout(0);
+  p.on('timeout', () => {
+    p.destroy(new Error('upstream timeout'));
   });
-  if (body?.length) p.write(body);
-  p.end();
+  p.on('error', () => {
+    if (!res.headersSent) {
+      res.writeHead(502);
+      res.end('Bad Gateway');
+    } else {
+      res.end();
+    }
+  });
+  req.on('aborted', () => p.destroy());
+  req.pipe(p);
+}
+
+function isApiRoute(url = '') {
+  return url.startsWith('/v1/') || url.startsWith('/assets/');
 }
 
 function resolveUnderRoot(rel) {
@@ -69,22 +99,40 @@ function staticFile(req, res) {
       res.writeHead(404);
       return res.end();
     }
-    res.writeHead(200, {
-      'Content-Type': MIME[path.extname(filePath)] || 'application/octet-stream',
-    });
+    const ext = path.extname(filePath);
+    const type = MIME[ext] || 'application/octet-stream';
+    const headers = {
+      'Content-Type': type,
+      'Cache-Control': cacheControl(filePath),
+      Vary: 'Accept-Encoding',
+    };
+    const accept = req.headers['accept-encoding'] || '';
+    if (accept.includes('gzip') && GZIP_EXTS.has(ext) && data.length > 1024) {
+      zlib.gzip(data, (gzipErr, compressed) => {
+        if (gzipErr) {
+          res.writeHead(200, headers);
+          return res.end(data);
+        }
+        res.writeHead(200, {
+          ...headers,
+          'Content-Encoding': 'gzip',
+        });
+        res.end(compressed);
+      });
+      return;
+    }
+    res.writeHead(200, headers);
     res.end(data);
   });
 }
 
 http
   .createServer((req, res) => {
-    const chunks = [];
-    req.on('data', (c) => chunks.push(c));
-    req.on('end', () => {
-      const body = Buffer.concat(chunks);
-      if (req.url.startsWith('/v1/')) proxy(req, res, body);
-      else staticFile(req, res);
-    });
+    if (isApiRoute(req.url)) {
+      proxy(req, res);
+      return;
+    }
+    staticFile(req, res);
   })
   .listen(PORT, () => {
     console.log(`[aibo-gateway-admin] http://0.0.0.0:${PORT}  root=${ROOT}`);

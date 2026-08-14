@@ -3,7 +3,7 @@ import { RowDataPacket } from 'mysql2';
 import { MysqlService } from './mysql.service';
 import { BizError } from '../common/biz-error';
 import { ErrorCode } from '../common/error-codes';
-import { newId } from '../common/crypto';
+import { newId, isMobilePhone } from '../common/crypto';
 
 interface SalesRow extends RowDataPacket {
   id: string;
@@ -65,7 +65,7 @@ export class SalesService {
     const name = (input.name || '').trim();
     const phone = (input.phone || '').trim();
     if (!name) throw new BizError(ErrorCode.VALIDATION, '姓名不能为空');
-    if (!/^1\d{10}$/.test(phone)) {
+    if (!isMobilePhone(phone)) {
       throw new BizError(ErrorCode.VALIDATION, '请填写正确手机号');
     }
     const id = newId('sales');
@@ -110,7 +110,7 @@ export class SalesService {
     }
     if (input.phone != null) {
       const phone = input.phone.trim();
-      if (!/^1\d{10}$/.test(phone)) {
+      if (!isMobilePhone(phone)) {
         throw new BizError(ErrorCode.VALIDATION, '请填写正确手机号');
       }
       fields.push('phone = ?');

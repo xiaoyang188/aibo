@@ -81,7 +81,8 @@ const userDesc = computed(
   () => userStore.userInfo?.username || '运营管理员',
 );
 
-const streamAbort = new AbortController();
+/** 每次 connect 独立 AbortController，disconnect 时必须 abort 以释放长连接 */
+let streamAbort: AbortController | null = null;
 let stopNoticeStream: (() => void) | null = null;
 const toastedNoticeIds = new Set<string>();
 
@@ -135,6 +136,7 @@ function connectStream() {
   disconnectStream();
   if (!accessStore.accessToken) return;
 
+  streamAbort = new AbortController();
   stopNoticeStream = connectAdminNoticeStream({
     apiBase: apiURL,
     token: accessStore.accessToken,
@@ -146,6 +148,8 @@ function connectStream() {
 function disconnectStream() {
   stopNoticeStream?.();
   stopNoticeStream = null;
+  streamAbort?.abort();
+  streamAbort = null;
 }
 
 async function handleLogout() {
@@ -226,6 +230,10 @@ watch(
 function onVisibilityChange() {
   if (document.visibilityState === 'visible' && accessStore.accessToken) {
     connectStream();
+    return;
+  }
+  if (document.visibilityState === 'hidden') {
+    disconnectStream();
   }
 }
 
@@ -239,7 +247,6 @@ onMounted(() => {
 
 onUnmounted(() => {
   disconnectStream();
-  streamAbort.abort();
   document.removeEventListener('visibilitychange', onVisibilityChange);
 });
 </script>

@@ -77,6 +77,7 @@ const [Form, formApi] = useVbenForm({
         rows: 4,
         placeholder: '填写处理说明，例如回复要点、跟进结果',
         class: 'w-full',
+        maxlength: 2000,
       },
       fieldName: 'replyNote',
       formItemClass: 'col-span-2 items-start',

@@ -3,8 +3,9 @@ import { useVbenDrawer } from '@vben/common-ui';
 
 import { message } from 'ant-design-vue';
 
-import { useVbenForm, z } from '#/adapter/form';
+import { useVbenForm } from '#/adapter/form';
 import { createOrder, fetchSales } from '#/api';
+import { optionalMobilePhone, phoneInputProps } from '#/utils/phone';
 
 import { DrawerBody, DrawerHint, DrawerSection } from '../../modules/drawer';
 
@@ -20,25 +21,23 @@ const [Form, formApi] = useVbenForm({
   schema: [
     {
       component: 'Input',
+      componentProps: { maxlength: 128 },
       fieldName: 'customerName',
       label: '客户名称',
       rules: 'required',
     },
     {
       component: 'Input',
+      componentProps: { maxlength: 64 },
       fieldName: 'contactName',
       label: '联系人',
     },
     {
       component: 'Input',
+      componentProps: phoneInputProps,
       fieldName: 'phone',
       label: '联系电话',
-      rules: z
-        .string()
-        .optional()
-        .refine((v) => !v || /^1\d{10}$/.test(v), {
-          message: '请输入正确手机号',
-        }),
+      rules: optionalMobilePhone(),
     },
     {
       component: 'Select',
@@ -54,6 +53,7 @@ const [Form, formApi] = useVbenForm({
       component: 'Input',
       componentProps: {
         placeholder: '如：HP M404dn ×2、复合机 ×1',
+        maxlength: 255,
       },
       fieldName: 'deviceSummary',
       formItemClass: 'col-span-2',

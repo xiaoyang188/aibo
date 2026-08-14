@@ -3,7 +3,7 @@ import { RowDataPacket } from 'mysql2';
 import { MysqlService } from './mysql.service';
 import { BizError } from '../common/biz-error';
 import { ErrorCode } from '../common/error-codes';
-import { newId } from '../common/crypto';
+import { decryptPhone, newId } from '../common/crypto';
 
 const CATEGORY_LABEL: Record<string, string> = {
   platform: '平台公告',
@@ -16,8 +16,9 @@ export class MpMessageService {
   @Inject()
   mysqlService: MysqlService;
 
+  /** 小程序「我的订单」同源，并兼容未记 mp_user_id、仅留了手机号的签约单 */
   private async userHasOrders(userId: string): Promise<boolean> {
-    const rows = await this.mysqlService.query<RowDataPacket[]>(
+    const viaLead = await this.mysqlService.query<RowDataPacket[]>(
       `SELECT o.id
        FROM lease_order o
        INNER JOIN lead_intent l ON l.id = o.lead_id
@@ -25,7 +26,32 @@ export class MpMessageService {
        LIMIT 1`,
       [userId]
     );
-    return rows.length > 0;
+    if (viaLead.length) return true;
+
+    const users = await this.mysqlService.query<RowDataPacket[]>(
+      `SELECT phone_cipher FROM mp_user WHERE id = ? LIMIT 1`,
+      [userId]
+    );
+    const cipher = String(users[0]?.phone_cipher || '');
+    if (!cipher) return false;
+    let phone = '';
+    try {
+      phone = decryptPhone(cipher).trim();
+    } catch {
+      return false;
+    }
+    if (!phone) return false;
+
+    const viaPhone = await this.mysqlService.query<RowDataPacket[]>(
+      `SELECT o.id
+       FROM lease_order o
+       LEFT JOIN lead_intent l ON l.id = o.lead_id
+       LEFT JOIN customer c ON c.id = o.customer_id
+       WHERE l.phone = ? OR c.phone = ?
+       LIMIT 1`,
+      [phone, phone]
+    );
+    return viaPhone.length > 0;
   }
 
   /** 用户可见的广播 + 本人定向消息 */

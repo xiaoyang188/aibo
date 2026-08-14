@@ -38,6 +38,16 @@ export class RegionService {
     return { cities, regions };
   }
 
+  /** 覆盖某城市的已启用区域名称（用于设备按城市筛选） */
+  async findRegionNamesCoveringCity(city: string) {
+    const name = String(city || '').trim();
+    if (!name) return [];
+    const rows = await this.list({ status: 1 });
+    return rows
+      .filter((r) => (r.cities || []).some((c) => String(c).trim() === name))
+      .map((r) => r.name);
+  }
+
   async list(query: { status?: number; keyword?: string }) {
     const where: string[] = [];
     const params: any[] = [];

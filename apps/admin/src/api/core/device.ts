@@ -21,6 +21,21 @@ export interface DeviceSpec {
   value: string;
 }
 
+export interface DeviceGalleryItem {
+  type: 'image' | 'video';
+  key?: string | null;
+  url: string;
+  posterKey?: string | null;
+  posterUrl?: string | null;
+}
+
+export interface DeviceVideo {
+  key?: string | null;
+  url: string;
+  posterKey?: string | null;
+  posterUrl?: string | null;
+}
+
 export interface DeviceItem {
   id: string;
   name: string;
@@ -31,6 +46,8 @@ export interface DeviceItem {
   regions: string[];
   coverKey?: string | null;
   coverUrl?: string | null;
+  gallery?: DeviceGalleryItem[];
+  video?: DeviceVideo | null;
   detailHtml?: string | null;
   specs?: DeviceSpec[];
   createdAt?: string;
@@ -52,6 +69,8 @@ export interface DevicePayload {
   regions?: string[];
   coverKey?: string | null;
   coverUrl?: string | null;
+  gallery?: DeviceGalleryItem[];
+  video?: DeviceVideo | null;
   detailHtml?: string | null;
   specs?: DeviceSpec[];
 }

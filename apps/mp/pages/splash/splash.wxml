@@ -1,0 +1,16 @@
+<view class="splash" bindtap="onSkip">
+  <image
+    class="splash-image"
+    src="{{imageUrl}}"
+    mode="aspectFill"
+    show-menu-by-longpress="{{false}}"
+  />
+  <view
+    class="splash-skip"
+    wx:if="{{remainMs > 0}}"
+    style="top: {{skipTop}}px; right: {{skipRight}}px;"
+    catchtap="onSkip"
+  >
+    <text class="splash-skip-text">{{remainSec}} 跳过</text>
+  </view>
+</view>

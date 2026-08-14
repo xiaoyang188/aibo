@@ -23,6 +23,7 @@ defineProps<{ triggerClass?: string }>();
               triggerClass,
             )
           "
+          @click.stop
         />
       </slot>
     </template>

@@ -70,7 +70,7 @@ function resolveRememberedPhone() {
   ];
   for (const value of candidates) {
     const phone = String(value || '').trim();
-    if (/^1\d{10}$/.test(phone)) {
+    if (/^1[3-9]\d{9}$/.test(phone)) {
       return phone;
     }
   }
@@ -88,7 +88,7 @@ async function handleSubmit() {
   const values = await formApi.getValues();
   if (valid) {
     const account = String(values?.phone || values?.username || '').trim();
-    if (rememberMe.value && /^1\d{10}$/.test(account)) {
+    if (rememberMe.value && /^1[3-9]\d{9}$/.test(account)) {
       localStorage.setItem(REMEMBER_ME_KEY, account);
     } else {
       localStorage.removeItem(REMEMBER_ME_KEY);

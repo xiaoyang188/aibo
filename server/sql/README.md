@@ -74,6 +74,9 @@ node scripts/check-sql-tables.mjs
 | `028_mp_user_profile.sql` | **小程序用户资料**（头像 / 性别 / 生日） | `ALTER` 可能已存在 |
 | `029_monthly_volume_options.sql` | **月打印量选项**默认种子 | `INSERT` 幂等 |
 | `030_mp_user_lead.sql` | **小程序留资按账号关联**（`mp_user_id`） | `ALTER` 可能已存在 |
+| `031_inbox_message_order_target.sql` | 站内信订单定向字段 | `ALTER` 可能已存在 |
+| `032_device_gallery.sql` | **设备头图轮播**（`gallery_json` 图片+视频） | `ALTER` 可能已存在 |
+| `033_feedback_user_id.sql` | **意见反馈关联小程序用户**（`user_id`） | `ALTER` 可能已存在 |
 
 ## 上线必查（漏了会直接 500）
 

@@ -1,0 +1,20 @@
+<view class="rich-content" wx:if="{{hasContent}}">
+  <block wx:for="{{segments}}" wx:key="id">
+    <rich-text
+      wx:if="{{item.type === 'rich'}}"
+      class="rich-content__text"
+      nodes="{{item.content}}"
+    />
+    <video
+      wx:elif="{{item.type === 'video'}}"
+      id="{{item.id}}"
+      class="rich-content__video"
+      src="{{item.url}}"
+      poster="{{item.poster}}"
+      controls
+      show-center-play-btn
+      object-fit="contain"
+      preload="none"
+    />
+  </block>
+</view>

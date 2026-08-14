@@ -63,15 +63,16 @@ async function handleConfirmDelete() {
 .grid-row-actions {
   display: inline-flex;
   align-items: center;
-  gap: 2px;
-  margin: -2px 0;
+  gap: 4px;
+  margin: 0;
+  padding: 2px 0;
 }
 
 .grid-row-actions :deep(.action-btn) {
-  height: 24px;
-  padding: 0 8px;
+  height: 28px;
+  padding: 0 10px;
   font-size: 13px;
-  line-height: 22px;
+  line-height: 26px;
   border-radius: 4px;
   transition:
     background-color 0.15s ease,

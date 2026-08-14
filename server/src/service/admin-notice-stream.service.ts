@@ -26,7 +26,14 @@ interface SseClient {
 export class AdminNoticeStreamService {
   private clients = new Map<string, SseClient>();
 
+  /** 单进程 SSE 连接上限，防止前端泄漏拖垮 API */
+  private static MAX_CLIENTS = 64;
+
   register(stream: PassThrough): string {
+    if (this.clients.size >= AdminNoticeStreamService.MAX_CLIENTS) {
+      const oldest = this.clients.keys().next().value;
+      if (oldest) this.unregister(oldest);
+    }
     const id = randomBytes(8).toString('hex');
     const heartbeat = setInterval(() => {
       this.safeWrite(stream, ': ping\n\n');

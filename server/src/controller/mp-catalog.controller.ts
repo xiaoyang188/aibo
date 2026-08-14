@@ -52,12 +52,14 @@ export class MpCatalogController {
     @Query('city') city?: string,
     @Query('page') page?: string,
     @Query('pageSize') pageSize?: string,
-    @Query('sort') sort?: string
+    @Query('sort') sort?: string,
+    @Query('ids') ids?: string
   ) {
     const data = await this.deviceService.list({
       categoryId,
       keyword,
       city,
+      ids,
       status: 1,
       page: page ? Number(page) : 1,
       pageSize: pageSize ? Number(pageSize) : 10,
@@ -91,6 +93,15 @@ export class MpCatalogController {
       status: number;
       regions: string[];
       coverUrl?: string | null;
+      gallery?: Array<{
+        type: string;
+        url: string;
+        posterUrl?: string | null;
+      }>;
+      video?: {
+        url: string;
+        posterUrl?: string | null;
+      } | null;
       detailHtml?: string | null;
       specs?: { label: string; value: string }[];
     },
@@ -106,6 +117,21 @@ export class MpCatalogController {
       coverUrl: d.coverUrl || '',
       ...(withDetail
         ? {
+            video: d.video?.url
+              ? {
+                  url: d.video.url,
+                  posterUrl: d.video.posterUrl || '',
+                }
+              : null,
+            gallery: Array.isArray(d.gallery)
+              ? d.gallery
+                  .filter((item) => item.type !== 'video')
+                  .map((item) => ({
+                    type: 'image',
+                    url: item.url || '',
+                    posterUrl: item.posterUrl || '',
+                  }))
+              : [],
             detailHtml: d.detailHtml || '',
             specs: Array.isArray(d.specs) ? d.specs : [],
           }

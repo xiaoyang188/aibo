@@ -19,7 +19,7 @@ class SalesCreateDTO {
   @Rule(RuleType.string().required().max(64))
   name: string;
 
-  @Rule(RuleType.string().required().max(32))
+  @Rule(RuleType.string().required().max(11).pattern(/^1[3-9]\d{9}$/))
   phone: string;
 
   @Rule(RuleType.array().items(RuleType.string()).optional())
@@ -33,7 +33,7 @@ class SalesUpdateDTO {
   @Rule(RuleType.string().optional().max(64))
   name?: string;
 
-  @Rule(RuleType.string().optional().max(32))
+  @Rule(RuleType.string().optional().allow('', null).max(11))
   phone?: string;
 
   @Rule(RuleType.array().items(RuleType.string()).optional())

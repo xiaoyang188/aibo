@@ -41,6 +41,7 @@ export function useFormSchema(): VbenFormSchema[] {
       component: 'Input',
       componentProps: {
         placeholder: '如 复合机',
+        maxlength: 64,
       },
       fieldName: 'name',
       label: '分类名称',

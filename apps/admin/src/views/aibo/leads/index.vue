@@ -5,6 +5,8 @@ import type { LeadItem } from '#/api';
 import { Page, useVbenDrawer } from '@vben/common-ui';
 
 import { Button, Tag, message } from 'ant-design-vue';
+import { nextTick, onMounted } from 'vue';
+import { useRoute } from 'vue-router';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { fetchLeads, exportLeadsCsv } from '#/api';
@@ -14,6 +16,8 @@ import CreateDrawer from './modules/create-drawer.vue';
 import FollowDrawer from './modules/follow-drawer.vue';
 
 defineOptions({ name: 'LeadsPage' });
+
+const route = useRoute();
 
 const [FollowPanel, followDrawerApi] = useVbenDrawer({
   connectedComponent: FollowDrawer,
@@ -101,6 +105,14 @@ const [Grid, gridApi] = useVbenVxeGrid({
       zoom: true,
     },
   } as VxeTableGridOptions<LeadItem>,
+});
+
+onMounted(async () => {
+  const followStatus = String(route.query.followStatus || '').trim();
+  if (!followStatus) return;
+  await nextTick();
+  await gridApi.formApi?.setValues({ followStatus });
+  await gridApi.query();
 });
 </script>
 

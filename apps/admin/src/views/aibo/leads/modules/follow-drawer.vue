@@ -40,6 +40,7 @@ import {
   type DrawerMetaItem,
 } from '../../modules/drawer';
 import ContractFilePreview from '../../modules/contract-file-preview.vue';
+import { UPLOAD_SIZE, uploadHelp } from '../../modules/upload-size-hint';
 
 const emit = defineEmits<{ success: [] }>();
 const router = useRouter();
@@ -277,9 +278,13 @@ const [Drawer, drawerApi] = useVbenDrawer({
 });
 
 async function onContractUpload(file: File) {
-  const res = await uploadAdminFile(file, 'contract');
-  contractFile.value = { url: res.url, key: res.key, name: file.name };
-  message.success('合同已上传');
+  try {
+    const res = await uploadAdminFile(file, 'contract');
+    contractFile.value = { url: res.url, key: res.key, name: file.name };
+    message.success('合同已上传');
+  } catch (err: any) {
+    message.error(err?.message || '合同上传失败，请重试');
+  }
 }
 
 function beforeContractUpload(file: File) {
@@ -454,6 +459,7 @@ function goOrders() {
         <DrawerSection title="② 上传合同（签约转化）">
           <DrawerHint class="mb-3 !text-xs">
             填写合同信息并上传附件后，点击底部「上传合同并转入订单」完成转化。
+            {{ uploadHelp('支持 PDF / 图片', UPLOAD_SIZE.DOCUMENT_IMAGE) }}
           </DrawerHint>
           <ContractForm />
           <div class="mt-3">

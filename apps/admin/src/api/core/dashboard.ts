@@ -7,8 +7,7 @@ export interface DashboardOverview {
   ordersMonth: number;
   fulfillingOrders: number;
   ordersTotal: number;
-  monthDealWan: number;
-  yearDealWan: number;
+  pendingLeads: number;
 }
 
 export interface DashboardHeader {
@@ -27,11 +26,22 @@ export interface DashboardFunnelItem {
   name: string;
   value: number;
   color: string;
+  rate?: number | null;
 }
 
 export interface DashboardLeadSourceItem {
   name: string;
   value: number;
+}
+
+export interface DashboardQueueItem {
+  id: string;
+  code: string;
+  title: string;
+  extra: string;
+  status: string;
+  statusLabel: string;
+  createdAt?: string | Date;
 }
 
 export interface DashboardSummary {
@@ -40,6 +50,10 @@ export interface DashboardSummary {
   trend: DashboardTrend;
   funnel: DashboardFunnelItem[];
   leadSources: DashboardLeadSourceItem[];
+  queue: {
+    leads: DashboardQueueItem[];
+    orders: DashboardQueueItem[];
+  };
 }
 
 export async function fetchDashboardSummary() {

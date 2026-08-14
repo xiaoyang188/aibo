@@ -12,6 +12,8 @@ import {
   uploadAdminFile,
 } from '#/api';
 
+import { UPLOAD_SIZE, uploadHelp } from '../modules/upload-size-hint';
+
 defineOptions({ name: 'SiteConfigPage' });
 
 const DEFAULT_STATS = [
@@ -30,29 +32,34 @@ const contactSchema = [
     component: 'Input',
     fieldName: 'bizHotline',
     label: '全国服务热线',
+    componentProps: { maxlength: 32 },
     rules: 'required',
   },
   {
     component: 'Input',
     fieldName: 'supportHotline',
     label: '售后服务热线',
+    componentProps: { maxlength: 32 },
     rules: 'required',
   },
   {
     component: 'Input',
     fieldName: 'serviceHours',
     label: '工作时间',
+    componentProps: { maxlength: 64 },
     rules: 'required',
   },
   {
     component: 'Input',
     fieldName: 'welcomeText',
     label: '官网欢迎语',
+    componentProps: { maxlength: 128 },
   },
   {
     component: 'Input',
     fieldName: 'qrcodeHint',
     label: '二维码说明',
+    componentProps: { maxlength: 64 },
   },
 ];
 
@@ -113,12 +120,16 @@ async function load() {
 }
 
 async function onUpload(file: File) {
-  const res = await uploadAdminFile(file, 'site');
-  qrcodeUrl.value = res.url;
-  qrcodeKey.value = res.key;
-  await formApi.setFieldValue('qrcodeUrl', res.url);
-  await formApi.setFieldValue('qrcodeKey', res.key);
-  message.success('二维码已上传');
+  try {
+    const res = await uploadAdminFile(file, 'site');
+    qrcodeUrl.value = res.url;
+    qrcodeKey.value = res.key;
+    await formApi.setFieldValue('qrcodeUrl', res.url);
+    await formApi.setFieldValue('qrcodeKey', res.key);
+    message.success('二维码已上传');
+  } catch (err: any) {
+    message.error(err?.message || '二维码上传失败，请重试');
+  }
   return false;
 }
 
@@ -177,7 +188,7 @@ onMounted(load);
       <div class="mt-6 max-w-3xl">
         <div class="mb-1 text-sm font-medium">微信客服二维码</div>
         <p class="text-muted-foreground mb-3 text-xs">
-          上传后保存，官网页脚将展示该二维码及「二维码说明」文案。仅保留一张，重新上传即替换。
+          {{ uploadHelp('上传后保存，官网页脚展示该二维码', UPLOAD_SIZE.SITE_QRCODE, '正方形，仅保留一张，重新上传即替换') }}
         </p>
 
         <!-- 未上传：显示拖拽上传区 -->
@@ -189,7 +200,7 @@ onMounted(load);
           class="qrcode-uploader"
         >
           <p class="ant-upload-text">点击或拖拽上传二维码图片</p>
-          <p class="ant-upload-hint">支持 PNG / JPG，建议正方形</p>
+          <p class="ant-upload-hint">支持 PNG / JPG，{{ uploadHelp('正方形', UPLOAD_SIZE.SITE_QRCODE) }}</p>
         </Upload.Dragger>
 
         <!-- 已上传：显示预览 + 替换按钮 -->

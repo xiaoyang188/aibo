@@ -38,6 +38,7 @@ const [Form, formApi] = useVbenForm({
   schema: [
     {
       component: 'Input',
+      componentProps: { maxlength: 64 },
       fieldName: 'name',
       label: '分类名称',
       rules: 'required',

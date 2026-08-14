@@ -13,6 +13,7 @@ import { Rule, RuleType } from '@midwayjs/validate';
 import { ok } from '../common/api-response';
 import { AuthMiddleware } from '../middleware/auth.middleware';
 import { OrderService, OrderStatus } from '../service/order.service';
+import { FieldLimit } from '../common/field-limits';
 
 class OrderStatusDTO {
   @Rule(RuleType.string().valid('done', 'cancelled').required())
@@ -48,7 +49,7 @@ class OrderCreateDTO {
   @Rule(RuleType.string().optional().allow('', null).max(64))
   contactName?: string | null;
 
-  @Rule(RuleType.string().optional().allow('', null).max(32))
+  @Rule(RuleType.string().optional().allow('', null).max(FieldLimit.phone))
   phone?: string | null;
 
   @Rule(RuleType.string().optional().allow('', null).max(64))

@@ -18,36 +18,39 @@ const { renderEcharts } = useEcharts(chartRef);
 function render(items?: DashboardLeadSourceItem[] | null) {
   const sources = items?.length ? items : [{ name: '暂无数据', value: 0 }];
   renderEcharts({
-    legend: {
-      bottom: '2%',
-      left: 'center',
+    grid: {
+      bottom: 0,
+      containLabel: true,
+      left: 8,
+      right: 24,
+      top: 8,
     },
     series: [
       {
-        avoidLabelOverlap: false,
-        color: ['#5ab1ef', '#b6a2de', '#67e0e3', '#2ec7c9', '#ffb980'],
-        data: sources,
-        emphasis: {
-          label: {
-            fontSize: 12,
-            fontWeight: 'bold',
-            show: true,
-          },
-        },
-        itemStyle: {
-          borderRadius: 8,
-          borderWidth: 2,
-        },
+        barWidth: 16,
+        data: sources.map((item) => item.value),
+        itemStyle: { color: '#c45a12' },
         label: {
-          show: false,
+          formatter: '{c}',
+          position: 'right',
+          show: true,
         },
-        name: '留资来源',
-        radius: ['42%', '68%'],
-        type: 'pie',
+        name: '数量',
+        type: 'bar',
       },
     ],
     tooltip: {
-      trigger: 'item',
+      trigger: 'axis',
+      axisPointer: { type: 'shadow' },
+    },
+    xAxis: {
+      show: false,
+      type: 'value',
+    },
+    yAxis: {
+      data: sources.map((item) => item.name),
+      inverse: true,
+      type: 'category',
     },
   });
 }

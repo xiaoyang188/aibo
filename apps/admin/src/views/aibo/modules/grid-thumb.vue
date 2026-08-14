@@ -12,10 +12,23 @@ defineProps<{
   <Image
     v-if="src"
     :src="src"
-    :width="width ?? 56"
-    :height="height ?? 36"
-    class="rounded object-cover"
+    :width="width ?? 48"
+    :height="height ?? 48"
+    class="grid-thumb rounded object-cover"
     :preview="{ src }"
   />
-  <span v-else class="text-muted-foreground">—</span>
+  <span v-else class="grid-thumb grid-thumb--empty text-muted-foreground">—</span>
 </template>
+
+<style scoped>
+.grid-thumb {
+  display: block;
+  vertical-align: middle;
+}
+
+.grid-thumb--empty {
+  display: inline-block;
+  min-width: 48px;
+  text-align: center;
+}
+</style>

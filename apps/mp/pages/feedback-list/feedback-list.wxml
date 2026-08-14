@@ -1,0 +1,47 @@
+<navbar title="反馈记录" show-back="{{true}}" />
+
+<view class="page feedback-list" wx:if="{{loggedIn}}">
+  <view class="toolbar">
+    <text class="hint">后台处理后，这里会显示处理说明。</text>
+    <text class="new-link" bindtap="goSubmit">写反馈</text>
+  </view>
+
+  <view class="list" wx:if="{{list.length}}">
+    <view class="card" wx:for="{{list}}" wx:key="id">
+      <view class="card-head">
+        <text class="type">{{ item.typeLabel }}</text>
+        <text class="status status--{{item.status}}">{{ item.statusLabel }}</text>
+      </view>
+      <text class="content">{{ item.content }}</text>
+      <text class="time">{{ item.createdAtText }}</text>
+      <view class="reply" wx:if="{{item.status === 'done'}}">
+        <text class="reply-label">处理结果</text>
+        <text class="reply-text">{{ item.replyNote || '已处理，暂无文字说明' }}</text>
+      </view>
+      <text class="pending-note" wx:elif="{{item.status === 'pending'}}">预计 1–3 个工作日内处理</text>
+    </view>
+  </view>
+
+  <view wx:elif="{{loading}}" class="page-loading">
+    <view class="page-loading-spinner" />
+    <text class="page-loading-text">加载中…</text>
+  </view>
+  <view wx:elif="{{empty}}" class="state-empty">
+    <image class="state-empty-img" src="/assets/icons/quexingtu.png" mode="aspectFit" />
+    <text class="state-empty-text">暂无反馈记录</text>
+    <button class="btn btn-primary empty-btn" bindtap="goSubmit">去写反馈</button>
+  </view>
+
+  <view wx:if="{{loadingMore}}" class="page-loading page-loading--more">
+    <view class="page-loading-spinner" />
+    <text class="page-loading-text">加载更多…</text>
+  </view>
+  <view wx:elif="{{list.length && !hasMore}}" class="state-more">没有更多了</view>
+</view>
+
+<view class="page feedback-guest" wx:else>
+  <image class="guest-illust" src="/assets/icons/quexingtu.png" mode="aspectFit" />
+  <text class="guest-title">登录后查看处理结果</text>
+  <text class="guest-desc">反馈会记在当前账号下，登录即可查看进度与回复。</text>
+  <button class="btn btn-primary guest-btn" bindtap="goLogin">去登录</button>
+</view>

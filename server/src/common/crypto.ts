@@ -8,6 +8,8 @@ import {
   timingSafeEqual,
 } from 'crypto';
 
+import { MOBILE_PHONE_PATTERN } from './field-limits';
+
 function aesKey(): Buffer {
   const raw = process.env.AES_KEY || '';
   const buf = Buffer.from(raw, 'utf8');
@@ -78,5 +80,5 @@ export function randomDigits(length: number): string {
 }
 
 export function isMobilePhone(phone: string): boolean {
-  return /^1\d{10}$/.test(phone);
+  return MOBILE_PHONE_PATTERN.test(String(phone || '').trim());
 }

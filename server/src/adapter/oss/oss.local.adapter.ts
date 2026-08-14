@@ -1,6 +1,6 @@
 import { createHmac, randomUUID } from 'crypto';
-import { mkdir, writeFile, readFile, access } from 'fs/promises';
-import { constants as fsConstants } from 'fs';
+import { mkdir, writeFile, readFile, access, stat } from 'fs/promises';
+import { createReadStream, constants as fsConstants } from 'fs';
 import { dirname, join, resolve } from 'path';
 import { Provide, Scope, ScopeEnum, Config } from '@midwayjs/core';
 import { OssPort, OssUploadOptions, OssUploadResult } from './oss.port';
@@ -77,6 +77,21 @@ export class OssLocalAdapter implements OssPort {
       throw new BizError(ErrorCode.NOT_FOUND, '文件不存在');
     }
     return readFile(full);
+  }
+
+  async openReadStream(key: string) {
+    this.assertSafeKey(key);
+    const full = join(this.rootDir(), key);
+    try {
+      await access(full, fsConstants.R_OK);
+    } catch {
+      throw new BizError(ErrorCode.NOT_FOUND, '文件不存在');
+    }
+    const info = await stat(full);
+    return {
+      stream: createReadStream(full),
+      size: info.size,
+    };
   }
 
   verifySign(key: string, exp: string, sign: string): void {

@@ -95,6 +95,7 @@ export function useAssignSalesFormSchema(): VbenFormSchema[] {
       componentProps: {
         placeholder: '可选：首次沟通纪要、下次联系时间等',
         rows: 3,
+        maxlength: 2000,
       },
       fieldName: 'followNote',
       label: '跟进备注',
@@ -141,6 +142,7 @@ export function useFollowingFormSchema(): VbenFormSchema[] {
       componentProps: {
         placeholder: '跟进纪要、下次联系时间等',
         rows: 4,
+        maxlength: 2000,
       },
       fieldName: 'followNote',
       formItemClass: 'col-span-2',
@@ -187,6 +189,7 @@ export function useFollowFormSchema(readOnly = false): VbenFormSchema[] {
         disabled: readOnly,
         placeholder: '跟进纪要、下次联系时间等',
         rows: 4,
+        maxlength: 2000,
       },
       fieldName: 'followNote',
       formItemClass: 'col-span-2',

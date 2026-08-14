@@ -1,0 +1,115 @@
+const { request } = require('../../utils/api');
+const { getAccessToken } = require('../../utils/auth');
+const { waitMinLoading } = require('../../utils/loading');
+const { formatTime } = require('../../utils/time');
+const { shareAppMessage, shareTimeline } = require('../../utils/share');
+
+const PAGE_SIZE = 20;
+
+Page({
+  data: {
+    loggedIn: false,
+    list: [],
+    page: 1,
+    total: 0,
+    loading: false,
+    loadingMore: false,
+    hasMore: true,
+    empty: false,
+  },
+
+  onShow() {
+    this.bootstrap();
+  },
+
+  onPullDownRefresh() {
+    this.reload()
+      .catch(() => {})
+      .finally(() => wx.stopPullDownRefresh());
+  },
+
+  onReachBottom() {
+    if (!this.data.loggedIn || !this.data.hasMore || this.data.loading || this.data.loadingMore) {
+      return;
+    }
+    this.loadList({ append: true });
+  },
+
+  bootstrap() {
+    const loggedIn = !!getAccessToken();
+    if (!loggedIn) {
+      this.setData({
+        loggedIn: false,
+        list: [],
+        empty: true,
+        hasMore: false,
+        loading: false,
+      });
+      return;
+    }
+    this.setData({ loggedIn: true, loading: true, empty: false });
+    this.reload();
+  },
+
+  reload() {
+    this.setData({ page: 1, list: [], hasMore: true, empty: false, loading: true });
+    return this.loadList({ append: false });
+  },
+
+  loadList({ append }) {
+    const page = append ? this.data.page + 1 : 1;
+    const loadingKey = append ? 'loadingMore' : 'loading';
+    const startedAt = Date.now();
+    this.setData({ [loadingKey]: true });
+
+    return request({
+      path: `/v1/mp/feedback?page=${page}&pageSize=${PAGE_SIZE}`,
+      auth: true,
+    })
+      .then((data) => {
+        const raw = (data && data.list) || [];
+        const mapped = raw.map((item) => ({
+          ...item,
+          createdAtText: formatTime(item.createdAt),
+        }));
+        const list = append ? this.data.list.concat(mapped) : mapped;
+        const total = Number((data && data.total) || 0);
+        return waitMinLoading(startedAt, append ? 280 : undefined).then(() => {
+          this.setData({
+            list,
+            page,
+            total,
+            hasMore: list.length < total,
+            empty: list.length === 0,
+            [loadingKey]: false,
+          });
+        });
+      })
+      .catch((e) =>
+        waitMinLoading(startedAt, append ? 280 : undefined).then(() => {
+          this.setData({ [loadingKey]: false });
+          if (!append) this.setData({ empty: true, list: [] });
+          wx.showToast({ title: (e && e.message) || '加载失败', icon: 'none' });
+        })
+      );
+  },
+
+  goSubmit() {
+    wx.navigateTo({ url: '/pages/feedback/feedback' });
+  },
+
+  goLogin() {
+    getApp().globalData.loginRedirect = '/pages/feedback-list/feedback-list';
+    wx.navigateTo({ url: '/pages/login/login' });
+  },
+
+  onShareAppMessage() {
+    return shareAppMessage({
+      title: '矮萝卜 · 企业 IT 设备租赁',
+      path: '/pages/index/index',
+    });
+  },
+  onShareTimeline() {
+    return shareTimeline({ title: '矮萝卜 · 企业 IT 设备租赁' });
+  },
+});

@@ -3,8 +3,9 @@ import { useVbenDrawer } from '@vben/common-ui';
 
 import { message } from 'ant-design-vue';
 
-import { useVbenForm, z } from '#/adapter/form';
+import { useVbenForm } from '#/adapter/form';
 import { createLead, fetchMonthlyVolumeOptions, fetchSales } from '#/api';
+import { phoneInputProps, requiredMobilePhone } from '#/utils/phone';
 
 import { LEAD_SOURCE_OPTIONS } from '../data';
 import { DrawerBody, DrawerHint } from '../../modules/drawer';
@@ -32,15 +33,17 @@ const [Form, formApi] = useVbenForm({
     },
     {
       component: 'Input',
+      componentProps: { maxlength: 64 },
       fieldName: 'contactName',
       label: '联系人',
       rules: 'required',
     },
     {
       component: 'Input',
+      componentProps: phoneInputProps,
       fieldName: 'phone',
       label: '手机号',
-      rules: z.string().regex(/^1\d{10}$/, { message: '请输入正确手机号' }),
+      rules: requiredMobilePhone(),
     },
     {
       component: 'Select',
@@ -90,6 +93,7 @@ const [Form, formApi] = useVbenForm({
       componentProps: {
         placeholder: '行业、设备意向、备注等',
         rows: 4,
+        maxlength: 2000,
       },
       fieldName: 'industryNeed',
       label: '需求说明',

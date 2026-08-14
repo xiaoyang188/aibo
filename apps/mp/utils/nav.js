@@ -14,6 +14,7 @@ function computeNavMetrics() {
     navTotalHeight,
     menuHeight,
     menuTop,
+    menuRightGap,
     /** 右侧为胶囊预留宽度（含边距） */
     capsulePadRight: Math.max(menuRightGap, 10) + (menu.width || 87) + 8,
   };

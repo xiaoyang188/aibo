@@ -1,6 +1,7 @@
 const { request } = require('../../utils/api');
 const { getAccessToken } = require('../../utils/auth');
 const cart = require('../../utils/cart');
+const { isValidMobilePhone } = require('../../utils/phone');
 
 const { shareAppMessage, shareTimeline } = require('../../utils/share');
 
@@ -57,16 +58,18 @@ Page({
   },
 
   onCompany(e) {
-    this.setData({ companyName: e.detail.value });
+    this.setData({ companyName: String(e.detail.value || '').slice(0, 128) });
   },
   onContact(e) {
-    this.setData({ contactName: e.detail.value });
+    this.setData({ contactName: String(e.detail.value || '').slice(0, 64) });
   },
   onPhone(e) {
-    this.setData({ phone: e.detail.value });
+    const raw = String(e.detail.value || '');
+    const phone = raw.replace(/\D/g, '').slice(0, 11);
+    this.setData({ phone });
   },
   onCity(e) {
-    this.setData({ city: e.detail.value });
+    this.setData({ city: String(e.detail.value || '').slice(0, 64) });
   },
 
   onVolume(e) {
@@ -76,10 +79,10 @@ Page({
   },
 
   onSubmit() {
-    const companyName = (this.data.companyName || '').trim();
-    const contactName = (this.data.contactName || '').trim();
+    const companyName = (this.data.companyName || '').trim().slice(0, 128);
+    const contactName = (this.data.contactName || '').trim().slice(0, 64);
     const phone = (this.data.phone || '').trim();
-    const city = (this.data.city || '').trim() || '深圳';
+    const city = ((this.data.city || '').trim() || '深圳').slice(0, 64);
     const monthlyVolume = (this.data.monthlyVolume || '').trim();
 
     if (!companyName) {
@@ -90,8 +93,8 @@ Page({
       wx.showToast({ title: '请填写联系人', icon: 'none' });
       return;
     }
-    if (!/^1\d{10}$/.test(phone)) {
-      wx.showToast({ title: '请填写正确手机号', icon: 'none' });
+    if (!isValidMobilePhone(phone)) {
+      wx.showToast({ title: '请填写正确的11位手机号', icon: 'none' });
       return;
     }
     if (!monthlyVolume) {

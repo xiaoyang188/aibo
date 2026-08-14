@@ -3,6 +3,7 @@ import { Provide, Scope, ScopeEnum, Inject } from '@midwayjs/core';
 import { WechatAuthPort } from './wechat.port';
 import { RedisService } from '../../service/redis.service';
 import { RedisKey } from '../../common/redis-keys';
+import { isMobilePhone } from '../../common/crypto';
 import { BizError } from '../../common/biz-error';
 import { ErrorCode } from '../../common/error-codes';
 
@@ -88,7 +89,7 @@ export class WechatOfficialAdapter implements WechatAuthPort {
       ]).toString('utf8');
       const data = JSON.parse(decoded) as WxJson;
       const phone = String(data.purePhoneNumber || data.phoneNumber || '').trim();
-      if (!/^1\d{10}$/.test(phone)) {
+      if (!isMobilePhone(phone)) {
         throw new BizError(ErrorCode.VALIDATION, '微信返回手机号无效');
       }
       return { phone };
@@ -119,7 +120,7 @@ export class WechatOfficialAdapter implements WechatAuthPort {
     }
     const info = body.phone_info || {};
     const phone = String(info.purePhoneNumber || info.phoneNumber || '').trim();
-    if (!/^1\d{10}$/.test(phone)) {
+    if (!isMobilePhone(phone)) {
       throw new BizError(ErrorCode.VALIDATION, '微信返回手机号无效');
     }
     return { phone };

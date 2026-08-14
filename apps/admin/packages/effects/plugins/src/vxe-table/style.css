@@ -49,9 +49,33 @@
   --vxe-ui-font-primary-lighten-color: hsl(var(--primary) / 60%);
   --vxe-ui-font-primary-darken-color: hsl(var(--primary));
 
+  /* 列表间距：默认 small 偏紧，统一放宽行高与单元格 padding */
+  --vxe-ui-table-row-height-small: 48px;
+  --vxe-ui-table-row-height-medium: 52px;
+  --vxe-ui-table-row-height-default: 54px;
+  --vxe-ui-table-cell-padding-small: 10px;
+  --vxe-ui-table-cell-padding-medium: 11px;
+  --vxe-ui-table-cell-padding-default: 12px;
+  --vxe-ui-table-row-line-height: 22px;
+
   height: auto !important;
 
   /* --vxe-ui-table-fixed-scrolling-box-shadow-color: rgb(0 0 0 / 80%); */
+}
+
+.vxe-table--render-default .vxe-header--column .vxe-cell {
+  font-weight: 600;
+}
+
+.vxe-grid .vxe-header--column .vxe-cell,
+.vxe-grid .vxe-body--column .vxe-cell {
+  line-height: var(--vxe-ui-table-row-line-height);
+}
+
+.vxe-grid .vxe-body--column.col--seq .vxe-cell,
+.vxe-grid .vxe-header--column.col--seq .vxe-cell {
+  padding-left: 8px;
+  padding-right: 8px;
 }
 
 .vxe-pager {
@@ -107,7 +131,7 @@
 .vxe-buttons--wrapper:not(:empty),
 .vxe-tools--operate:not(:empty),
 .vxe-tools--wrapper:not(:empty) {
-  padding: 0.6em 0;
+  padding: 0.75em 0;
 }
 
 .vxe-tools--operate:not(:has(button)) {

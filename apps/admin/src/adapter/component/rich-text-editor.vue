@@ -18,6 +18,9 @@ import {
 import { message } from 'ant-design-vue';
 
 import { uploadAdminFile } from '#/api';
+import { captureVideoPoster } from '#/utils/video-poster';
+
+import { RICH_TEXT_UPLOAD_HELP } from '../../views/aibo/modules/upload-size-hint';
 
 import '@wangeditor/editor/dist/css/style.css';
 
@@ -96,7 +99,19 @@ async function uploadEditorFile(file: File, kind: 'image' | 'video') {
   if (!url) {
     throw new Error('上传成功但未返回地址');
   }
-  return url;
+  if (kind !== 'video') return { url, posterUrl: '' };
+
+  let posterUrl = '';
+  try {
+    const poster = await captureVideoPoster(file);
+    if (poster) {
+      const uploaded = await uploadAdminFile(poster, 'editor-image');
+      posterUrl = uploaded?.url || '';
+    }
+  } catch {
+    /* 截帧失败仍插入视频 */
+  }
+  return { url, posterUrl };
 }
 
 function collectClipboardFiles(event: ClipboardEvent) {
@@ -138,12 +153,15 @@ onMounted(() => {
           const video = isVideoFile(file);
           try {
             if (video) {
-              const url = await uploadEditorFile(file, 'video');
+              const { url, posterUrl } = await uploadEditorFile(file, 'video');
+              const posterAttr = posterUrl
+                ? ` poster="${posterUrl}"`
+                : '';
               ed.dangerouslyInsertHtml(
-                `<p><video src="${url}" controls style="max-width:100%"></video></p>`,
+                `<p><video src="${url}"${posterAttr} controls style="max-width:100%"></video></p>`,
               );
             } else {
-              const url = await uploadEditorFile(file, 'image');
+              const { url } = await uploadEditorFile(file, 'image');
               ed.dangerouslyInsertHtml(
                 `<p><img src="${url}" alt="${file.name || 'image'}" style="max-width:100%"/></p>`,
               );
@@ -164,7 +182,7 @@ onMounted(() => {
         allowedFileTypes: ['image/*'],
         async customUpload(file: File, insertFn: InsertImageFn) {
           try {
-            const url = await uploadEditorFile(file, 'image');
+            const { url } = await uploadEditorFile(file, 'image');
             insertFn(url, file.name || 'image', url);
           } catch (e: any) {
             message.error(uploadErrorMessage(e, '图片上传失败'));
@@ -178,8 +196,8 @@ onMounted(() => {
         allowedFileTypes: ['video/*'],
         async customUpload(file: File, insertFn: InsertVideoFn) {
           try {
-            const url = await uploadEditorFile(file, 'video');
-            insertFn(url);
+            const { url, posterUrl } = await uploadEditorFile(file, 'video');
+            insertFn(url, posterUrl || undefined);
           } catch (e: any) {
             message.error(uploadErrorMessage(e, '视频上传失败'));
           }
@@ -255,12 +273,23 @@ onBeforeUnmount(() => {
       ref="editorEl"
       :style="{ height: cssHeight, overflowY: 'hidden' }"
     />
+    <p class="rich-text-upload-hint">{{ RICH_TEXT_UPLOAD_HELP }}</p>
   </div>
 </template>
 
 <style scoped>
 .rich-text-toolbar {
   background-color: var(--bg-background, #fff);
+}
+
+.rich-text-upload-hint {
+  margin: 0;
+  padding: 8px 12px;
+  font-size: 12px;
+  line-height: 1.5;
+  color: hsl(var(--muted-foreground));
+  background: hsl(var(--muted) / 0.35);
+  border-top: 1px solid hsl(var(--border));
 }
 
 :deep(.w-e-text-container) {

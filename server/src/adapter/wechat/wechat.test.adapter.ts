@@ -1,6 +1,7 @@
 import { createHash } from 'crypto';
 import { Provide, Scope, ScopeEnum } from '@midwayjs/core';
 import { WechatAuthPort } from './wechat.port';
+import { isMobilePhone } from '../../common/crypto';
 import { BizError } from '../../common/biz-error';
 import { ErrorCode } from '../../common/error-codes';
 
@@ -29,7 +30,7 @@ export class WechatTestAdapter implements WechatAuthPort {
   ): Promise<{ phone: string }> {
     if (encryptedData?.startsWith('plain:')) {
       const phone = encryptedData.slice('plain:'.length);
-      if (!/^1\d{10}$/.test(phone)) {
+      if (!isMobilePhone(phone)) {
         throw new BizError(ErrorCode.VALIDATION, '手机号格式错误');
       }
       return { phone };
@@ -43,7 +44,7 @@ export class WechatTestAdapter implements WechatAuthPort {
   async getPhoneNumberByCode(phoneCode: string): Promise<{ phone: string }> {
     if (phoneCode?.startsWith('plain:')) {
       const phone = phoneCode.slice('plain:'.length);
-      if (!/^1\d{10}$/.test(phone)) {
+      if (!isMobilePhone(phone)) {
         throw new BizError(ErrorCode.VALIDATION, '手机号格式错误');
       }
       return { phone };

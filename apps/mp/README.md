@@ -31,10 +31,13 @@
 6. 设备参数需执行 SQL：`server/sql/025_device_specs.sql`
 7. 云端清单需执行 SQL：`server/sql/026_mp_cart.sql`
 
-默认 `apiBase`：正式/体验版为 `https://api.gzxzzn.com`；**开发者工具（develop）自动切到** `http://127.0.0.1:7001`（见 `app.js` `onLaunch`）。
+默认 `apiBase`：`https://api.gzxzzn.com`（开发者工具 / 体验版 / 正式版均走线上）。
 
-- **正式 / 体验版**：微信公众平台 → 开发管理 → 开发设置 → **服务器域名** → request 合法域名填 `https://api.gzxzzn.com`（需已配置 HTTPS 证书）。
-- **本地联调**：开发者工具勾选「不校验合法域名」；首页轮播读广告位 **小程序 · 首页轮播**（`mp_home_banner`），与官网 `home_banner` 互不影响。
+- **微信公众平台** → 开发管理 → 开发设置 → **服务器域名**：
+  - request：`https://api.gzxzzn.com`
+  - uploadFile：`https://api.gzxzzn.com`
+  - downloadFile：`https://api.gzxzzn.com`（封面图等网络图）
+- **本地联调**：`app.js` 顶部 `USE_LOCAL_API = true`，并勾选「不校验合法域名」；首页轮播读 **小程序 · 首页轮播**（`mp_home_banner`）。
 - 服务器 `.env` 建议：`PUBLIC_API_BASE=https://api.gzxzzn.com`。
 
 

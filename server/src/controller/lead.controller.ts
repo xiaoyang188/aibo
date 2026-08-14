@@ -18,6 +18,8 @@ import {
   LeadSource,
 } from '../service/lead.service';
 
+import { FieldLimit, MOBILE_PHONE_PATTERN } from '../common/field-limits';
+
 class LeadCreateDTO {
   @Rule(
     RuleType.string()
@@ -26,10 +28,10 @@ class LeadCreateDTO {
   )
   source?: LeadSource;
 
-  @Rule(RuleType.string().required().max(64))
+  @Rule(RuleType.string().required().max(FieldLimit.name))
   contactName: string;
 
-  @Rule(RuleType.string().required().max(32))
+  @Rule(RuleType.string().required().max(FieldLimit.phone).pattern(MOBILE_PHONE_PATTERN))
   phone: string;
 
   @Rule(RuleType.string().optional().allow('', null).max(64))
@@ -38,7 +40,7 @@ class LeadCreateDTO {
   @Rule(RuleType.string().optional().allow('', null).max(64))
   monthlyVolume?: string | null;
 
-  @Rule(RuleType.string().optional().allow('', null))
+  @Rule(RuleType.string().optional().allow('', null).max(FieldLimit.industryNeed))
   industryNeed?: string | null;
 
   @Rule(RuleType.array().items(RuleType.object()).optional())
@@ -47,7 +49,7 @@ class LeadCreateDTO {
   @Rule(RuleType.string().optional().allow('', null).max(64))
   salesName?: string | null;
 
-  @Rule(RuleType.string().optional().allow('', null))
+  @Rule(RuleType.string().allow('', null).optional().max(FieldLimit.note))
   followNote?: string | null;
 }
 
@@ -62,7 +64,7 @@ class LeadFollowDTO {
   )
   followStatus?: LeadFollowStatus;
 
-  @Rule(RuleType.string().allow('', null).optional())
+  @Rule(RuleType.string().allow('', null).optional().max(FieldLimit.note))
   followNote?: string | null;
 }
 

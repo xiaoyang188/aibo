@@ -1,6 +1,7 @@
 const { completeLogin, goHomeAfterLogin } = require('../../utils/login-flow');
 const { computeNavMetrics } = require('../../utils/nav');
 const { shareAppMessage, shareTimeline } = require('../../utils/share');
+const { isValidMobilePhone } = require('../../utils/phone');
 const brand = require('../../utils/brand');
 
 Page({
@@ -39,7 +40,8 @@ Page({
   },
 
   onPhone(e) {
-    this.setData({ phone: e.detail.value });
+    const phone = String(e.detail.value || '').replace(/\D/g, '').slice(0, 11);
+    this.setData({ phone });
   },
 
   toggleManual() {
@@ -117,7 +119,7 @@ Page({
       return;
     }
     const phone = (this.data.phone || '').trim();
-    if (!/^1\d{10}$/.test(phone)) {
+    if (!isValidMobilePhone(phone)) {
       this.setData({ tip: '请输入 11 位手机号' });
       return;
     }

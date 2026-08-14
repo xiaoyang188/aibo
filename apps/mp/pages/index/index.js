@@ -90,18 +90,27 @@ Page({
     this.setData({ loading: true, city });
     const cityFilter = cityQueryValue(city);
     const cityQs = cityFilter ? `&city=${encodeURIComponent(cityFilter)}` : '';
+    const HOME_DEVICE_LIMIT = 4;
     try {
-      const [ads, sols, devices, site] = await Promise.all([
+      const [ads, sols, home, site] = await Promise.all([
         request({ path: '/v1/web/ads?slot=mp_home_banner' }).catch((err) => {
           console.warn('[home] mp_home_banner 加载失败', err && err.message);
           return { list: [] };
         }),
         request({ path: '/v1/web/solutions?page=1&pageSize=3' }).catch(() => ({ list: [] })),
-        request({ path: `/v1/mp/devices?page=1&pageSize=5${cityQs}` }).catch(() => ({
-          list: [],
-        })),
+        request({ path: '/v1/web/home' }).catch(() => ({})),
         request({ path: '/v1/web/site-config' }).catch(() => ({})),
       ]);
+      const recommendIds = ((home && home.deviceIds) || [])
+        .map((id) => String(id || '').trim())
+        .filter(Boolean)
+        .slice(0, HOME_DEVICE_LIMIT);
+      const deviceQs = recommendIds.length
+        ? `page=1&pageSize=${HOME_DEVICE_LIMIT}&ids=${encodeURIComponent(recommendIds.join(','))}${cityQs}`
+        : `page=1&pageSize=${HOME_DEVICE_LIMIT}${cityQs}`;
+      const devices = await request({ path: `/v1/mp/devices?${deviceQs}` }).catch(() => ({
+        list: [],
+      }));
       await waitMinLoading(startedAt);
       const banners = ((ads && ads.list) || []).map((item) => ({
         ...item,
@@ -112,13 +121,20 @@ Page({
           '[home] 小程序轮播为空：请在后台「广告管理」选择广告位「小程序 · 首页轮播」并投放',
         );
       }
+      const deviceMap = {};
+      ((devices && devices.list) || []).forEach((item) => {
+        deviceMap[item.id] = item;
+      });
+      const ordered = recommendIds.length
+        ? recommendIds.map((id) => deviceMap[id]).filter(Boolean)
+        : ((devices && devices.list) || []).slice(0, HOME_DEVICE_LIMIT);
       this.setData({
         banners,
         solutions: ((sols && sols.list) || []).map((item) => ({
           ...item,
           coverUrl: absUrl(item.coverUrl),
         })),
-        devices: ((devices && devices.list) || []).map((item) => ({
+        devices: ordered.map((item) => ({
           ...item,
           coverUrl: absUrl(item.coverUrl),
         })),

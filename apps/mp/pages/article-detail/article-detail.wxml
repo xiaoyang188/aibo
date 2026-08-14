@@ -6,9 +6,7 @@
     <text class="time" wx:if="{{item.createdAtText}}">{{ item.createdAtText }}</text>
     <text class="intro" wx:if="{{item.summary}}">{{ item.summary }}</text>
   </view>
-  <view class="content" wx:if="{{item.content}}">
-    <rich-text nodes="{{item.content}}" />
-  </view>
+  <rich-content wx:if="{{item.content}}" class="content" html="{{item.content}}" />
 </view>
 <view wx:elif="{{loading}}" class="page-loading">
   <view class="page-loading-spinner" />

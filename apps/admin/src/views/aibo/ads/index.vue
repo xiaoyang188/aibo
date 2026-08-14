@@ -52,8 +52,12 @@ import {
   type AdLinkChannel,
 } from '../modules/link-targets';
 import { toggleRowStatus } from '../modules/toggle-row-status';
+import { adImageUploadHelp } from '../modules/upload-size-hint';
 
 defineOptions({ name: 'AdsPage' });
+
+/** 官网「企业视频介绍」广告位编码 */
+const STRENGTH_VIDEO_SLOT = 'strength_banner';
 
 const CHANNEL_OPTIONS = [
   { label: '官网', value: 'web' },
@@ -166,6 +170,7 @@ const [Form, formApi] = useVbenForm({
   schema: [
     {
       component: 'Input',
+      componentProps: { maxlength: 128 },
       fieldName: 'title',
       label: '标题',
       rules: 'required',
@@ -195,6 +200,17 @@ const [Form, formApi] = useVbenForm({
     },
     {
       component: 'Input',
+      dependencies: {
+        triggerFields: ['slot'],
+        if(values) {
+          return values.slot === STRENGTH_VIDEO_SLOT;
+        },
+        async trigger(values, api) {
+          if (values.slot !== STRENGTH_VIDEO_SLOT) {
+            await api.setFieldValue('videoUrl', '');
+          }
+        },
+      },
       fieldName: 'videoUrl',
       formItemClass: 'col-span-2',
       label: '视频地址',
@@ -244,9 +260,21 @@ const [Form, formApi] = useVbenForm({
           }
         },
       },
+      dependencies: {
+        triggerFields: ['slot'],
+        async trigger(values, api) {
+          await api.updateSchema([
+            {
+              fieldName: 'coverFileList',
+              help: adImageUploadHelp(values.slot),
+            },
+          ]);
+        },
+      },
       fieldName: 'coverFileList',
       formItemClass: 'col-span-2',
       label: '广告图',
+      help: adImageUploadHelp(),
       renderComponentContent: () => ({ default: () => '上传' }),
     },
   ],
@@ -290,7 +318,10 @@ const [Drawer, drawerApi] = useVbenDrawer({
         title: values.title,
         slot: values.slot,
         linkUrl: linkUrl || null,
-        videoUrl: values.videoUrl || null,
+        videoUrl:
+          values.slot === STRENGTH_VIDEO_SLOT
+            ? String(values.videoUrl || '').trim() || null
+            : null,
         startAt: values.startAt || null,
         endAt: values.endAt || null,
         sort: Number(values.sort) || 0,

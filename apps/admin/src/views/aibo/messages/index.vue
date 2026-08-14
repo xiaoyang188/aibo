@@ -20,6 +20,7 @@ import {
 import { DrawerBody, DrawerSection } from '../modules/drawer';
 import { withAllOption } from '../modules/filter-select';
 import GridRowActions from '../modules/grid-row-actions.vue';
+import { RICH_TEXT_UPLOAD_HELP } from '../modules/upload-size-hint';
 
 defineOptions({ name: 'MessagesPage' });
 
@@ -36,6 +37,7 @@ const [Form, formApi] = useVbenForm({
   schema: [
     {
       component: 'Input',
+      componentProps: { maxlength: 128 },
       fieldName: 'title',
       label: '标题',
       rules: 'required',
@@ -44,10 +46,8 @@ const [Form, formApi] = useVbenForm({
       component: 'Select',
       componentProps: {
         class: 'w-full',
-        options: [
-          { label: '全部用户', value: 'all' },
-          { label: '订单用户', value: 'order_users' },
-        ],
+        disabled: true,
+        options: [{ label: '全部受众', value: 'all' }],
       },
       defaultValue: 'all',
       fieldName: 'audience',
@@ -60,7 +60,6 @@ const [Form, formApi] = useVbenForm({
         options: [
           { label: '平台公告', value: 'platform' },
           { label: '系统通知', value: 'system' },
-          { label: '订单消息', value: 'order' },
         ],
       },
       defaultValue: 'platform',
@@ -73,6 +72,7 @@ const [Form, formApi] = useVbenForm({
       fieldName: 'content',
       formItemClass: 'col-span-2',
       label: '内容',
+      help: RICH_TEXT_UPLOAD_HELP,
     },
   ],
   showDefaultActions: false,
@@ -86,18 +86,7 @@ const [Drawer, drawerApi] = useVbenDrawer({
       await drawerApi.close();
       return;
     }
-    const { valid } = await formApi.validate();
-    if (!valid) return;
-    drawerApi.lock();
-    try {
-      const values = await formApi.getValues();
-      await saveMessage(editing.value?.id || null, values);
-      message.success(values.status === 'sent' ? '已发送' : '草稿已保存');
-      await drawerApi.close();
-      gridApi.query();
-    } finally {
-      drawerApi.unlock();
-    }
+    await persistMessage('draft');
   },
   async onOpenChange(isOpen: boolean) {
     if (!isOpen) {
@@ -111,7 +100,17 @@ const [Drawer, drawerApi] = useVbenDrawer({
       formApi.setState({
         commonConfig: { componentProps: { class: 'w-full', disabled: false } },
       });
-      drawerApi.setState({ confirmText: '保存', showCancelButton: true });
+      formApi.updateSchema([
+        {
+          fieldName: 'audience',
+          componentProps: {
+            class: 'w-full',
+            disabled: true,
+            options: [{ label: '全部受众', value: 'all' }],
+          },
+        },
+      ]);
+      drawerApi.setState({ confirmText: '保存草稿', showCancelButton: true });
       return;
     }
     drawerApi.lock();
@@ -125,8 +124,18 @@ const [Drawer, drawerApi] = useVbenDrawer({
           componentProps: { class: 'w-full', disabled: locked },
         },
       });
+      formApi.updateSchema([
+        {
+          fieldName: 'audience',
+          componentProps: {
+            class: 'w-full',
+            disabled: true,
+            options: [{ label: '全部受众', value: 'all' }],
+          },
+        },
+      ]);
       drawerApi.setState({
-        confirmText: locked ? '关闭' : '保存',
+        confirmText: locked ? '关闭' : '保存草稿',
         showCancelButton: !locked,
       });
     } finally {
@@ -135,9 +144,34 @@ const [Drawer, drawerApi] = useVbenDrawer({
   },
 });
 
+async function persistMessage(status: 'draft' | 'sent') {
+  const { valid } = await formApi.validate();
+  if (!valid) return;
+  drawerApi.lock();
+  try {
+    const values = await formApi.getValues();
+    const saved = await saveMessage(editing.value?.id || null, {
+      ...values,
+      audience: 'all',
+      status,
+    });
+    if (status === 'sent') {
+      const id = saved?.id || editing.value?.id;
+      if (id) await sendMessage(id);
+      message.success('已发送，登录小程序的目标用户可在站内信中查看');
+    } else {
+      message.success('草稿已保存，需「保存并发送」或列表「发送」后才会下发');
+    }
+    await drawerApi.close();
+    gridApi.query();
+  } finally {
+    drawerApi.unlock();
+  }
+}
+
 async function handleSend(row: any) {
   await sendMessage(row.id);
-  message.success('已发送');
+  message.success('已发送，登录小程序的目标用户可在站内信中查看');
   gridApi.query();
 }
 
@@ -211,6 +245,9 @@ const [Grid, gridApi] = useVbenVxeGrid({
       <DrawerBody>
         <DrawerSection title="站内信内容">
           <Form />
+          <div v-if="!readOnly" class="mt-4 flex justify-end">
+            <Button type="primary" @click="persistMessage('sent')">保存并发送</Button>
+          </div>
         </DrawerSection>
       </DrawerBody>
     </Drawer>

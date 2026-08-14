@@ -5,7 +5,7 @@ import { ok } from '../common/api-response';
 import { SmsService } from '../service/sms.service';
 
 class SmsSendDTO {
-  @Rule(RuleType.string().required())
+  @Rule(RuleType.string().required().max(11).pattern(/^1[3-9]\d{9}$/))
   phone: string;
 
   @Rule(RuleType.string().required())

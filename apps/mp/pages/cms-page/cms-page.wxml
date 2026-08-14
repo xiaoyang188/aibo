@@ -2,7 +2,7 @@
 
 <view class="page cms" wx:if="{{!loading && content}}">
   <view class="cms-card">
-    <rich-text nodes="{{content}}" />
+    <rich-content html="{{content}}" />
   </view>
 </view>
 <view wx:elif="{{loading}}" class="page-loading">

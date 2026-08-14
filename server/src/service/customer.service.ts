@@ -1,6 +1,7 @@
 import { Provide, Inject } from '@midwayjs/core';
 import { RowDataPacket } from 'mysql2';
 import { MysqlService } from './mysql.service';
+import { isMobilePhone } from '../common/crypto';
 import { BizError } from '../common/biz-error';
 import { ErrorCode } from '../common/error-codes';
 
@@ -147,7 +148,7 @@ export class CustomerService {
     }
     if (input.phone !== undefined) {
       const phone = String(input.phone || '').trim();
-      if (phone && !/^1\d{10}$/.test(phone)) {
+      if (phone && !isMobilePhone(phone)) {
         throw new BizError(ErrorCode.VALIDATION, '请填写正确手机号');
       }
       fields.push('phone = ?');

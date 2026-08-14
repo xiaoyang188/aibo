@@ -1,5 +1,6 @@
 {
   "pages": [
+    "pages/splash/splash",
     "pages/index/index",
     "pages/devices/devices",
     "pages/cart/cart",
@@ -19,6 +20,7 @@
     "pages/about/about",
     "pages/cms-page/cms-page",
     "pages/feedback/feedback",
+    "pages/feedback-list/feedback-list",
     "pages/messages/messages",
     "pages/message-detail/message-detail"
   ],
