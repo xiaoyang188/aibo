@@ -17,6 +17,36 @@ const showSplash = ref(true);
 
 function onSplashDone() {
   showSplash.value = false;
+  restartAutoplay();
+  restartMapAutoplay();
+}
+
+function preloadHeroImage(url: string) {
+  const src = String(url || '').trim();
+  if (!src) return Promise.resolve();
+  return new Promise<void>((resolve) => {
+    const img = new Image();
+    const done = () => {
+      window.clearTimeout(timer);
+      resolve();
+    };
+    const timer = window.setTimeout(done, 8000);
+    img.onload = () => {
+      if (typeof img.decode === 'function') {
+        img.decode().then(done).catch(done);
+      } else {
+        done();
+      }
+    };
+    img.onerror = done;
+    img.src = src;
+  });
+}
+
+function isHeroPriority(item: { ad: AdItem; key: string }) {
+  const first = banners.value[0];
+  if (!first || item.ad.id !== first.id) return false;
+  return item.key.startsWith('real-') || item.key.startsWith('solo-');
 }
 
 const PLACEHOLDER_IMG = '/assets/quexingtu.png';
@@ -68,6 +98,7 @@ const railIndex = ref(0);
 const railAnimating = ref(false);
 const mapSlide = ref(0);
 const loading = ref(true);
+const pageReady = ref(false);
 const error = ref('');
 let timer: ReturnType<typeof setInterval> | null = null;
 let mapTimer: ReturnType<typeof setInterval> | null = null;
@@ -284,8 +315,8 @@ onMounted(async () => {
         : [];
     solutions.value = sols.list || [];
     resetHeroRail();
-    restartAutoplay();
-    restartMapAutoplay();
+    const heroUrl = banners.value[0]?.imageUrl || PLACEHOLDER_IMG;
+    await preloadHeroImage(heroUrl);
   } catch (e: any) {
     error.value = e?.message || '加载失败';
     banners.value = FALLBACK_BANNERS;
@@ -293,8 +324,10 @@ onMounted(async () => {
     videoAds.value = [];
     mapAds.value = [];
     resetHeroRail();
+    await preloadHeroImage(PLACEHOLDER_IMG);
   } finally {
     loading.value = false;
+    pageReady.value = true;
   }
 });
 
@@ -306,7 +339,7 @@ onUnmounted(() => {
 
 <template>
   <div class="page-bg page-home-ref">
-    <SplashOverlay v-if="showSplash" @done="onSplashDone" />
+    <SplashOverlay v-if="showSplash" :can-leave="pageReady" @done="onSplashDone" />
     <SiteChrome active="home" />
 
     <p v-if="error" class="container" style="color: #b42318; padding: 12px 16px">
@@ -332,8 +365,11 @@ onUnmounted(() => {
               class="ref-hero-img"
               :src="item.ad.imageUrl || PLACEHOLDER_IMG"
               width="1920"
-              height="600"
+              height="800"
               :alt="item.ad.title"
+              :loading="isHeroPriority(item) ? 'eager' : 'lazy'"
+              :fetchpriority="isHeroPriority(item) ? 'high' : 'low'"
+              decoding="async"
               @error="onBannerImgError($event)"
             />
           </a>

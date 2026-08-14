@@ -11,6 +11,8 @@ import {
 import { Context } from '@midwayjs/koa';
 import { Rule, RuleType } from '@midwayjs/validate';
 import { ok } from '../common/api-response';
+import { BizError } from '../common/biz-error';
+import { ErrorCode } from '../common/error-codes';
 import { AuthMiddleware } from '../middleware/auth.middleware';
 import {
   LeadFollowStatus,
@@ -121,12 +123,19 @@ export class LeadController {
   async exportCsv(
     @Query('source') source?: string,
     @Query('followStatus') followStatus?: string,
-    @Query('keyword') keyword?: string
+    @Query('keyword') keyword?: string,
+    @Query('fields') fields?: string,
+    @Query('mask') mask?: string
   ) {
     const csv = await this.leadService.exportCsv({
       source,
       followStatus,
       keyword,
+      fields: String(fields || '')
+        .split(',')
+        .map((s) => s.trim())
+        .filter(Boolean),
+      mask: mask !== '0',
     });
     const stamp = new Date().toISOString().slice(0, 10);
     this.ctx.set('Content-Type', 'text/csv; charset=utf-8');
@@ -144,9 +153,8 @@ export class LeadController {
   }
 
   @Post('/')
-  async create(@Body() body: LeadCreateDTO) {
-    const item = await this.leadService.create(body);
-    return ok(item, this.ctx.requestId);
+  async create(@Body() _body: LeadCreateDTO) {
+    throw new BizError(ErrorCode.FORBIDDEN, '后台不允许手工录入线索');
   }
 
   @Put('/:id/follow')

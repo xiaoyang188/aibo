@@ -1,22 +1,38 @@
 <script setup lang="ts">
-import { onMounted, onUnmounted, ref } from 'vue';
+import { onMounted, onUnmounted, ref, watch } from 'vue';
+
+const props = withDefaults(
+  defineProps<{
+    /** 首页数据与首屏 Banner 就绪后再离场 */
+    canLeave?: boolean;
+  }>(),
+  { canLeave: false },
+);
 
 const emit = defineEmits<{ done: [] }>();
 
-const TOTAL_MS = 2400;
+const MIN_MS = 1400;
+const MAX_MS = 10000;
 const FADE_MS = 640;
 
 const leaving = ref(false);
 const ready = ref(false);
+let minElapsed = false;
 let doneTimer: ReturnType<typeof setTimeout> | null = null;
+let minTimer: ReturnType<typeof setTimeout> | null = null;
 let finished = false;
 
 function finish() {
   if (finished) return;
   finished = true;
   if (doneTimer) clearTimeout(doneTimer);
+  if (minTimer) clearTimeout(minTimer);
   leaving.value = true;
   window.setTimeout(() => emit('done'), FADE_MS);
+}
+
+function tryFinish() {
+  if (minElapsed && props.canLeave) finish();
 }
 
 function skip() {
@@ -31,12 +47,22 @@ onMounted(async () => {
     /* fallback */
   }
   ready.value = true;
-  doneTimer = setTimeout(finish, TOTAL_MS);
+  minTimer = setTimeout(() => {
+    minElapsed = true;
+    tryFinish();
+  }, MIN_MS);
+  doneTimer = setTimeout(finish, MAX_MS);
 });
+
+watch(
+  () => props.canLeave,
+  () => tryFinish(),
+);
 
 onUnmounted(() => {
   document.body.style.overflow = '';
   if (doneTimer) clearTimeout(doneTimer);
+  if (minTimer) clearTimeout(minTimer);
 });
 </script>
 

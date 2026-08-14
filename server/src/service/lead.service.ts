@@ -61,6 +61,26 @@ const STATUS_LABEL: Record<LeadFollowStatus, string> = {
   invalid: '无效线索',
 };
 
+const EXPORT_FIELD_MAP = {
+  code: { label: '线索编号' },
+  source: { label: '来源' },
+  contactName: { label: '称呼' },
+  phone: { label: '手机' },
+  city: { label: '城市' },
+  monthlyVolume: { label: '月打印量' },
+  industryNeed: { label: '行业及需求' },
+  followStatus: { label: '跟进状态' },
+  salesName: { label: '商务' },
+  followNote: { label: '跟进备注' },
+  contractNo: { label: '合同编号' },
+  monthlyRent: { label: '确认月租' },
+  leaseMonths: { label: '租期月数' },
+  createdAt: { label: '留资时间' },
+} as const;
+
+type ExportFieldKey = keyof typeof EXPORT_FIELD_MAP;
+const EXPORT_FIELD_KEYS = Object.keys(EXPORT_FIELD_MAP) as ExportFieldKey[];
+
 /** 小程序端对用户展示的状态文案 */
 const MP_STATUS_LABEL: Record<LeadFollowStatus, string> = {
   pending: '待跟进',
@@ -132,6 +152,8 @@ export class LeadService {
     source?: string;
     followStatus?: string;
     keyword?: string;
+    fields?: string[];
+    mask?: boolean;
   }) {
     const { whereSql, params } = this.buildListFilter(query);
     const rows = await this.mysqlService.query<LeadRow[]>(
@@ -140,49 +162,51 @@ export class LeadService {
        LIMIT 5000`,
       params
     );
-    const header = [
-      '线索编号',
-      '来源',
-      '称呼',
-      '手机',
-      '城市',
-      '月打印量',
-      '行业及需求',
-      '跟进状态',
-      '商务',
-      '跟进备注',
-      '合同编号',
-      '确认月租',
-      '租期月数',
-      '留资时间',
-    ];
+    const mask = query.mask !== false;
+    const selected = this.normalizeExportFields(query.fields);
+    const header = selected.map((key) => EXPORT_FIELD_MAP[key].label);
     const lines = [header.map((h) => this.csvCell(h)).join(',')];
     for (const r of rows) {
       const dto = this.toDto(r);
+      const phone = String(dto.phone || '');
+      const name = String(dto.contactName || '');
+      const values: Record<ExportFieldKey, string> = {
+        code: dto.code,
+        source: dto.sourceLabel,
+        contactName: mask ? this.maskName(name) : name,
+        phone: mask ? maskPhone(phone) : phone,
+        city: dto.city || '',
+        monthlyVolume: dto.monthlyVolume || '',
+        industryNeed: dto.industryNeed || '',
+        followStatus: dto.followStatusLabel,
+        salesName: dto.salesName || '',
+        followNote: dto.followNote || '',
+        contractNo: dto.contractNo || '',
+        monthlyRent: dto.monthlyRent == null ? '' : String(dto.monthlyRent),
+        leaseMonths: dto.leaseMonths == null ? '' : String(dto.leaseMonths),
+        createdAt: dto.createdAt
+          ? String(dto.createdAt).replace('T', ' ').slice(0, 19)
+          : '',
+      };
       lines.push(
-        [
-          dto.code,
-          dto.sourceLabel,
-          dto.contactName,
-          dto.phone,
-          dto.city || '',
-          dto.monthlyVolume || '',
-          dto.industryNeed || '',
-          dto.followStatusLabel,
-          dto.salesName || '',
-          dto.followNote || '',
-          dto.contractNo || '',
-          dto.monthlyRent == null ? '' : String(dto.monthlyRent),
-          dto.leaseMonths == null ? '' : String(dto.leaseMonths),
-          dto.createdAt
-            ? String(dto.createdAt).replace('T', ' ').slice(0, 19)
-            : '',
-        ]
-          .map((v) => this.csvCell(v))
-          .join(',')
+        selected.map((key) => this.csvCell(values[key])).join(',')
       );
     }
     return `\uFEFF${lines.join('\r\n')}`;
+  }
+
+  private normalizeExportFields(fields?: string[]): ExportFieldKey[] {
+    const keys = (fields || [])
+      .map((f) => String(f || '').trim())
+      .filter((f): f is ExportFieldKey => f in EXPORT_FIELD_MAP);
+    return keys.length ? keys : [...EXPORT_FIELD_KEYS];
+  }
+
+  private maskName(name: string) {
+    const s = String(name || '').trim();
+    if (!s) return '';
+    if (s.length === 1) return `${s}*`;
+    return `${s.slice(0, 1)}${'*'.repeat(Math.min(s.length - 1, 2))}`;
   }
 
   private buildListFilter(query: {

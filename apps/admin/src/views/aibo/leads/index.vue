@@ -4,15 +4,20 @@ import type { LeadItem } from '#/api';
 
 import { Page, useVbenDrawer } from '@vben/common-ui';
 
-import { Button, Tag, message } from 'ant-design-vue';
-import { nextTick, onMounted } from 'vue';
+import { Button, Checkbox, Modal, Switch, Tag, message } from 'ant-design-vue';
+import { nextTick, onMounted, ref } from 'vue';
 import { useRoute } from 'vue-router';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { fetchLeads, exportLeadsCsv } from '#/api';
 
-import { LEAD_STATUS_COLOR, useGridColumns, useGridFormSchema } from './data';
-import CreateDrawer from './modules/create-drawer.vue';
+import {
+  LEAD_EXPORT_FIELDS,
+  LEAD_EXPORT_FIELD_VALUES,
+  LEAD_STATUS_COLOR,
+  useGridColumns,
+  useGridFormSchema,
+} from './data';
 import FollowDrawer from './modules/follow-drawer.vue';
 
 defineOptions({ name: 'LeadsPage' });
@@ -24,17 +29,8 @@ const [FollowPanel, followDrawerApi] = useVbenDrawer({
   destroyOnClose: true,
 });
 
-const [CreatePanel, createDrawerApi] = useVbenDrawer({
-  connectedComponent: CreateDrawer,
-  destroyOnClose: true,
-});
-
 function handleRefresh() {
   gridApi.query();
-}
-
-function handleCreate() {
-  createDrawerApi.open();
 }
 
 function handleOpen(row: LeadItem) {
@@ -55,17 +51,40 @@ function actionButtons(row: LeadItem) {
   return buttons;
 }
 
+const exportOpen = ref(false);
+const exportMask = ref(true);
+const exportFields = ref<string[]>([...LEAD_EXPORT_FIELD_VALUES]);
+const exporting = ref(false);
+
+function openExport() {
+  exportOpen.value = true;
+}
+
+function toggleExportAll(checked: boolean) {
+  exportFields.value = checked ? [...LEAD_EXPORT_FIELD_VALUES] : [];
+}
+
 async function handleExport() {
+  if (!exportFields.value.length) {
+    message.warning('请至少选择一个导出字段');
+    return;
+  }
+  exporting.value = true;
   try {
     const values = (await gridApi.formApi?.getValues?.()) || {};
     await exportLeadsCsv({
       source: values.source,
       followStatus: values.followStatus,
       keyword: values.keyword,
+      fields: exportFields.value,
+      mask: exportMask.value,
     });
+    exportOpen.value = false;
     message.success('已开始下载');
   } catch {
     message.error('导出失败');
+  } finally {
+    exporting.value = false;
   }
 }
 
@@ -118,12 +137,10 @@ onMounted(async () => {
 
 <template>
   <Page auto-content-height>
-    <CreatePanel @success="handleRefresh" />
     <FollowPanel @success="handleRefresh" />
     <Grid table-title="留资线索">
       <template #toolbar-actions>
-        <Button type="primary" @click="handleCreate">录入线索</Button>
-        <Button class="ml-2" @click="handleExport">导出线索</Button>
+        <Button @click="openExport">导出线索</Button>
       </template>
       <template #status="{ row }">
         <Tag :color="LEAD_STATUS_COLOR[row.followStatus] || 'default'">
@@ -142,5 +159,46 @@ onMounted(async () => {
         </Button>
       </template>
     </Grid>
+    <Modal
+      v-model:open="exportOpen"
+      title="导出线索"
+      :confirm-loading="exporting"
+      ok-text="下载 CSV"
+      cancel-text="取消"
+      @ok="handleExport"
+    >
+      <div class="mb-4 flex items-center justify-between">
+        <span class="text-sm">导出字段（按当前筛选）</span>
+        <Checkbox
+          :checked="exportFields.length === LEAD_EXPORT_FIELD_VALUES.length"
+          :indeterminate="
+            exportFields.length > 0 &&
+            exportFields.length < LEAD_EXPORT_FIELD_VALUES.length
+          "
+          @change="(e: any) => toggleExportAll(!!e?.target?.checked)"
+        >
+          全选
+        </Checkbox>
+      </div>
+      <Checkbox.Group v-model:value="exportFields" class="grid grid-cols-2 gap-y-2">
+        <Checkbox
+          v-for="item in LEAD_EXPORT_FIELDS"
+          :key="item.value"
+          :value="item.value"
+        >
+          {{ item.label }}
+          <span v-if="item.sensitive" class="text-muted-foreground text-xs">敏感</span>
+        </Checkbox>
+      </Checkbox.Group>
+      <div class="border-border mt-5 flex items-start justify-between gap-4 border-t pt-4">
+        <div>
+          <div class="text-sm">脱敏导出</div>
+          <div class="text-muted-foreground mt-1 text-xs">
+            开启后手机为 138****1234，称呼保留首字。关闭将导出明文，请谨慎。
+          </div>
+        </div>
+        <Switch v-model:checked="exportMask" />
+      </div>
+    </Modal>
   </Page>
 </template>

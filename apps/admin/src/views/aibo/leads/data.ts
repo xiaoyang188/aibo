@@ -35,6 +35,25 @@ export const LEAD_STATUS_COLOR: Record<string, string> = {
   invalid: 'default',
 };
 
+export const LEAD_EXPORT_FIELDS = [
+  { label: '线索编号', value: 'code' },
+  { label: '来源', value: 'source' },
+  { label: '称呼', value: 'contactName', sensitive: true },
+  { label: '手机', value: 'phone', sensitive: true },
+  { label: '城市', value: 'city' },
+  { label: '月打印量', value: 'monthlyVolume' },
+  { label: '行业及需求', value: 'industryNeed' },
+  { label: '跟进状态', value: 'followStatus' },
+  { label: '商务', value: 'salesName' },
+  { label: '跟进备注', value: 'followNote' },
+  { label: '合同编号', value: 'contractNo' },
+  { label: '确认月租', value: 'monthlyRent' },
+  { label: '租期月数', value: 'leaseMonths' },
+  { label: '留资时间', value: 'createdAt' },
+] as const;
+
+export const LEAD_EXPORT_FIELD_VALUES = LEAD_EXPORT_FIELDS.map((f) => f.value);
+
 export function useGridFormSchema(): VbenFormSchema[] {
   return [
     {

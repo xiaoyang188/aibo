@@ -106,6 +106,8 @@ export async function exportLeadsCsv(params: {
   source?: string;
   followStatus?: string;
   keyword?: string;
+  fields?: string[];
+  mask?: boolean;
 } = {}) {
   const { useAccessStore } = await import('@vben/stores');
   const { useAppConfig } = await import('@vben/hooks');
@@ -115,7 +117,9 @@ export async function exportLeadsCsv(params: {
   if (params.source) qs.set('source', params.source);
   if (params.followStatus) qs.set('followStatus', params.followStatus);
   if (params.keyword) qs.set('keyword', params.keyword);
-  const url = `${apiURL}/v1/admin/leads/export${qs.toString() ? `?${qs}` : ''}`;
+  if (params.fields?.length) qs.set('fields', params.fields.join(','));
+  qs.set('mask', params.mask === false ? '0' : '1');
+  const url = `${apiURL}/v1/admin/leads/export?${qs.toString()}`;
   const res = await fetch(url, {
     headers: {
       Authorization: accessStore.accessToken
