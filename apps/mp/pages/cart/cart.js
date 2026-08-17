@@ -137,6 +137,10 @@ Page({
               })),
               clearIds: selected.map((x) => x.id),
             };
+            if (!getAccessToken()) {
+              cart.goLogin('/pages/lead-form/lead-form');
+              return;
+            }
             wx.navigateTo({ url: '/pages/lead-form/lead-form' });
           },
         });

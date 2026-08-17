@@ -12,7 +12,6 @@ import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { fetchOrders } from '#/api';
 
 import { ORDER_STATUS_COLOR, ORDER_STATUS_OPTIONS } from './data';
-import CreateDrawer from './modules/create-drawer.vue';
 import DetailDrawer from './modules/detail-drawer.vue';
 import { withAllOption } from '../modules/filter-select';
 
@@ -25,17 +24,8 @@ const [DetailPanel, detailDrawerApi] = useVbenDrawer({
   destroyOnClose: true,
 });
 
-const [CreatePanel, createDrawerApi] = useVbenDrawer({
-  connectedComponent: CreateDrawer,
-  destroyOnClose: true,
-});
-
 function handleRefresh() {
   gridApi.query();
-}
-
-function handleCreate() {
-  createDrawerApi.open();
 }
 
 function handleOpen(row: OrderItem, focusProof = false) {
@@ -151,12 +141,8 @@ onMounted(async () => {
 
 <template>
   <Page auto-content-height>
-    <CreatePanel @success="handleRefresh" />
     <DetailPanel @success="handleRefresh" />
     <Grid table-title="订单管理">
-      <template #toolbar-actions>
-        <Button type="primary" @click="handleCreate">手工建单</Button>
-      </template>
       <template #status="{ row }">
         <Tag :color="ORDER_STATUS_COLOR[row.status] || 'default'">
           {{ row.statusLabel }}

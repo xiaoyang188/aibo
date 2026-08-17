@@ -96,11 +96,15 @@ export function useAssignSalesFormSchema(): VbenFormSchema[] {
       componentProps: {
         allowClear: false,
         api: async () => {
-          const list = await fetchSales({ status: 1 });
-          return list.map((s) => ({
-            label: `${s.name} · ${s.phone}${s.regions?.length ? ` · ${s.regions.join('/')}` : ''}`,
-            value: s.name,
-          }));
+          try {
+            const list = await fetchSales({ status: 1 });
+            return list.map((s) => ({
+              label: `${s.name} · ${s.phone}${s.regions?.length ? ` · ${s.regions.join('/')}` : ''}`,
+              value: s.name,
+            }));
+          } catch {
+            return [];
+          }
         },
         class: 'w-full',
         placeholder: '选择商务人员',
@@ -130,11 +134,15 @@ export function useFollowingFormSchema(): VbenFormSchema[] {
       componentProps: {
         allowClear: false,
         api: async () => {
-          const list = await fetchSales({ status: 1 });
-          return list.map((s) => ({
-            label: `${s.name} · ${s.phone}${s.regions?.length ? ` · ${s.regions.join('/')}` : ''}`,
-            value: s.name,
-          }));
+          try {
+            const list = await fetchSales({ status: 1 });
+            return list.map((s) => ({
+              label: `${s.name} · ${s.phone}${s.regions?.length ? ` · ${s.regions.join('/')}` : ''}`,
+              value: s.name,
+            }));
+          } catch {
+            return [];
+          }
         },
         class: 'w-full',
         placeholder: '选择商务人员',
@@ -178,11 +186,15 @@ export function useFollowFormSchema(readOnly = false): VbenFormSchema[] {
       componentProps: {
         allowClear: true,
         api: async () => {
-          const list = await fetchSales({ status: 1 });
-          return list.map((s) => ({
-            label: `${s.name} · ${s.phone}${s.regions?.length ? ` · ${s.regions.join('/')}` : ''}`,
-            value: s.name,
-          }));
+          try {
+            const list = await fetchSales({ status: 1 });
+            return list.map((s) => ({
+              label: `${s.name} · ${s.phone}${s.regions?.length ? ` · ${s.regions.join('/')}` : ''}`,
+              value: s.name,
+            }));
+          } catch {
+            return [];
+          }
         },
         class: 'w-full',
         disabled: readOnly,

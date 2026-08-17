@@ -196,6 +196,10 @@ Page({
       ],
       clearIds: [],
     };
+    if (!getAccessToken()) {
+      cart.goLogin('/pages/lead-form/lead-form');
+      return;
+    }
     wx.navigateTo({ url: '/pages/lead-form/lead-form' });
   },
 

@@ -151,6 +151,72 @@ function confirmButtonText(item: LeadItem) {
   return '保存跟进';
 }
 
+async function saveFollowInfo() {
+  if (!detail.value) return false;
+  const { valid } = await followFormApi.validate();
+  if (!valid) return false;
+  const values = await followFormApi.getValues();
+  const salesName = String(values.salesName || '').trim();
+  if (!salesName) {
+    message.warning('请选择商务人员');
+    return false;
+  }
+  await followLead(detail.value.id, {
+    salesName,
+    followStatus: values.followStatus as LeadItem['followStatus'],
+    followNote: (values.followNote as string) || null,
+  });
+  return true;
+}
+
+async function handleSaveFollow() {
+  if (!detail.value) return;
+  drawerApi.lock();
+  try {
+    const ok = await saveFollowInfo();
+    if (!ok) return;
+    message.success('跟进信息已保存');
+    emit('success');
+    const values = await followFormApi.getValues();
+    if (values.followStatus === 'invalid') {
+      await drawerApi.close();
+      return;
+    }
+    const item = await reloadDetail(detail.value.id);
+    await hydrateFollowForms(item);
+  } catch (err: any) {
+    message.error(err?.message || '保存失败，请重试');
+  } finally {
+    drawerApi.unlock();
+  }
+}
+
+async function hydrateFollowForms(item: LeadItem) {
+  if (item.followStatus === 'pending') {
+    await assignFormApi.setValues({
+      salesName: item.salesName || '',
+      followNote: item.followNote || '',
+    });
+    contractFile.value = null;
+    return;
+  }
+  await followFormApi.setValues({
+    salesName: item.salesName || '',
+    followStatus: item.followStatus === 'invalid' ? 'invalid' : 'following',
+    followNote: item.followNote || '',
+  });
+  if (item.followStatus === 'following') {
+    const suggestRent = calcDevicesMonthlyRent(item.devices);
+    await contractFormApi.setValues({
+      signedAt: new Date().toISOString().slice(0, 10),
+      monthlyRent: suggestRent || 0,
+      leaseMonths: 24,
+      contractNo: '',
+    });
+    contractFile.value = null;
+  }
+}
+
 async function reloadDetail(id: string) {
   const item = await fetchLead(id);
   detail.value = item;
@@ -164,35 +230,15 @@ async function reloadDetail(id: string) {
           name: '合同文件',
         }
       : null;
-  } else if (item.followStatus === 'pending') {
-    await assignFormApi.setValues({
-      salesName: item.salesName || '',
-      followNote: item.followNote || '',
-    });
-    contractFile.value = null;
   } else {
-    await followFormApi.setValues({
-      salesName: item.salesName || '',
-      followStatus:
-        item.followStatus === 'invalid' ? 'invalid' : 'following',
-      followNote: item.followNote || '',
-    });
-    if (item.followStatus === 'following') {
-      const suggestRent = calcDevicesMonthlyRent(item.devices);
-      await contractFormApi.setValues({
-        signedAt: new Date().toISOString().slice(0, 10),
-        monthlyRent: suggestRent || 0,
-        leaseMonths: 24,
-        contractNo: '',
-      });
-      contractFile.value = null;
-    }
+    contractFile.value = null;
   }
 
   drawerApi.setState({
     confirmText: confirmButtonText(item),
     showCancelButton: !locked,
   });
+  return item;
 }
 
 const [Drawer, drawerApi] = useVbenDrawer({
@@ -240,19 +286,15 @@ const [Drawer, drawerApi] = useVbenDrawer({
     }
 
     // 无效线索等：保存跟进
-    const { valid } = await followFormApi.validate();
-    if (!valid) return;
     drawerApi.lock();
     try {
-      const values = await followFormApi.getValues();
-      await followLead(detail.value.id, {
-        salesName: (values.salesName as string) || null,
-        followStatus: values.followStatus as any,
-        followNote: (values.followNote as string) || null,
-      });
+      const ok = await saveFollowInfo();
+      if (!ok) return;
       message.success('跟进信息已保存');
       await drawerApi.close();
       emit('success');
+    } catch (err: any) {
+      message.error(err?.message || '保存失败，请重试');
     } finally {
       drawerApi.unlock();
     }
@@ -270,8 +312,17 @@ const [Drawer, drawerApi] = useVbenDrawer({
     if (!data?.id) return;
     drawerApi.lock();
     try {
-      await reloadDetail(data.id);
-    } finally {
+      const item = await reloadDetail(data.id);
+      drawerApi.unlock();
+      if (item && !item.readOnly && item.followStatus !== 'contracted') {
+        try {
+          await hydrateFollowForms(item);
+        } catch {
+          /* 商务下拉失败不挡住详情 */
+        }
+      }
+    } catch (err: any) {
+      message.error(err?.message || '加载线索详情失败');
       drawerApi.unlock();
     }
   },
@@ -453,7 +504,15 @@ function goOrders() {
       <template v-else-if="isFollowingStep">
         <Divider class="!my-0" />
         <DrawerSection title="① 跟进信息">
+          <DrawerHint class="mb-3 !text-xs">
+            可更换商务、更新备注或标记无效。修改后请先点「保存跟进」，与下方签约转化互不影响。
+          </DrawerHint>
           <FollowForm />
+          <div class="mt-3">
+            <Button type="primary" ghost @click="handleSaveFollow">
+              保存跟进
+            </Button>
+          </div>
         </DrawerSection>
 
         <DrawerSection title="② 上传合同（签约转化）">

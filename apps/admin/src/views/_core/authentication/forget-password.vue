@@ -47,7 +47,7 @@ async function sendCode() {
     throw new Error('invalid phone');
   }
   const res = await sendLoginSmsApi(phone, 'admin_reset_password');
-  if (import.meta.env.DEV && res?.debugCode) {
+  if (res?.debugCode) {
     lastDebugCode.value = res.debugCode;
     message.success($t('authentication.debugCodeTip', [res.debugCode]));
     await formApi?.setFieldValue?.('code', res.debugCode);
@@ -155,7 +155,7 @@ async function handleSubmit(values: Recordable<any>) {
       @submit="handleSubmit"
     />
     <p
-      v-if="isDev && lastDebugCode"
+      v-if="lastDebugCode"
       class="text-muted-foreground mt-4 text-center text-xs"
     >
       {{ $t('authentication.debugCodeTip', [lastDebugCode]) }}

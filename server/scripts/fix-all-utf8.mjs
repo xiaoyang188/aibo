@@ -582,7 +582,7 @@ async function forceOverwriteIgnoreSeeds(conn) {
        ('msg_demo_2', '活动通知', 'all', '暑期活动进行中。', 'draft', NULL)
      ON DUPLICATE KEY UPDATE
        title = VALUES(title), content = VALUES(content), updated_at = NOW()`,
-  ).catch(() => {});
+  ).catch(() => { });
 
   await conn.query(
     `INSERT INTO user_feedback (id, source, content, contact, status, reply_note)
@@ -591,7 +591,7 @@ async function forceOverwriteIgnoreSeeds(conn) {
        ('fb_demo_2', 'web', '咨询覆盖城市', NULL, 'done', '已回复覆盖大湾区')
      ON DUPLICATE KEY UPDATE
        content = VALUES(content), reply_note = VALUES(reply_note), updated_at = NOW()`,
-  ).catch(() => {});
+  ).catch(() => { });
 
   console.log('OK');
 }
@@ -612,8 +612,29 @@ async function verify(conn) {
     });
   }
 
+  // 方案必须扫全表：LIMIT 1 容易抽到已修好的 sol_demo_*，漏掉 021 批次 ???
+  try {
+    const [badSols] = await conn.query(
+      `SELECT id, title FROM solution
+       WHERE title LIKE '%??%' OR summary LIKE '%??%' OR IFNULL(content,'') LIKE '%??%'
+       ORDER BY id LIMIT 10`,
+    );
+    if (badSols.length) {
+      checks.push({
+        table: 'solution.garbled',
+        sample: badSols.map((r) => `${r.id}:${r.title}`).join(' | '),
+      });
+    } else {
+      const [ok] = await conn.query(
+        `SELECT title AS v FROM solution WHERE id = 'sol_med_01' LIMIT 1`,
+      );
+      checks.push({ table: 'solution', sample: ok[0]?.v ?? '(空)' });
+    }
+  } catch {
+    checks.push({ table: 'solution', sample: '(表不存在)' });
+  }
+
   const samples = [
-    ['solution', 'SELECT title AS v FROM solution WHERE status=1 LIMIT 1'],
     ['solution_category', 'SELECT name AS v FROM solution_category ORDER BY sort LIMIT 1'],
     ['ad_item', 'SELECT title AS v FROM ad_item LIMIT 1'],
     ['article', 'SELECT title AS v FROM article LIMIT 1'],

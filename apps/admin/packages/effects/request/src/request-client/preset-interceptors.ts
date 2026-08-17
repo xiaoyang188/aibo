@@ -44,6 +44,24 @@ export const defaultResponseInterceptor = ({
   };
 };
 
+/** 登录/发短信/刷新本身失败，不能再当成 accessToken 过期去 refresh */
+function isAuthCredentialRequest(url?: string) {
+  const path = String(url || '');
+  return (
+    path.includes('/auth/password-login') ||
+    path.includes('/auth/sms-login') ||
+    path.includes('/auth/reset-password') ||
+    path.includes('/auth/logout') ||
+    path.includes('/common/sms/send') ||
+    path.includes('/common/auth/refresh')
+  );
+}
+
+function isCredentialBizCode(error: any) {
+  const code = Number(error?.response?.data?.code ?? error?.data?.code);
+  return code === 40103 || code === 40104;
+}
+
 export const authenticateResponseInterceptor = ({
   client,
   doReAuthenticate,
@@ -62,6 +80,10 @@ export const authenticateResponseInterceptor = ({
       const { config, response } = error;
       // 如果不是 401 错误，直接抛出异常
       if (response?.status !== 401) {
+        throw error;
+      }
+      // 账号密码/验证码错误，或登录接口本身 401：只提示，不走 refresh / 强制登出
+      if (isAuthCredentialRequest(config?.url) || isCredentialBizCode(error)) {
         throw error;
       }
       // 判断是否启用了 refreshToken 功能

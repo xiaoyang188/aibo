@@ -22,6 +22,11 @@ Page({
   },
 
   onLoad() {
+    if (!getAccessToken()) {
+      getApp().globalData.loginRedirect = '/pages/lead-form/lead-form';
+      wx.redirectTo({ url: '/pages/login/login' });
+      return;
+    }
     const draft = (getApp().globalData && getApp().globalData.leadDraft) || null;
     if (!draft || !Array.isArray(draft.devices) || !draft.devices.length) {
       wx.showToast({ title: '请先选择设备', icon: 'none' });

@@ -3,4 +3,6 @@ AppSecret(小程序密钥)：2f7235dabc17df2ba93cdcb1b77d9990
 
 官网：https://aibo.gzxzzn.com
 后台：https://admin.gzxzzn.com
+账号：13631288921
+密码：admin123
 小程序服务接口：https://api.gzxzzn.com

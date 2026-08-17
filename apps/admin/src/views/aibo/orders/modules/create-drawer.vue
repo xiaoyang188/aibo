@@ -3,7 +3,7 @@ import { useVbenDrawer } from '@vben/common-ui';
 
 import { message } from 'ant-design-vue';
 
-import { useVbenForm } from '#/adapter/form';
+import { useVbenForm, z } from '#/adapter/form';
 import { createOrder, fetchSales } from '#/api';
 import { optionalMobilePhone, phoneInputProps } from '#/utils/phone';
 

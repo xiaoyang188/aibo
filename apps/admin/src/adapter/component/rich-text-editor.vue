@@ -1,6 +1,7 @@
 <script lang="ts" setup>
 import {
   computed,
+  nextTick,
   onBeforeUnmount,
   onMounted,
   ref,
@@ -47,7 +48,9 @@ const emit = defineEmits<{
 const toolbarEl = ref<HTMLDivElement>();
 const editorEl = ref<HTMLDivElement>();
 const editor = shallowRef<IDomEditor | null>(null);
-let isInnerChange = false;
+/** 外部回填时忽略 onChange，避免空 HTML 把表单值冲掉 */
+let applyingExternal = false;
+let pendingHtml: string | null = null;
 
 const IMAGE_MAX_MB = 10;
 const VIDEO_MAX_MB = 100;
@@ -87,7 +90,6 @@ function uploadErrorMessage(err: any, fallback: string) {
   if (/Network Error/i.test(raw)) {
     return '上传失败：请确认 API 已重启，且视频不超过 100MB（mp4/webm/mov）';
   }
-  // 拦截器已弹出业务/网络提示时，避免再用英文 Network Error 刷屏
   if (!raw || raw === 'Network Error') return fallback;
   return raw;
 }
@@ -114,6 +116,37 @@ async function uploadEditorFile(file: File, kind: 'image' | 'video') {
   return { url, posterUrl };
 }
 
+function encodeMediaUrlAmp(html: string) {
+  return String(html || '').replace(
+    /\s(src|href|poster)=("|')(.*?)\2/gi,
+    (_m, attr: string, q: string, url: string) =>
+      ` ${attr}=${q}${String(url).replace(/&/g, '&amp;')}${q}`,
+  );
+}
+
+function toEditorHtml(html?: string) {
+  const next = encodeMediaUrlAmp(String(html || '').trim());
+  return next || '<p><br></p>';
+}
+
+function setEditorHtml(html?: string) {
+  const next = toEditorHtml(html);
+  const ed = editor.value;
+  if (!ed) {
+    pendingHtml = html ?? '';
+    return;
+  }
+  if (ed.getHtml() === next) return;
+  applyingExternal = true;
+  try {
+    ed.setHtml(next);
+  } finally {
+    void nextTick(() => {
+      applyingExternal = false;
+    });
+  }
+}
+
 function collectClipboardFiles(event: ClipboardEvent) {
   const files: File[] = [];
   const items = event.clipboardData?.items;
@@ -132,8 +165,8 @@ onMounted(() => {
   const editorConfig: Partial<IEditorConfig> = {
     placeholder: props.placeholder,
     onChange(ed: IDomEditor) {
+      if (applyingExternal) return;
       const html = ed.getHtml();
-      isInnerChange = true;
       emit('update:value', html);
       emit('change', html);
     },
@@ -190,7 +223,6 @@ onMounted(() => {
         },
       },
       uploadVideo: {
-        // wangEditor 默认仅 10MB，不调大时大视频会在客户端被拒或走空 server 报 Network Error
         maxFileSize: VIDEO_MAX_MB * 1024 * 1024,
         maxNumberOfFiles: 1,
         allowedFileTypes: ['video/*'],
@@ -208,7 +240,7 @@ onMounted(() => {
 
   const ed = createEditor({
     selector: editorEl.value,
-    html: props.value || '<p><br></p>',
+    html: toEditorHtml(pendingHtml ?? props.value),
     config: editorConfig,
     mode: 'default',
   });
@@ -226,6 +258,8 @@ onMounted(() => {
   }
 
   editor.value = ed;
+  pendingHtml = null;
+  setEditorHtml(props.value);
 
   if (props.disabled) {
     ed.disable();
@@ -235,17 +269,7 @@ onMounted(() => {
 watch(
   () => props.value,
   (v) => {
-    if (isInnerChange) {
-      isInnerChange = false;
-      return;
-    }
-    const ed = editor.value;
-    if (!ed) return;
-    const newVal = v ?? '';
-    const curVal = ed.getHtml();
-    if (newVal !== curVal) {
-      ed.setHtml(newVal || '<p><br></p>');
-    }
+    setEditorHtml(v);
   },
 );
 

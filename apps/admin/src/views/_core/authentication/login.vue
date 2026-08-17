@@ -17,10 +17,6 @@ defineOptions({ name: 'Login' });
 
 type LoginMode = 'password' | 'code';
 
-/** 后台默认演示账号（仅开发预填，正式环境不强制） */
-const DEFAULT_PHONE = '13631288921';
-const DEFAULT_PASSWORD = 'admin123';
-
 const authStore = useAuthStore();
 const loginMode = ref<LoginMode>('password');
 const loginRef = ref<{ getFormApi: () => any } | null>(null);
@@ -56,7 +52,8 @@ async function sendCode() {
     throw new Error('invalid phone');
   }
   const res = await sendLoginSmsApi(phone);
-  if (import.meta.env.DEV && res?.debugCode) {
+  // SMS_MODE=test 时接口会返回 debugCode；线上未接阿里云前也要提示，否则只能看 Network
+  if (res?.debugCode) {
     lastDebugCode.value = res.debugCode;
     message.success($t('authentication.debugCodeTip', [res.debugCode]));
     await formApi?.setFieldValue?.('code', res.debugCode);
@@ -71,8 +68,8 @@ const formSchema = computed((): VbenFormSchema[] => {
       componentProps: {
         placeholder: $t('authentication.mobilePlaceholder'),
         maxlength: 11,
+        autocomplete: 'off',
       },
-    defaultValue: DEFAULT_PHONE,
     fieldName: 'phone',
     label: $t('authentication.mobile'),
     rules: phoneRule,
@@ -85,8 +82,8 @@ const formSchema = computed((): VbenFormSchema[] => {
         component: 'VbenInputPassword',
         componentProps: {
           placeholder: $t('authentication.passwordTip'),
+          autocomplete: 'new-password',
         },
-        defaultValue: DEFAULT_PASSWORD,
         fieldName: 'password',
         label: $t('authentication.password'),
         rules: z
@@ -208,7 +205,7 @@ async function handleLogin(values: Recordable<any>) {
       </template>
     </AuthenticationLogin>
     <p
-      v-if="isDev && lastDebugCode"
+      v-if="lastDebugCode"
       class="text-muted-foreground mt-4 text-center text-xs"
     >
       {{ $t('authentication.debugCodeTip', [lastDebugCode]) }}

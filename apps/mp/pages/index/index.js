@@ -6,7 +6,7 @@ const { waitMinLoading } = require('../../utils/loading');
 const {
   getStoredCity,
   cityQueryValue,
-  locateByGetLocation,
+  // locateByGetLocation,
   chooseCityByMap,
   shouldShowCityTip,
   dismissCityTip,
@@ -37,33 +37,41 @@ Page({
       city: getStoredCity(),
       cityTip: shouldShowCityTip(),
     });
-    this.bootstrapLocation();
+    // 进入首页暂不自动定位
+    // this.bootstrapLocation();
   },
 
   onShow() {
     const city = getStoredCity();
     const tip = shouldShowCityTip();
-    if (city !== this.data.city || tip !== this.data.cityTip) {
+    const cityChanged = city !== this.data.city;
+    if (cityChanged || tip !== this.data.cityTip) {
       this.setData({ city, cityTip: tip });
     }
     this.refreshProfile();
-    this.loadHome();
+    if (!this._homeLoaded) {
+      this.loadHome();
+      return;
+    }
+    if (cityChanged) {
+      this.loadHome({ silent: true });
+    }
   },
 
   /** 进入首页用内置 getLocation 拿坐标；城市名来自上次地图选点或默认全国 */
-  bootstrapLocation() {
-    locateByGetLocation().then((res) => {
-      if (res && res.city && res.city !== this.data.city) {
-        this.setData({ city: res.city });
-        this.loadHome();
-      }
-    });
-  },
+  // bootstrapLocation() {
+  //   locateByGetLocation().then((res) => {
+  //     if (res && res.city && res.city !== this.data.city) {
+  //       this.setData({ city: res.city });
+  //       this.loadHome();
+  //     }
+  //   });
+  // },
 
   onPullDownRefresh() {
     Promise.all([
       this.refreshProfile(),
-      locateByGetLocation().then(() => this.loadHome()),
+      this.loadHome({ silent: true }),
     ]).finally(() => {
       wx.stopPullDownRefresh();
     });
@@ -84,10 +92,11 @@ Page({
       });
   },
 
-  async loadHome() {
+  async loadHome(opts = {}) {
     const startedAt = Date.now();
     const city = getStoredCity();
-    this.setData({ loading: true, city });
+    const silent = !!opts.silent || this._homeLoaded;
+    this.setData(silent ? { city } : { loading: true, city });
     const cityFilter = cityQueryValue(city);
     const cityQs = cityFilter ? `&city=${encodeURIComponent(cityFilter)}` : '';
     const HOME_DEVICE_LIMIT = 4;
@@ -111,7 +120,8 @@ Page({
       const devices = await request({ path: `/v1/mp/devices?${deviceQs}` }).catch(() => ({
         list: [],
       }));
-      await waitMinLoading(startedAt);
+      if (!silent) await waitMinLoading(startedAt);
+      this._homeLoaded = true;
       const banners = ((ads && ads.list) || []).map((item) => ({
         ...item,
         imageUrl: absUrl(item.imageUrl),
@@ -142,7 +152,7 @@ Page({
         loading: false,
       });
     } catch (e) {
-      await waitMinLoading(startedAt);
+      if (!silent) await waitMinLoading(startedAt);
       this.setData({ loading: false });
       wx.showToast({ title: e.message || '加载失败', icon: 'none' });
     }
@@ -169,7 +179,7 @@ Page({
     try {
       const city = await chooseCityByMap();
       this.setData({ city, cityTip: false });
-      this.loadHome();
+      this.loadHome({ silent: true });
     } catch (e) {
       /* 用户取消 */
     }

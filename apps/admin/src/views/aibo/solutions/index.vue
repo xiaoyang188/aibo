@@ -123,7 +123,10 @@ const [Drawer, drawerApi] = useVbenDrawer({
       const file = fileList[0];
       const response = (file?.response || {}) as { key?: string; url?: string };
       await saveSolution(editing.value?.id || null, {
-        ...values,
+        title: String(values.title || '').trim(),
+        categoryId: String(values.categoryId || ''),
+        summary: String(values.summary || '').trim() || null,
+        content: values.content || null,
         status: values.status === 0 ? 0 : 1,
         coverUrl:
           response.url || file?.url || editing.value?.coverUrl || null,

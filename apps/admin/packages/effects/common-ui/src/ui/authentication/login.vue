@@ -60,27 +60,29 @@ const [Form, formApi] = useVbenForm(
 );
 const router = useRouter();
 
-const REMEMBER_ME_KEY = `REMEMBER_ME_PHONE_${location.hostname}`;
-const LEGACY_REMEMBER_ME_KEY = `REMEMBER_ME_USERNAME_${location.hostname}`;
+/** v2：丢弃历史上预填的默认账号缓存，仅保留用户主动勾选「记住我」后的手机号 */
+const REMEMBER_ME_KEY = `REMEMBER_ME_PHONE_V2_${location.hostname}`;
+const LEGACY_KEYS = [
+  `REMEMBER_ME_PHONE_${location.hostname}`,
+  `REMEMBER_ME_USERNAME_${location.hostname}`,
+];
+
+try {
+  for (const key of LEGACY_KEYS) localStorage.removeItem(key);
+} catch {
+  /* ignore */
+}
 
 function resolveRememberedPhone() {
-  const candidates = [
-    localStorage.getItem(REMEMBER_ME_KEY),
-    localStorage.getItem(LEGACY_REMEMBER_ME_KEY),
-  ];
-  for (const value of candidates) {
-    const phone = String(value || '').trim();
-    if (/^1[3-9]\d{9}$/.test(phone)) {
-      return phone;
-    }
+  try {
+    const phone = String(localStorage.getItem(REMEMBER_ME_KEY) || '').trim();
+    return /^1[3-9]\d{9}$/.test(phone) ? phone : '';
+  } catch {
+    return '';
   }
-  // 清掉历史用户名等无效缓存，避免再次回填 admin 等账号
-  localStorage.removeItem(LEGACY_REMEMBER_ME_KEY);
-  return '';
 }
 
 const localPhone = resolveRememberedPhone();
-
 const rememberMe = ref(!!localPhone);
 
 async function handleSubmit() {
@@ -88,12 +90,15 @@ async function handleSubmit() {
   const values = await formApi.getValues();
   if (valid) {
     const account = String(values?.phone || values?.username || '').trim();
-    if (rememberMe.value && /^1[3-9]\d{9}$/.test(account)) {
-      localStorage.setItem(REMEMBER_ME_KEY, account);
-    } else {
-      localStorage.removeItem(REMEMBER_ME_KEY);
+    try {
+      if (rememberMe.value && /^1[3-9]\d{9}$/.test(account)) {
+        localStorage.setItem(REMEMBER_ME_KEY, account);
+      } else {
+        localStorage.removeItem(REMEMBER_ME_KEY);
+      }
+    } catch {
+      /* ignore */
     }
-    localStorage.removeItem(LEGACY_REMEMBER_ME_KEY);
     emit('submit', values);
   }
 }
@@ -103,12 +108,9 @@ function handleGo(path: string) {
 }
 
 onMounted(() => {
-  if (localPhone) {
-    if (props.formSchema.some((item) => item.fieldName === 'phone')) {
-      formApi.setFieldValue('phone', localPhone);
-    } else {
-      formApi.setFieldValue('username', localPhone);
-    }
+  if (!localPhone) return;
+  if (props.formSchema.some((item) => item.fieldName === 'phone')) {
+    formApi.setFieldValue('phone', localPhone);
   }
 });
 

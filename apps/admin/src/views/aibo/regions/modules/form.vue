@@ -11,19 +11,7 @@ import { useVbenForm } from '#/adapter/form';
 import { createRegion, fetchRegion, updateRegion } from '#/api';
 
 import { DrawerBody } from '../../modules/drawer';
-
-const CITY_OPTIONS = [
-  '深圳',
-  '广州',
-  '东莞',
-  '佛山',
-  '惠州',
-  '珠海',
-  '上海',
-  '杭州',
-  '苏州',
-  '南京',
-].map((v) => ({ label: v, value: v }));
+import { CHINA_CITY_OPTIONS } from '../../modules/china-city-options';
 
 const emit = defineEmits<{ success: [] }>();
 const formData = ref<RegionItem>();
@@ -44,8 +32,13 @@ const [Form, formApi] = useVbenForm({
       component: 'Select',
       componentProps: {
         class: 'w-full',
-        mode: 'multiple',
-        options: CITY_OPTIONS,
+        filterOption: true,
+        maxTagCount: 'responsive',
+        mode: 'tags',
+        optionFilterProp: 'label',
+        options: CHINA_CITY_OPTIONS,
+        placeholder: '搜索或选择城市，也可直接输入',
+        showSearch: true,
       },
       fieldName: 'cities',
       label: '覆盖城市',
@@ -66,7 +59,15 @@ const [Drawer, drawerApi] = useVbenDrawer({
       const values = await formApi.getValues();
       const payload = {
         name: String(values.name || '').trim(),
-        cities: (values.cities as string[]) || [],
+        cities: [...new Set(
+          ((values.cities as string[]) || [])
+            .map((city) =>
+              String(city || '')
+                .trim()
+                .replace(/市$/, ''),
+            )
+            .filter(Boolean),
+        )],
         status: values.status === 0 ? 0 : 1,
       };
       if (formData.value?.id) {

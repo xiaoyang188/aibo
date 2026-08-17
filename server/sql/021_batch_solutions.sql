@@ -1,13 +1,19 @@
 -- 新增行业分类 + 批量方案数据（用于分页测试）
 
-INSERT IGNORE INTO solution_category (id, name, sort, status) VALUES
+INSERT INTO solution_category (id, name, sort, status) VALUES
   ('scat_medical', '医疗健康', 3, 1),
   ('scat_finance', '金融机构', 4, 1),
   ('scat_retail', '新零售', 5, 1),
   ('scat_mfg', '智能制造', 6, 1),
-  ('scat_gov', '政务服务', 7, 1);
+  ('scat_gov', '政务服务', 7, 1)
+ON DUPLICATE KEY UPDATE
+  name = VALUES(name),
+  sort = VALUES(sort),
+  status = VALUES(status),
+  updated_at = NOW();
 
-INSERT IGNORE INTO solution (id, title, category_id, summary, cover_url, content, status) VALUES
+-- 不可用 INSERT IGNORE：乱码行已存在时不会更新
+INSERT INTO solution (id, title, category_id, summary, cover_url, content, status) VALUES
 
 -- 医疗健康
 ('sol_med_01', '诊所 IT 一体化方案', 'scat_medical', '台式机 + HIS 终端 + 标签打印，覆盖挂号、收费、药房全流程',
@@ -102,4 +108,12 @@ INSERT IGNORE INTO solution (id, title, category_id, summary, cover_url, content
 
 ('sol_edu_02', '培训机构教室方案', 'scat_edu', '学生机 + 教师机 + 投影，培训教室整体租赁',
  'https://images.unsplash.com/photo-1524178232363-1fb2b075b655?w=400&q=80',
- '<div style="background:linear-gradient(135deg,#f0f7ff,#fff);border-radius:12px;padding:32px;margin-bottom:36px;"><p style="font-size:18px;line-height:1.8;color:#333;margin:0;">面向 IT 培训、职业技能培训机构，提供学生工位机 + 教师主控机 + 投影设备的教室整体租赁方案。</p></div><img src="https://images.unsplash.com/photo-1524178232363-1fb2b075b655?w=800&q=80" alt="培训教室" style="width:100%;border-radius:10px;object-fit:cover;height:280px;margin-bottom:32px;" /><h2>适用场景</h2><ul><li>IT 编程培训班</li><li>设计类实操培训</li><li>会计电算化培训</li><li>企业内训教室</li></ul><div style="background:#fff8f0;border-radius:10px;padding:24px;margin-top:32px;"><p style="font-weight:600;margin:0 0 8px;">📞 咨询热线：400-888-6688</p></div>', 1);
+ '<div style="background:linear-gradient(135deg,#f0f7ff,#fff);border-radius:12px;padding:32px;margin-bottom:36px;"><p style="font-size:18px;line-height:1.8;color:#333;margin:0;">面向 IT 培训、职业技能培训机构，提供学生工位机 + 教师主控机 + 投影设备的教室整体租赁方案。</p></div><img src="https://images.unsplash.com/photo-1524178232363-1fb2b075b655?w=800&q=80" alt="培训教室" style="width:100%;border-radius:10px;object-fit:cover;height:280px;margin-bottom:32px;" /><h2>适用场景</h2><ul><li>IT 编程培训班</li><li>设计类实操培训</li><li>会计电算化培训</li><li>企业内训教室</li></ul><div style="background:#fff8f0;border-radius:10px;padding:24px;margin-top:32px;"><p style="font-weight:600;margin:0 0 8px;">📞 咨询热线：400-888-6688</p></div>', 1)
+ON DUPLICATE KEY UPDATE
+  title = VALUES(title),
+  category_id = VALUES(category_id),
+  summary = VALUES(summary),
+  cover_url = VALUES(cover_url),
+  content = VALUES(content),
+  status = VALUES(status),
+  updated_at = NOW();

@@ -37,9 +37,13 @@ function createRequestClient(baseURL: string, options?: RequestClientOptions) {
       accessStore.isAccessChecked
     ) {
       accessStore.setLoginExpired(true);
-    } else {
-      await authStore.logout();
+      return;
     }
+    // 已在登录页时不要再走 logout 接口，避免 401 递归把登录按钮卡死
+    if (!accessStore.isAccessChecked) {
+      return;
+    }
+    await authStore.logout(false);
   }
 
   async function doRefreshToken() {
@@ -95,7 +99,7 @@ function createRequestClient(baseURL: string, options?: RequestClientOptions) {
 
   client.addResponseInterceptor(
     errorMessageResponseInterceptor((msg: string, error) => {
-      const responseData = error?.response?.data ?? {};
+      const responseData = error?.response?.data ?? error?.data ?? {};
       const errorMessage =
         responseData?.msg ?? responseData?.error ?? responseData?.message ?? '';
       message.error(errorMessage || msg);
