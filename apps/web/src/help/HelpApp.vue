@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import { onMounted, ref } from 'vue';
+import { computed, onMounted, ref } from 'vue';
 import SiteChrome from '@/shared/SiteChrome.vue';
 import SiteFooter from '@/shared/SiteFooter.vue';
+import SiteBreadcrumb, { type BreadcrumbItem } from '@/shared/SiteBreadcrumb.vue';
 import RefCtaStrip from '@/shared/RefCtaStrip.vue';
 import RichContent from '@/shared/RichContent.vue';
 import EmptyState from '@/shared/EmptyState.vue';
@@ -11,6 +12,17 @@ const list = ref<ArticleItem[]>([]);
 const current = ref<ArticleItem | null>(null);
 const loading = ref(true);
 const error = ref('');
+
+const breadcrumbItems = computed((): BreadcrumbItem[] => {
+  const items = [
+    { label: '首页', href: '/' },
+    { label: '帮助中心', href: current.value ? '/help.html' : undefined },
+  ];
+  if (current.value?.title) {
+    items.push({ label: current.value.title });
+  }
+  return items;
+});
 
 async function openArticle(id: string) {
   error.value = '';
@@ -46,11 +58,7 @@ onMounted(async () => {
 
     <div class="ref-page-hero">
       <div class="container">
-        <nav class="breadcrumb" aria-label="面包屑">
-          <a href="/">首页</a>
-          <span class="breadcrumb-sep" aria-hidden="true">/</span>
-          <span class="breadcrumb-current">帮助中心</span>
-        </nav>
+        <SiteBreadcrumb :items="breadcrumbItems" />
         <h1>帮助中心</h1>
         <p>租赁流程、账号与常见问题说明，便于企业客户快速自助了解。</p>
       </div>

@@ -2,6 +2,7 @@
 import { computed, onMounted, ref } from 'vue';
 import SiteChrome from '@/shared/SiteChrome.vue';
 import SiteFooter from '@/shared/SiteFooter.vue';
+import SiteBreadcrumb from '@/shared/SiteBreadcrumb.vue';
 import RefCtaStrip from '@/shared/RefCtaStrip.vue';
 import RichContent from '@/shared/RichContent.vue';
 import { fetchCmsPage, fetchSiteConfig, type CmsPage, type SiteConfig } from '@/shared/api';
@@ -51,11 +52,12 @@ onMounted(async () => {
 
     <div class="ref-page-hero">
       <div class="container">
-        <nav class="breadcrumb" aria-label="面包屑">
-          <a href="/">首页</a>
-          <span class="breadcrumb-sep" aria-hidden="true">/</span>
-          <span class="breadcrumb-current">关于矮萝卜</span>
-        </nav>
+        <SiteBreadcrumb
+          :items="[
+            { label: '首页', href: '/' },
+            { label: '关于矮萝卜' },
+          ]"
+        />
         <h1>{{ page?.title || '关于矮萝卜' }}</h1>
         <p>
           专注企业 IT 设备租赁，为中小企业与集团客户提供笔记本、台式机、打印机等设备的按需租赁与运维服务。

@@ -24,7 +24,7 @@
         bindtap="onTab"
       >订单</view>
     </view>
-    <text class="read-all" bindtap="onReadAll">全部已读</text>
+    <text wx:if="{{hasUnread}}" class="read-all" bindtap="onReadAll">全部已读</text>
   </view>
 
   <view class="list" wx:if="{{list.length}}">

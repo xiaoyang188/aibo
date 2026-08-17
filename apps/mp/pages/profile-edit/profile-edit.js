@@ -31,6 +31,7 @@ Page({
     birthday: '',
     phoneMask: '',
     today: todayStr(),
+    birthdayStart: '1900-01-01',
   },
 
   onLoad() {

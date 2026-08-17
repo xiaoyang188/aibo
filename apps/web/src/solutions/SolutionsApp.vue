@@ -2,6 +2,7 @@
 import { computed, onMounted, ref } from 'vue';
 import SiteChrome from '@/shared/SiteChrome.vue';
 import SiteFooter from '@/shared/SiteFooter.vue';
+import SiteBreadcrumb, { type BreadcrumbItem } from '@/shared/SiteBreadcrumb.vue';
 import RefCtaStrip from '@/shared/RefCtaStrip.vue';
 import EmptyState from '@/shared/EmptyState.vue';
 import {
@@ -33,6 +34,20 @@ const filterLabel = computed(() =>
     ? categories.value.find((c) => c.id === categoryId.value)?.name || '方案'
     : '全部',
 );
+
+const breadcrumbItems = computed((): BreadcrumbItem[] => {
+  const items = [
+    { label: '首页', href: '/' },
+    {
+      label: '行业方案',
+      href: categoryId.value ? '/solutions.html' : undefined,
+    },
+  ];
+  if (categoryId.value) {
+    items.push({ label: filterLabel.value });
+  }
+  return items;
+});
 
 const totalPages = computed(() =>
   Math.max(1, Math.ceil(total.value / PAGE_SIZE)),
@@ -172,11 +187,7 @@ onMounted(async () => {
 
     <div class="ref-page-hero">
       <div class="container">
-        <nav class="breadcrumb" aria-label="面包屑">
-          <a href="/">首页</a>
-          <span class="breadcrumb-sep" aria-hidden="true">/</span>
-          <span class="breadcrumb-current">行业方案</span>
-        </nav>
+        <SiteBreadcrumb :items="breadcrumbItems" />
         <h1>全场景行业解决方案</h1>
         <p>按行业场景配置设备与服务组合，降低固定资产投入，覆盖智慧教育、企业办公等多行业。</p>
       </div>

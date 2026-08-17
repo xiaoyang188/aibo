@@ -56,7 +56,7 @@
           class="cell-picker"
           mode="date"
           value="{{birthday || '2000-01-01'}}"
-          start="1950-01-01"
+          start="{{birthdayStart}}"
           end="{{today}}"
           bindchange="onBirthdayChange"
         >

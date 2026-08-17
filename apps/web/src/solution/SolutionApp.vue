@@ -2,6 +2,7 @@
 import { computed, onMounted, ref } from 'vue';
 import SiteChrome from '@/shared/SiteChrome.vue';
 import SiteFooter from '@/shared/SiteFooter.vue';
+import SiteBreadcrumb, { type BreadcrumbItem } from '@/shared/SiteBreadcrumb.vue';
 import RefCtaStrip from '@/shared/RefCtaStrip.vue';
 import RichContent from '@/shared/RichContent.vue';
 import { fetchSolution, type SolutionItem } from '@/shared/api';
@@ -18,6 +19,22 @@ const coverStyle = computed(() => {
     backgroundSize: 'cover',
     backgroundPosition: 'center',
   };
+});
+
+const breadcrumbItems = computed((): BreadcrumbItem[] => {
+  const items = [
+    { label: '首页', href: '/' },
+    { label: '行业方案', href: '/solutions.html' },
+  ];
+  const d = detail.value;
+  if (d?.categoryId && d.categoryName) {
+    items.push({
+      label: d.categoryName,
+      href: `/solutions.html?categoryId=${encodeURIComponent(d.categoryId)}`,
+    });
+  }
+  items.push({ label: d?.title || '方案详情' });
+  return items;
 });
 
 onMounted(async () => {
@@ -42,13 +59,7 @@ onMounted(async () => {
   <div class="page-bg page-inner">
     <SiteChrome active="solutions" />
     <div class="container solution-detail-wrap">
-      <nav class="breadcrumb" aria-label="面包屑">
-        <a href="/">首页</a>
-        <span class="breadcrumb-sep" aria-hidden="true">/</span>
-        <a href="/solutions.html">行业方案</a>
-        <span class="breadcrumb-sep" aria-hidden="true">/</span>
-        <span class="breadcrumb-current">{{ detail?.title || '方案详情' }}</span>
-      </nav>
+      <SiteBreadcrumb :items="breadcrumbItems" />
 
       <p v-if="loading" style="color: #999; padding: 24px 0">加载中…</p>
       <p v-else-if="error" style="color: #b42318">{{ error }}</p>

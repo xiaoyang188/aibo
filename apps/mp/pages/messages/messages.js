@@ -22,6 +22,8 @@ Page({
     loadingMore: false,
     hasMore: true,
     empty: false,
+    hasUnread: false,
+    readingAll: false,
   },
 
   onShow() {
@@ -50,6 +52,7 @@ Page({
         empty: true,
         hasMore: false,
         loading: false,
+        hasUnread: false,
       });
       return;
     }
@@ -91,6 +94,7 @@ Page({
             page,
             hasMore: list.length < total,
             empty: list.length === 0,
+            hasUnread: list.some((item) => item.unread),
             [key]: false,
           });
         });
@@ -142,7 +146,8 @@ Page({
   },
 
   onReadAll() {
-    if (!this.data.loggedIn) return;
+    if (!this.data.loggedIn || this.data.readingAll || !this.data.hasUnread) return;
+    this.setData({ readingAll: true });
     request({
       path: '/v1/mp/messages/read-all',
       method: 'POST',
@@ -155,6 +160,9 @@ Page({
       })
       .catch((e) => {
         wx.showToast({ title: (e && e.message) || '操作失败', icon: 'none' });
+      })
+      .finally(() => {
+        this.setData({ readingAll: false });
       });
   },
 

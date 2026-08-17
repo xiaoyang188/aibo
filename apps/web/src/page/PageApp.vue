@@ -2,6 +2,7 @@
 import { computed, onMounted, ref, watchEffect } from 'vue';
 import SiteChrome from '@/shared/SiteChrome.vue';
 import SiteFooter from '@/shared/SiteFooter.vue';
+import SiteBreadcrumb from '@/shared/SiteBreadcrumb.vue';
 import RefCtaStrip from '@/shared/RefCtaStrip.vue';
 import RichContent from '@/shared/RichContent.vue';
 import EmptyState from '@/shared/EmptyState.vue';
@@ -40,11 +41,12 @@ onMounted(async () => {
 
     <div class="ref-page-hero">
       <div class="container">
-        <nav class="breadcrumb" aria-label="面包屑">
-          <a href="/">首页</a>
-          <span class="breadcrumb-sep" aria-hidden="true">/</span>
-          <span class="breadcrumb-current">{{ title }}</span>
-        </nav>
+        <SiteBreadcrumb
+          :items="[
+            { label: '首页', href: '/' },
+            { label: title },
+          ]"
+        />
         <h1>{{ title }}</h1>
       </div>
     </div>

@@ -51,11 +51,13 @@
         <span>企业 IT 租赁 · 仅面向企业客户</span>
       </div>
     </div>
+    <BackToTop />
   </footer>
 </template>
 
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue';
+import BackToTop from '@/shared/BackToTop.vue';
 import {
   fetchSiteConfig,
   type FooterColumn,
