@@ -1,5 +1,5 @@
 /** 本地联调时改为 true，并勾选「不校验合法域名」 */
-const USE_LOCAL_API = true;
+const USE_LOCAL_API = false;
 
 App({
   globalData: {

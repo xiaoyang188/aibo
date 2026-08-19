@@ -20,8 +20,8 @@ class MpLeadCreateDTO {
   @Rule(RuleType.string().required().max(11).pattern(/^1[3-9]\d{9}$/))
   phone: string;
 
-  @Rule(RuleType.string().optional().allow('', null).max(64))
-  city?: string;
+  @Rule(RuleType.string().required().max(64))
+  city: string;
 
   @Rule(RuleType.string().required().max(64))
   monthlyVolume: string;
@@ -57,8 +57,12 @@ export class MpLeadController {
   async create(@Body() body: MpLeadCreateDTO) {
     const companyName = String(body.companyName || '').trim();
     const monthlyVolume = String(body.monthlyVolume || '').trim();
+    const city = String(body.city || '').trim();
     if (!companyName) {
       throw new BizError(ErrorCode.VALIDATION, '请填写公司名称');
+    }
+    if (!city) {
+      throw new BizError(ErrorCode.VALIDATION, '请填写企业所在城市');
     }
     if (!monthlyVolume) {
       throw new BizError(ErrorCode.VALIDATION, '请选择月打印量');
@@ -95,7 +99,7 @@ export class MpLeadController {
       source,
       contactName: body.contactName,
       phone: body.phone,
-      city: body.city || '深圳',
+      city,
       monthlyVolume,
       industryNeed: companyName,
       devices,

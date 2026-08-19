@@ -58,8 +58,18 @@
           bindinput="onPhone"
         />
       </view>
-
-      <view class="cell cell--stack">
+      <view class="cell">
+        <text class="cell-label">企业所在城市<text class="req">*</text></text>
+        <input
+          class="cell-input"
+          placeholder="请输入企业所在城市"
+          placeholder-class="cell-placeholder"
+          value="{{city}}"
+          maxlength="64"
+          bindinput="onCity"
+        />
+      </view>
+      <view class="cell cell--stack cell--last">
         <text class="cell-label cell-label--block">月打印量<text class="req">*</text></text>
         <view class="volume-grid">
           <view
@@ -70,17 +80,6 @@
             bindtap="onVolume"
           >{{ item }}</view>
         </view>
-      </view>
-      <view class="cell cell--last">
-        <text class="cell-label">城市</text>
-        <input
-          class="cell-input"
-          placeholder="默认深圳"
-          placeholder-class="cell-placeholder"
-          value="{{city}}"
-          maxlength="64"
-          bindinput="onCity"
-        />
       </view>
     </view>
   </view>

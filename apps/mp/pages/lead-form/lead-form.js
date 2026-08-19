@@ -13,7 +13,7 @@ Page({
     companyName: '',
     contactName: '',
     phone: '',
-    city: '深圳',
+    city: '',
     monthlyVolume: '',
     volumeOptions: [],
     submitting: false,
@@ -87,7 +87,7 @@ Page({
     const companyName = (this.data.companyName || '').trim().slice(0, 128);
     const contactName = (this.data.contactName || '').trim().slice(0, 64);
     const phone = (this.data.phone || '').trim();
-    const city = ((this.data.city || '').trim() || '深圳').slice(0, 64);
+    const city = (this.data.city || '').trim().slice(0, 64);
     const monthlyVolume = (this.data.monthlyVolume || '').trim();
 
     if (!companyName) {
@@ -100,6 +100,10 @@ Page({
     }
     if (!isValidMobilePhone(phone)) {
       wx.showToast({ title: '请填写正确的11位手机号', icon: 'none' });
+      return;
+    }
+    if (!city) {
+      wx.showToast({ title: '请填写企业所在城市', icon: 'none' });
       return;
     }
     if (!monthlyVolume) {

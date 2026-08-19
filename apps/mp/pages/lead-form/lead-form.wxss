@@ -100,7 +100,7 @@
 }
 
 .cell-label {
-  width: 168rpx;
+  width: 220rpx;
   flex-shrink: 0;
   font-size: 28rpx;
   color: var(--aibo-ink);

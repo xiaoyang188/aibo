@@ -38,6 +38,7 @@ export const DEFAULT_AD_SLOTS: AdSlotItem[] = [
     builtin: true,
   },
   { label: "服务网络", value: "map_banner", channel: "web", builtin: true },
+  { label: "方案侧栏", value: "solution_banner", channel: "web", builtin: true },
   { label: "杂志横幅", value: "mag_banner", channel: "web", builtin: true },
   { label: "首页轮播", value: "mp_home_banner", channel: "mp", builtin: true },
 ];

@@ -22,7 +22,7 @@ const coverStyle = computed(() => {
 });
 
 const breadcrumbItems = computed((): BreadcrumbItem[] => {
-  const items = [
+  const items: BreadcrumbItem[] = [
     { label: '首页', href: '/' },
     { label: '行业方案', href: '/solutions.html' },
   ];

@@ -14,7 +14,7 @@ const loading = ref(true);
 const error = ref('');
 
 const breadcrumbItems = computed((): BreadcrumbItem[] => {
-  const items = [
+  const items: BreadcrumbItem[] = [
     { label: '首页', href: '/' },
     { label: '帮助中心', href: current.value ? '/help.html' : undefined },
   ];
