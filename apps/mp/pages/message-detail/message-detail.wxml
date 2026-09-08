@@ -13,13 +13,8 @@
   </view>
 
   <view class="msg-panel">
-    <view class="msg-body" wx:if="{{contentLines.length}}">
-      <text
-        class="msg-para"
-        wx:for="{{contentLines}}"
-        wx:for-item="line"
-        wx:key="*this"
-      >{{ line }}</text>
+    <view class="msg-body" wx:if="{{item.content}}">
+      <rich-content html="{{item.content}}" />
     </view>
     <text wx:else class="msg-empty">暂无正文</text>
 

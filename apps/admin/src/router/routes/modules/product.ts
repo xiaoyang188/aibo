@@ -6,7 +6,7 @@ const routes: RouteRecordRaw[] = [
     meta: {
       icon: 'lucide:package',
       order: 20,
-      title: '商品配置',
+      title: '设备管理',
     },
     name: 'Product',
     path: '/product',
@@ -26,7 +26,7 @@ const routes: RouteRecordRaw[] = [
         component: () => import('#/views/aibo/devices/index.vue'),
         meta: {
           icon: 'lucide:monitor',
-          title: '设备管理',
+          title: '设备列表',
         },
       },
       {

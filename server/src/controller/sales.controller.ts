@@ -63,6 +63,11 @@ export class SalesController {
     return ok({ list }, this.ctx.requestId);
   }
 
+  @Get('/:id/relations')
+  async relations(@Param('id') id: string) {
+    return ok(await this.salesService.listRelations(id), this.ctx.requestId);
+  }
+
   @Get('/:id')
   async detail(@Param('id') id: string) {
     return ok(await this.salesService.getById(id), this.ctx.requestId);

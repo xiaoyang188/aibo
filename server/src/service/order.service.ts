@@ -119,6 +119,18 @@ export class OrderService {
     };
   }
 
+  async listBySalesName(salesName: string) {
+    const name = String(salesName || '').trim();
+    if (!name) return [];
+    const rows = await this.mysqlService.query<OrderRow[]>(
+      `SELECT * FROM lease_order WHERE sales_name = ?
+       ORDER BY updated_at DESC
+       LIMIT 200`,
+      [name],
+    );
+    return rows.map((r) => this.toDto(r));
+  }
+
   /** 小程序：按登录账号查本人订单（经线索 mp_user_id 关联，与留资手机号无关） */
   async listByMpUser(query: {
     mpUserId: string;

@@ -79,6 +79,9 @@ class AdSaveDTO {
   @Rule(RuleType.string().optional().allow('', null).max(1024))
   videoUrl?: string | null;
 
+  @Rule(RuleType.string().optional().allow('', null).max(255))
+  videoKey?: string | null;
+
   @Rule(RuleType.string().optional().allow('', null))
   startAt?: string | null;
 

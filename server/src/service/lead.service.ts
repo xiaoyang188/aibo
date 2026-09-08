@@ -147,6 +147,18 @@ export class LeadService {
     };
   }
 
+  async listBySalesName(salesName: string) {
+    const name = String(salesName || '').trim();
+    if (!name) return [];
+    const rows = await this.mysqlService.query<LeadRow[]>(
+      `SELECT * FROM lead_intent WHERE sales_name = ?
+       ORDER BY created_at DESC
+       LIMIT 200`,
+      [name],
+    );
+    return rows.map((r) => this.toDto(r));
+  }
+
   /** 导出当前筛选条件下全部线索（上限 5000） */
   async exportCsv(query: {
     source?: string;

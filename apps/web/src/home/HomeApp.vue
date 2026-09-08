@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue';
-import SiteChrome from '@/shared/SiteChrome.vue';
-import SiteFooter from '@/shared/SiteFooter.vue';
-import SplashOverlay from '@/shared/SplashOverlay.vue';
+import { computed, nextTick, onMounted, onUnmounted, ref, watch } from "vue";
+import SiteChrome from "@/shared/SiteChrome.vue";
+import SiteFooter from "@/shared/SiteFooter.vue";
+import SplashOverlay from "@/shared/SplashOverlay.vue";
 import {
   fetchAds,
   fetchHomeConfig,
@@ -11,7 +11,7 @@ import {
   type AdItem,
   type HomeAdvantage,
   type SolutionItem,
-} from '@/shared/api';
+} from "@/shared/api";
 
 const showSplash = ref(true);
 
@@ -22,7 +22,7 @@ function onSplashDone() {
 }
 
 function preloadHeroImage(url: string) {
-  const src = String(url || '').trim();
+  const src = String(url || "").trim();
   if (!src) return Promise.resolve();
   return new Promise<void>((resolve) => {
     const img = new Image();
@@ -32,7 +32,7 @@ function preloadHeroImage(url: string) {
     };
     const timer = window.setTimeout(done, 8000);
     img.onload = () => {
-      if (typeof img.decode === 'function') {
+      if (typeof img.decode === "function") {
         img.decode().then(done).catch(done);
       } else {
         done();
@@ -46,70 +46,69 @@ function preloadHeroImage(url: string) {
 function isHeroPriority(item: { ad: AdItem; key: string }) {
   const first = banners.value[0];
   if (!first || item.ad.id !== first.id) return false;
-  return item.key.startsWith('real-') || item.key.startsWith('solo-');
+  return item.key.startsWith("real-") || item.key.startsWith("solo-");
 }
 
-const PLACEHOLDER_IMG = '/assets/quexingtu.png';
+const PLACEHOLDER_IMG = "/assets/quexingtu.png";
 
 const FALLBACK_DUAL_ADS: AdItem[] = [
   {
-    id: 'dual-fb-1',
-    title: 'AI 智能教育',
-    slot: 'promo_banner',
-    imageUrl: '/assets/mock/dual-office.jpg',
-    linkUrl: '/consult.html',
+    id: "dual-fb-1",
+    title: "AI 智能教育",
+    slot: "promo_banner",
+    imageUrl: "/assets/mock/dual-office.jpg",
+    linkUrl: "/consult.html",
   },
   {
-    id: 'dual-fb-2',
-    title: '校园云打印',
-    slot: 'promo_banner',
-    imageUrl: '/assets/mock/dual-label.jpg',
-    linkUrl: '/consult.html',
+    id: "dual-fb-2",
+    title: "校园云打印",
+    slot: "promo_banner",
+    imageUrl: "/assets/mock/dual-label.jpg",
+    linkUrl: "/consult.html",
   },
 ];
 
 const FALLBACK_SOLUTION_AD: AdItem = {
-  id: 'sol-fb-1',
-  title: '企业 IT 全场景租赁方案',
-  slot: 'solution_banner',
-  imageUrl: '/assets/mock/solution-featured.jpg',
-  linkUrl: '/solutions.html',
+  id: "sol-fb-1",
+  title: "企业 IT 全场景租赁方案",
+  slot: "solution_banner",
+  imageUrl: "/assets/mock/solution-featured.jpg",
+  linkUrl: "/solutions.html",
 };
 
 /** 无 CMS 广告时仅保留一条缺省 Banner，避免满屏 mock */
 const FALLBACK_BANNERS: AdItem[] = [
   {
-    id: 'fb1',
-    title: '免押金租赁·即租即用',
-    slot: 'home_banner',
+    id: "fb1",
+    title: "免押金租赁·即租即用",
+    slot: "home_banner",
     imageUrl: PLACEHOLDER_IMG,
-    linkUrl: '/consult.html',
+    linkUrl: "/consult.html",
   },
 ];
 
 const FEATURE_ICON_PATHS = [
-  ['M2 3h20v14H2z', 'M8 21h8', 'M12 17v4'],
+  ["M2 3h20v14H2z", "M8 21h8", "M12 17v4"],
   [
-    'M12 2v4',
-    'M12 18v4',
-    'M4.93 4.93l2.83 2.83',
-    'M16.24 16.24l2.83 2.83',
-    'M2 12h4',
-    'M18 12h4',
-    'M4.93 19.07l2.83-2.83',
-    'M16.24 7.76l2.83-2.83',
+    "M12 2v4",
+    "M12 18v4",
+    "M4.93 4.93l2.83 2.83",
+    "M16.24 16.24l2.83 2.83",
+    "M2 12h4",
+    "M18 12h4",
+    "M4.93 19.07l2.83-2.83",
+    "M16.24 7.76l2.83-2.83",
   ],
   [
-    'M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z',
-    'M3.27 6.96L12 12.01l8.73-5.05',
-    'M12 22.08V12',
+    "M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z",
+    "M3.27 6.96L12 12.01l8.73-5.05",
+    "M12 22.08V12",
   ],
-  ['M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z'],
+  ["M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"],
 ];
 
-const siteHotline = ref('400-888-6688');
-const videoOpen = ref(false);
-const videoUrl = ref('');
+const siteHotline = ref("400-888-6688");
+const playingVideoId = ref<string | null>(null);
 const advantages = ref<HomeAdvantage[]>([]);
 const banners = ref<AdItem[]>([]);
 const promoAds = ref<AdItem[]>([]);
@@ -129,11 +128,13 @@ const dualOffsetPx = ref(0);
 const dualMaxOffset = ref(0);
 const dualAnimating = ref(false);
 const dualCanPrev = computed(() => dualOffsetPx.value > 1);
-const dualCanNext = computed(() => dualMaxOffset.value - dualOffsetPx.value > 1);
+const dualCanNext = computed(
+  () => dualMaxOffset.value - dualOffsetPx.value > 1,
+);
 let dualResizeObs: ResizeObserver | null = null;
 const loading = ref(true);
 const pageReady = ref(false);
-const error = ref('');
+const error = ref("");
 let timer: ReturnType<typeof setInterval> | null = null;
 let mapTimer: ReturnType<typeof setInterval> | null = null;
 
@@ -148,7 +149,9 @@ function dualGapPx(track: Element) {
 }
 
 function dualStepOffsets(viewport: HTMLElement, track: HTMLElement) {
-  const cards = Array.from(track.querySelectorAll<HTMLElement>('.ref-dual-card'));
+  const cards = Array.from(
+    track.querySelectorAll<HTMLElement>(".ref-dual-card"),
+  );
   const vw = viewport.clientWidth;
   const maxOffset = Math.max(0, track.scrollWidth - vw);
   const gap = dualGapPx(track);
@@ -167,14 +170,14 @@ function dualStepOffsets(viewport: HTMLElement, track: HTMLElement) {
 
 function syncDualCarousel() {
   const viewport = dualViewportRef.value;
-  const track = viewport?.querySelector<HTMLElement>('.ref-dual-track');
+  const track = viewport?.querySelector<HTMLElement>(".ref-dual-track");
   if (!viewport || !track) {
     dualOffsetPx.value = 0;
     dualMaxOffset.value = 0;
     return;
   }
 
-  viewport.style.setProperty('--dual-vw', `${viewport.clientWidth}px`);
+  viewport.style.setProperty("--dual-vw", `${viewport.clientWidth}px`);
   void track.offsetWidth;
 
   const { steps, maxOffset } = dualStepOffsets(viewport, track);
@@ -214,13 +217,14 @@ const solutionAd = computed(() =>
 );
 
 const solutionAdImage = computed(
-  () => solutionAd.value.imageUrl || FALLBACK_SOLUTION_AD.imageUrl || '',
+  () => solutionAd.value.imageUrl || FALLBACK_SOLUTION_AD.imageUrl || "",
 );
 
 /** 首尾各克隆一张，实现单向无缝循环 */
 const railBanners = computed(() => {
   const list = banners.value;
-  if (list.length < 2) return list.map((ad, i) => ({ ad, key: `solo-${ad.id}-${i}` }));
+  if (list.length < 2)
+    return list.map((ad, i) => ({ ad, key: `solo-${ad.id}-${i}` }));
   const last = list[list.length - 1];
   const first = list[0];
   return [
@@ -265,7 +269,7 @@ function finishRailLoop() {
 
 function onRailTransitionEnd(e: TransitionEvent) {
   if (e.target !== e.currentTarget) return;
-  if (e.propertyName && e.propertyName !== 'transform') return;
+  if (e.propertyName && e.propertyName !== "transform") return;
   finishRailLoop();
 }
 
@@ -310,8 +314,8 @@ function nextSlide(fromAuto = false) {
 function onBannerImgError(e: Event) {
   const el = e.target as HTMLImageElement | null;
   if (!el) return;
-  if (el.dataset.fallback === '1') return;
-  el.dataset.fallback = '1';
+  if (el.dataset.fallback === "1") return;
+  el.dataset.fallback = "1";
   el.src = PLACEHOLDER_IMG;
 }
 
@@ -342,22 +346,20 @@ function productImg(_i: number, coverUrl?: string | null) {
 function playMedia(ad: AdItem | null | undefined) {
   if (!ad) return;
   if (ad.videoUrl) {
-    videoUrl.value = ad.videoUrl;
-    videoOpen.value = true;
+    playingVideoId.value = ad.id;
     return;
   }
   if (ad.linkUrl) {
-    window.open(ad.linkUrl, '_blank', 'noopener');
+    window.open(ad.linkUrl, "_blank", "noopener");
   }
 }
 
-function closeVideo() {
-  videoOpen.value = false;
-  videoUrl.value = '';
+function stopInlineVideo() {
+  playingVideoId.value = null;
 }
 
 function dualStyle(ad: AdItem) {
-  const url = ad.imageUrl || '';
+  const url = ad.imageUrl || "";
   if (!url) return undefined;
   return {
     backgroundImage: `url(${url})`,
@@ -395,11 +397,11 @@ onMounted(async () => {
       await Promise.all([
         fetchSiteConfig(),
         fetchHomeConfig(),
-        fetchAds('home_banner'),
-        fetchAds('promo_banner'),
-        fetchAds('strength_banner'),
-        fetchAds('map_banner'),
-        fetchAds('solution_banner'),
+        fetchAds("home_banner"),
+        fetchAds("promo_banner"),
+        fetchAds("strength_banner"),
+        fetchAds("map_banner"),
+        fetchAds("solution_banner"),
         fetchSolutions({ pageSize: 8 }),
       ]);
     siteHotline.value = site.bizHotline || siteHotline.value;
@@ -430,7 +432,7 @@ onMounted(async () => {
     const heroUrl = banners.value[0]?.imageUrl || PLACEHOLDER_IMG;
     await preloadHeroImage(heroUrl);
   } catch (e: any) {
-    error.value = e?.message || '加载失败';
+    error.value = e?.message || "加载失败";
     banners.value = FALLBACK_BANNERS;
     promoAds.value = [];
     videoAds.value = [];
@@ -449,10 +451,10 @@ onMounted(async () => {
 });
 
 onMounted(() => {
-  window.addEventListener('resize', syncDualCarousel);
+  window.addEventListener("resize", syncDualCarousel);
   nextTick(() => {
     syncDualCarousel();
-    if (typeof ResizeObserver !== 'undefined' && dualViewportRef.value) {
+    if (typeof ResizeObserver !== "undefined" && dualViewportRef.value) {
       dualResizeObs = new ResizeObserver(() => syncDualCarousel());
       dualResizeObs.observe(dualViewportRef.value);
     }
@@ -460,9 +462,10 @@ onMounted(() => {
 });
 
 onUnmounted(() => {
+  playingVideoId.value = null;
   if (timer) clearInterval(timer);
   if (mapTimer) clearInterval(mapTimer);
-  window.removeEventListener('resize', syncDualCarousel);
+  window.removeEventListener("resize", syncDualCarousel);
   dualResizeObs?.disconnect();
   dualResizeObs = null;
 });
@@ -470,10 +473,18 @@ onUnmounted(() => {
 
 <template>
   <div class="page-bg page-home-ref">
-    <SplashOverlay v-if="showSplash" :can-leave="pageReady" @done="onSplashDone" />
+    <SplashOverlay
+      v-if="showSplash"
+      :can-leave="pageReady"
+      @done="onSplashDone"
+    />
     <SiteChrome active="home" />
 
-    <p v-if="error" class="container" style="color: #b42318; padding: 12px 16px">
+    <p
+      v-if="error"
+      class="container"
+      style="color: #b42318; padding: 12px 16px"
+    >
       {{ error }}
     </p>
 
@@ -512,7 +523,13 @@ onUnmounted(() => {
             aria-label="上一张"
             @click.stop="prevSlide"
           >
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <svg
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              aria-hidden="true"
+            >
               <path
                 d="M15 6L9 12l6 6"
                 stroke="currentColor"
@@ -528,7 +545,13 @@ onUnmounted(() => {
             aria-label="下一张"
             @click.stop="() => nextSlide()"
           >
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <svg
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              aria-hidden="true"
+            >
               <path
                 d="M9 6l6 6-6 6"
                 stroke="currentColor"
@@ -540,7 +563,12 @@ onUnmounted(() => {
           </button>
         </template>
       </div>
-      <div v-if="banners.length > 1" class="ref-hero-progress" role="tablist" aria-label="轮播进度">
+      <div
+        v-if="banners.length > 1"
+        class="ref-hero-progress"
+        role="tablist"
+        aria-label="轮播进度"
+      >
         <button
           v-for="(_, i) in banners"
           :key="`${i}-${slide === i ? 'on' : 'off'}`"
@@ -549,7 +577,10 @@ onUnmounted(() => {
           :class="{ active: i === slide }"
           :aria-label="`第 ${i + 1} 张`"
           :aria-selected="i === slide"
-          @click="goSlide(i); restartAutoplay()"
+          @click="
+            goSlide(i);
+            restartAutoplay();
+          "
         >
           <span class="ref-hero-progress-bar" aria-hidden="true" />
         </button>
@@ -562,9 +593,18 @@ onUnmounted(() => {
         <div class="ref-features-grid">
           <div v-for="(item, i) in advantages" :key="i" class="ref-feature">
             <div class="ref-feature-icon" aria-hidden="true">
-              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <svg
+                width="28"
+                height="28"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+              >
                 <path
-                  v-for="(d, pi) in FEATURE_ICON_PATHS[i % FEATURE_ICON_PATHS.length]"
+                  v-for="(d, pi) in FEATURE_ICON_PATHS[
+                    i % FEATURE_ICON_PATHS.length
+                  ]"
                   :key="pi"
                   :d="d"
                 />
@@ -591,7 +631,13 @@ onUnmounted(() => {
             :disabled="!dualCanPrev"
             @click.stop="prevDualSlide"
           >
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              aria-hidden="true"
+            >
               <path
                 d="M15 6l-6 6 6 6"
                 stroke="currentColor"
@@ -611,7 +657,9 @@ onUnmounted(() => {
                 v-for="(ad, i) in dualAdsPool"
                 :key="ad.id"
                 class="ref-dual-card"
-                :class="i % 2 === 0 ? 'ref-dual-card--wide' : 'ref-dual-card--narrow'"
+                :class="
+                  i % 2 === 0 ? 'ref-dual-card--wide' : 'ref-dual-card--narrow'
+                "
                 :href="ad.linkUrl || '/consult.html'"
                 :style="dualStyle(ad)"
               ></a>
@@ -624,7 +672,13 @@ onUnmounted(() => {
             :disabled="!dualCanNext"
             @click.stop="nextDualSlide"
           >
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              aria-hidden="true"
+            >
               <path
                 d="M9 6l6 6-6 6"
                 stroke="currentColor"
@@ -645,13 +699,24 @@ onUnmounted(() => {
           v-for="ad in videoAds"
           :key="ad.id"
           class="ref-media-card"
+          :class="{ 'is-playing': playingVideoId === ad.id }"
           :style="
-            ad.imageUrl
+            ad.imageUrl && playingVideoId !== ad.id
               ? { backgroundImage: `url(${ad.imageUrl})` }
               : undefined
           "
         >
+          <video
+            v-if="playingVideoId === ad.id && ad.videoUrl"
+            class="ref-media-video"
+            :src="ad.videoUrl"
+            :poster="ad.imageUrl || undefined"
+            controls
+            autoplay
+            playsinline
+          />
           <button
+            v-else
             type="button"
             class="ref-media-play"
             aria-label="播放视频"
@@ -661,6 +726,15 @@ onUnmounted(() => {
             <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor">
               <path d="M8 5v14l11-7z" />
             </svg>
+          </button>
+          <button
+            v-if="playingVideoId === ad.id && ad.videoUrl"
+            type="button"
+            class="ref-media-stop"
+            aria-label="结束播放"
+            @click="stopInlineVideo"
+          >
+            ×
           </button>
         </div>
       </div>
@@ -674,7 +748,11 @@ onUnmounted(() => {
           <h2>全场景行业解决方案</h2>
           <p>覆盖智慧教育、企业办公等多行业场景</p>
         </div>
-        <div v-if="loading" class="container" style="padding: 24px 0; color: #999">
+        <div
+          v-if="loading"
+          class="container"
+          style="padding: 24px 0; color: #999"
+        >
           加载中…
         </div>
         <div v-else class="ref-solutions-layout">
@@ -703,7 +781,13 @@ onUnmounted(() => {
                   xmlns="http://www.w3.org/2000/svg"
                   aria-hidden="true"
                 >
-                  <ellipse cx="140" cy="200" rx="110" ry="18" fill="rgba(232,93,4,0.12)" />
+                  <ellipse
+                    cx="140"
+                    cy="200"
+                    rx="110"
+                    ry="18"
+                    fill="rgba(232,93,4,0.12)"
+                  />
                   <rect
                     x="48"
                     y="108"
@@ -714,7 +798,14 @@ onUnmounted(() => {
                     stroke="rgba(232,93,4,0.25)"
                     stroke-width="1.5"
                   />
-                  <rect x="56" y="116" width="72" height="40" rx="3" fill="rgba(232,93,4,0.15)" />
+                  <rect
+                    x="56"
+                    y="116"
+                    width="72"
+                    height="40"
+                    rx="3"
+                    fill="rgba(232,93,4,0.15)"
+                  />
                   <rect
                     x="148"
                     y="92"
@@ -725,9 +816,30 @@ onUnmounted(() => {
                     stroke="rgba(232,93,4,0.28)"
                     stroke-width="1.5"
                   />
-                  <rect x="156" y="100" width="80" height="50" rx="3" fill="rgba(232,93,4,0.12)" />
-                  <rect x="178" y="166" width="36" height="6" rx="2" fill="rgba(232,93,4,0.2)" />
-                  <rect x="72" y="166" width="40" height="6" rx="2" fill="rgba(232,93,4,0.18)" />
+                  <rect
+                    x="156"
+                    y="100"
+                    width="80"
+                    height="50"
+                    rx="3"
+                    fill="rgba(232,93,4,0.12)"
+                  />
+                  <rect
+                    x="178"
+                    y="166"
+                    width="36"
+                    height="6"
+                    rx="2"
+                    fill="rgba(232,93,4,0.2)"
+                  />
+                  <rect
+                    x="72"
+                    y="166"
+                    width="40"
+                    height="6"
+                    rx="2"
+                    fill="rgba(232,93,4,0.18)"
+                  />
                   <circle
                     cx="210"
                     cy="72"
@@ -764,7 +876,7 @@ onUnmounted(() => {
               </div>
               <div class="ref-sol-body">
                 <h4>{{ s.title }}</h4>
-                <p>{{ s.summary || s.categoryName || '查看方案详情' }}</p>
+                <p>{{ s.summary || s.categoryName || "查看方案详情" }}</p>
                 <span class="ref-sol-more">更多 &gt;&gt;</span>
               </div>
             </a>
@@ -803,7 +915,13 @@ onUnmounted(() => {
                 aria-label="上一张"
                 @click.stop="prevMapSlide"
               >
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <svg
+                  width="18"
+                  height="18"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  aria-hidden="true"
+                >
                   <path
                     d="M15 6L9 12l6 6"
                     stroke="currentColor"
@@ -819,7 +937,13 @@ onUnmounted(() => {
                 aria-label="下一张"
                 @click.stop="nextMapSlide"
               >
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <svg
+                  width="18"
+                  height="18"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  aria-hidden="true"
+                >
                   <path
                     d="M9 6l6 6-6 6"
                     stroke="currentColor"
@@ -831,7 +955,11 @@ onUnmounted(() => {
               </button>
             </template>
           </div>
-          <div v-if="mapAds.length > 1" class="carousel-dots ref-map-dots" role="tablist">
+          <div
+            v-if="mapAds.length > 1"
+            class="carousel-dots ref-map-dots"
+            role="tablist"
+          >
             <button
               v-for="(_, i) in mapAds"
               :key="i"
@@ -840,7 +968,10 @@ onUnmounted(() => {
               :class="{ active: i === mapSlide }"
               :aria-label="`第 ${i + 1} 张`"
               :aria-selected="i === mapSlide"
-              @click="goMapSlide(i); restartMapAutoplay()"
+              @click="
+                goMapSlide(i);
+                restartMapAutoplay();
+              "
             />
           </div>
         </div>
@@ -862,21 +993,5 @@ onUnmounted(() => {
     </section>
 
     <SiteFooter />
-
-    <div
-      v-if="videoOpen"
-      class="ref-video-modal"
-      role="dialog"
-      aria-modal="true"
-      aria-label="视频播放"
-      @click.self="closeVideo"
-    >
-      <div class="ref-video-dialog">
-        <button type="button" class="ref-video-close" aria-label="关闭" @click="closeVideo">
-          ×
-        </button>
-        <video :src="videoUrl" controls autoplay playsinline class="ref-video-el" />
-      </div>
-    </div>
   </div>
 </template>

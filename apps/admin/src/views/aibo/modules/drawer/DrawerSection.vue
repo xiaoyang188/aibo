@@ -16,7 +16,7 @@ withDefaults(
     <div
       v-if="title || $slots.title"
       class="text-sm font-medium"
-      :class="tight ? 'mb-1.5' : 'mb-2'"
+      :class="tight ? 'mb-2' : 'mb-2.5'"
     >
       <slot name="title">{{ title }}</slot>
     </div>

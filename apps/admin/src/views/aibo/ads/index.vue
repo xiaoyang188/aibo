@@ -1,16 +1,15 @@
 ﻿<script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 
-import { computed, markRaw, onMounted, reactive, ref, watch } from 'vue';
+import { computed, h, markRaw, onMounted, reactive, ref, watch } from 'vue';
 
 import { Page, useVbenDrawer } from '@vben/common-ui';
 
 import {
   Button,
-  Form as AntForm,
-  FormItem,
   Input,
-  Select,
+  Modal,
+  Radio,
   Space,
   Tag,
   message,
@@ -41,7 +40,7 @@ import {
   DrawerPanel,
   DrawerSection,
 } from '../modules/drawer';
-import { withAllOption, searchableSelectProps } from '../modules/filter-select';
+import { withAllOption } from '../modules/filter-select';
 import GridDeletePopconfirm from '../modules/grid-delete-popconfirm.vue';
 import GridRowActions from '../modules/grid-row-actions.vue';
 import GridSortInput from '../modules/grid-sort-input.vue';
@@ -52,12 +51,16 @@ import {
   type AdLinkChannel,
 } from '../modules/link-targets';
 import { toggleRowStatus } from '../modules/toggle-row-status';
-import { adImageUploadHelp } from '../modules/upload-size-hint';
+import { adImageUploadHelp, uploadHelp, UPLOAD_SIZE } from '../modules/upload-size-hint';
+import { VIDEO_POSTER_FALLBACK } from '#/utils/video-poster';
 
 defineOptions({ name: 'AdsPage' });
 
 /** 官网「企业视频介绍」广告位编码 */
 const STRENGTH_VIDEO_SLOT = 'strength_banner';
+
+/** 自定义广告位新增入口，暂不开放 */
+const SHOW_SLOT_CREATE = false;
 
 const CHANNEL_OPTIONS = [
   { label: '官网', value: 'web' },
@@ -199,7 +202,7 @@ const [Form, formApi] = useVbenForm({
       help: '站内按广告位所属端选择页面；站外可手动输入。官网位不可填小程序路径，小程序位不可填官网路径。',
     },
     {
-      component: 'Input',
+      component: 'Upload',
       dependencies: {
         triggerFields: ['slot'],
         if(values) {
@@ -207,14 +210,37 @@ const [Form, formApi] = useVbenForm({
         },
         async trigger(values, api) {
           if (values.slot !== STRENGTH_VIDEO_SLOT) {
-            await api.setFieldValue('videoUrl', '');
+            await api.setFieldValue('videoFileList', []);
           }
         },
       },
-      fieldName: 'videoUrl',
+      componentProps: {
+        accept: 'video/*,.mp4,.mov,.webm,.m4v',
+        listType: 'picture-card',
+        maxCount: 1,
+        customRequest: async (options: any) => {
+          const { file, onError, onSuccess } = options;
+          try {
+            const res = await uploadAdminFile(file as File, 'ad');
+            (file as File & { url?: string; thumbUrl?: string }).url = res.url;
+            (file as File & { thumbUrl?: string }).thumbUrl =
+              VIDEO_POSTER_FALLBACK;
+            onSuccess?.({ ...res, type: 'video' });
+          } catch (error) {
+            onError?.(error);
+          }
+        },
+        onPreview: previewAdVideo,
+      },
+      fieldName: 'videoFileList',
       formItemClass: 'col-span-2',
-      label: '视频地址',
-      help: '官网「企业视频介绍」广告位可填 HTTPS 视频直链，点击播放钮弹层播放',
+      label: '视频',
+      help: uploadHelp(
+        '官网「企业视频介绍」上传一条视频，支持 MP4 / WebM / MOV，约 100MB 内',
+        UPLOAD_SIZE.AD_WEB_VIDEO,
+        '封面请在下方单独上传；前台在卡片内直接播放',
+      ),
+      renderComponentContent: () => ({ default: () => '上传' }),
     },
     {
       component: 'DatePicker',
@@ -262,10 +288,13 @@ const [Form, formApi] = useVbenForm({
       },
       dependencies: {
         triggerFields: ['slot'],
-        async trigger(values, api) {
-          await api.updateSchema([
+        async trigger(values) {
+          // 第二参是 vee-validate actions，没有 updateSchema；要用外层 formApi
+          const isVideo = values.slot === STRENGTH_VIDEO_SLOT;
+          formApi.updateSchema([
             {
               fieldName: 'coverFileList',
+              label: isVideo ? '封面' : '广告图',
               help: adImageUploadHelp(values.slot),
             },
           ]);
@@ -291,6 +320,64 @@ function pickCover(fileList: any[], fallback?: any) {
   };
 }
 
+function previewAdVideo(file: any) {
+  const src = file?.response?.url || file?.url;
+  if (!src) return;
+  Modal.info({
+    title: '预览视频',
+    icon: null,
+    width: 720,
+    centered: true,
+    content: h('video', {
+      src,
+      controls: true,
+      autoplay: true,
+      playsinline: true,
+      style: 'width:100%;max-height:70vh;background:#111;border-radius:8px',
+    }),
+    okText: '关闭',
+  });
+}
+
+function pickVideo(fileList: any[], fallback?: any) {
+  if (!Array.isArray(fileList) || !fileList.length) {
+    return { videoUrl: null, videoKey: null };
+  }
+  const file = fileList[0];
+  if (file.status && file.status !== 'done') {
+    return {
+      videoUrl: fallback?.videoUrl || null,
+      videoKey: fallback?.videoKey || null,
+    };
+  }
+  const response = file.response || {};
+  return {
+    videoUrl: response.url || file.url || fallback?.videoUrl || null,
+    videoKey: response.key || fallback?.videoKey || null,
+  };
+}
+
+function buildVideoFileList(detail: any) {
+  if (!detail?.videoUrl) return [];
+  const url = String(detail.videoUrl);
+  const name = url.split('?')[0].split('/').pop() || 'video.mp4';
+  return [
+    {
+      uid: '-video',
+      name,
+      status: 'done',
+      url,
+      thumbUrl: VIDEO_POSTER_FALLBACK,
+      type: 'video/mp4',
+      response: {
+        key: detail.videoKey || null,
+        url,
+        type: 'video',
+      },
+    },
+  ];
+}
+
 const [Drawer, drawerApi] = useVbenDrawer({
   resizable: true,
   async onConfirm() {
@@ -314,14 +401,16 @@ const [Drawer, drawerApi] = useVbenDrawer({
         return;
       }
       const cover = pickCover(values.coverFileList as any[], editing.value);
+      const video =
+        values.slot === STRENGTH_VIDEO_SLOT
+          ? pickVideo(values.videoFileList as any[], editing.value)
+          : { videoUrl: null, videoKey: null };
       await saveAd(editing.value?.id || null, {
         title: values.title,
         slot: values.slot,
         linkUrl: linkUrl || null,
-        videoUrl:
-          values.slot === STRENGTH_VIDEO_SLOT
-            ? String(values.videoUrl || '').trim() || null
-            : null,
+        videoUrl: video.videoUrl,
+        videoKey: video.videoKey,
         startAt: values.startAt || null,
         endAt: values.endAt || null,
         sort: Number(values.sort) || 0,
@@ -344,7 +433,12 @@ const [Drawer, drawerApi] = useVbenDrawer({
     await loadSlots();
     const data = drawerApi.getData<any>();
     if (!data?.id) {
-      await formApi.setValues({ status: 1, sort: 0, coverFileList: [] });
+      await formApi.setValues({
+        status: 1,
+        sort: 0,
+        coverFileList: [],
+        videoFileList: [],
+      });
       return;
     }
     drawerApi.lock();
@@ -368,6 +462,7 @@ const [Drawer, drawerApi] = useVbenDrawer({
               },
             ]
           : [],
+        videoFileList: buildVideoFileList(detail),
       });
     } finally {
       drawerApi.unlock();
@@ -590,112 +685,129 @@ onMounted(() => {
     </Drawer>
 
     <SlotDrawer title="管理广告位">
-      <DrawerBody gap="6">
-        <DrawerHint>
-          官网与小程序广告位相互独立。新建广告时请按端选择对应广告位；内置位不可删除。
-        </DrawerHint>
+      <DrawerBody>
+        <template v-if="SHOW_SLOT_CREATE">
+          <DrawerHint>
+            官网与小程序广告位相互独立。新建广告时请按端选择对应广告位；内置位不可删除。
+          </DrawerHint>
 
-        <DrawerPanel>
-          <AntForm layout="vertical" class="ad-slot-form">
-            <FormItem label="所属端" required>
-              <Select
-                v-bind="searchableSelectProps"
-                :value="newSlot.channel"
-                :options="CHANNEL_OPTIONS"
-                class="w-full"
-                @update:value="onChannelChange"
-              />
-            </FormItem>
-            <FormItem label="广告位名称" required>
-              <Input
-                :value="newSlot.label"
-                placeholder="例如：活动页横幅（需含英文以便生成编码）"
-                @update:value="(v) => (newSlot.label = v)"
-              />
-              <div class="text-muted-foreground mt-1.5 text-xs">
-                编码自动生成：
-                <span class="font-mono">{{ newSlot.value || '—' }}</span>
+          <DrawerPanel>
+            <div class="flex flex-col gap-3">
+              <div>
+                <div class="mb-1.5 text-sm font-medium">所属端</div>
+                <Radio.Group
+                  :value="newSlot.channel"
+                  button-style="solid"
+                  option-type="button"
+                  :options="CHANNEL_OPTIONS"
+                  @update:value="onChannelChange"
+                />
               </div>
-            </FormItem>
-            <Button type="primary" @click="handleAddSlot">新增广告位</Button>
-          </AntForm>
-        </DrawerPanel>
+              <div>
+                <div class="mb-1.5 text-sm font-medium">广告位名称</div>
+                <div class="flex items-center gap-2.5">
+                  <Input
+                    :value="newSlot.label"
+                    class="min-w-0 flex-1"
+                    placeholder="例如：活动页横幅（需含英文以便生成编码）"
+                    @update:value="(v) => (newSlot.label = v)"
+                  />
+                  <Button
+                    type="primary"
+                    class="shrink-0"
+                    @click="handleAddSlot"
+                  >
+                    新增
+                  </Button>
+                </div>
+                <p class="text-muted-foreground mt-1.5 mb-0 text-xs leading-5">
+                  编码自动生成：
+                  <span class="font-mono">{{ newSlot.value || '—' }}</span>
+                </p>
+              </div>
+            </div>
+          </DrawerPanel>
+        </template>
 
-        <DrawerSection tight>
-          <template #title>
-            <div class="flex items-center gap-2 leading-none">
-              <Tag color="orange" class="!m-0">官网</Tag>
-              <span class="text-muted-foreground text-xs font-normal"
-                >{{ webSlots.length }} 个</span
-              >
-            </div>
-          </template>
-          <DrawerList>
-            <DrawerListItem
-              v-for="item in webSlots"
-              :key="item.value"
-              :title="item.label"
-              :subtitle="item.value"
-            >
-              <template #action>
-                <span
-                  v-if="item.builtin"
-                  class="text-muted-foreground text-xs"
+        <div class="flex flex-col gap-4">
+          <DrawerSection tight>
+            <template #title>
+              <div class="flex items-center gap-2 leading-none">
+                <Tag color="orange" class="!m-0">官网</Tag>
+                <span class="text-muted-foreground text-xs font-normal"
+                  >{{ webSlots.length }}个</span
                 >
-                  内置
-                </span>
-                <GridDeletePopconfirm
-                  :name="item.label"
-                  :delete-fn="() => handleRemoveSlot(item)"
-                />
-              </template>
-            </DrawerListItem>
-            <div
-              v-if="!webSlots.length"
-              class="text-muted-foreground px-3.5 py-3 text-sm"
-            >
-              暂无
-            </div>
-          </DrawerList>
-        </DrawerSection>
+              </div>
+            </template>
+            <DrawerList>
+              <DrawerListItem
+                v-for="item in webSlots"
+                :key="item.value"
+                :title="item.label"
+                :subtitle="item.value"
+              >
+                <template #action>
+                  <span
+                    v-if="item.builtin"
+                    class="text-muted-foreground text-xs"
+                  >
+                    内置
+                  </span>
+                  <GridDeletePopconfirm
+                    v-if="!item.builtin"
+                    :name="item.label"
+                    :delete-fn="() => handleRemoveSlot(item)"
+                  />
+                </template>
+              </DrawerListItem>
+              <div
+                v-if="!webSlots.length"
+                class="text-muted-foreground px-3.5 py-3 text-sm"
+              >
+                暂无
+              </div>
+            </DrawerList>
+          </DrawerSection>
 
-        <DrawerSection tight>
-          <template #title>
-            <div class="flex items-center gap-2 leading-none">
-              <Tag color="blue" class="!m-0">小程序</Tag>
-              <span class="text-muted-foreground text-xs font-normal"
-                >{{ mpSlots.length }} 个</span
-              >
-            </div>
-          </template>
-          <DrawerList>
-            <DrawerListItem
-              v-for="item in mpSlots"
-              :key="item.value"
-              :title="item.label"
-              :subtitle="item.value"
-            >
-              <template #action>
-                <span
-                  v-if="item.builtin"
-                  class="text-muted-foreground text-xs"
+          <DrawerSection tight>
+            <template #title>
+              <div class="flex items-center gap-2 leading-none">
+                <Tag color="blue" class="!m-0">小程序</Tag>
+                <span class="text-muted-foreground text-xs font-normal"
+                  >{{ mpSlots.length }}个</span
                 >
-                  内置
-                </span>
-                <GridDeletePopconfirm
-                  :name="item.label"
-                  :delete-fn="() => handleRemoveSlot(item)"
-                />
-              </template>
-            </DrawerListItem>
-            <div
-              v-if="!mpSlots.length"
-              class="text-muted-foreground px-3.5 py-3 text-sm"
-            >
-              暂无
-            </div>
-          </DrawerList>
-        </DrawerSection>
+              </div>
+            </template>
+            <DrawerList>
+              <DrawerListItem
+                v-for="item in mpSlots"
+                :key="item.value"
+                :title="item.label"
+                :subtitle="item.value"
+              >
+                <template #action>
+                  <span
+                    v-if="item.builtin"
+                    class="text-muted-foreground text-xs"
+                  >
+                    内置
+                  </span>
+                  <GridDeletePopconfirm
+                    v-if="!item.builtin"
+                    :name="item.label"
+                    :delete-fn="() => handleRemoveSlot(item)"
+                  />
+                </template>
+              </DrawerListItem>
+              <div
+                v-if="!mpSlots.length"
+                class="text-muted-foreground px-3.5 py-3 text-sm"
+              >
+                暂无
+              </div>
+            </DrawerList>
+          </DrawerSection>
+        </div>
       </DrawerBody>
     </SlotDrawer>
 
@@ -739,12 +851,3 @@ onMounted(() => {
   </Page>
 </template>
 
-<style scoped>
-.ad-slot-form :deep(.ant-form-item) {
-  margin-bottom: 16px;
-}
-
-.ad-slot-form :deep(.ant-form-item:last-of-type) {
-  margin-bottom: 12px;
-}
-</style>

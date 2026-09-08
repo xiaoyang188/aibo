@@ -185,7 +185,7 @@ export class WebPublicService {
       params.push(slot.trim());
     }
     const rows = await this.mysqlService.query<RowDataPacket[]>(
-      `SELECT id, title, slot, image_url, image_key, link_url, video_url, start_at, end_at, sort
+      `SELECT id, title, slot, image_url, image_key, link_url, video_url, video_key, start_at, end_at, sort
        FROM ad_item
        WHERE ${where.join(' AND ')}
        ORDER BY sort ASC, updated_at DESC`
@@ -199,7 +199,7 @@ export class WebPublicService {
         slotLabel: slotLabel[r.slot] || r.slot,
         imageUrl: await this.uploadService.resolveUrl(r.image_key, r.image_url),
         linkUrl: r.link_url,
-        videoUrl: r.video_url || null,
+        videoUrl: await this.uploadService.resolveUrl(r.video_key, r.video_url),
         startAt: r.start_at,
         endAt: r.end_at,
         sort: r.sort,

@@ -10,24 +10,11 @@ const CAT_ICONS = {
   order: '/assets/icons/msg-order.png',
 };
 
-function splitContent(text) {
-  const raw = String(text || '').trim();
-  if (!raw) return [];
-  if (raw.includes('\n')) {
-    return raw.split(/\n+/).map((s) => s.trim()).filter(Boolean);
-  }
-  return raw
-    .split(/(?<=[。！？])/)
-    .map((s) => s.trim())
-    .filter(Boolean);
-}
-
 Page({
   data: {
     id: '',
     loading: true,
     item: null,
-    contentLines: [],
     catIcon: CAT_ICONS.platform,
   },
 
@@ -58,7 +45,6 @@ Page({
               sentAtText: formatTime(item.sentAt),
               category,
             },
-            contentLines: splitContent(item.content),
             catIcon: CAT_ICONS[category] || CAT_ICONS.platform,
             loading: false,
           });

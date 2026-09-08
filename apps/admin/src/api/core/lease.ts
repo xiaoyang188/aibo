@@ -1,5 +1,7 @@
 import { requestClient } from '#/api/request';
 
+import type { LeadItem } from './lead';
+
 export interface SalesItem {
   id: string;
   name: string;
@@ -93,6 +95,14 @@ export async function fetchSales(params?: {
 
 export async function fetchSalesPerson(id: string) {
   return requestClient.get<SalesItem>(`/v1/admin/sales/${id}`);
+}
+
+export async function fetchSalesRelations(id: string) {
+  return requestClient.get<{
+    sales: SalesItem;
+    leads: LeadItem[];
+    orders: OrderItem[];
+  }>(`/v1/admin/sales/${id}/relations`);
 }
 
 export async function createSales(payload: {

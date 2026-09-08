@@ -83,17 +83,8 @@
 }
 
 .msg-body {
-  display: flex;
-  flex-direction: column;
-  gap: 20rpx;
-}
-
-.msg-para {
-  display: block;
-  font-size: 28rpx;
-  color: var(--aibo-ink-2);
-  line-height: 1.75;
-  text-align: justify;
+  overflow: hidden;
+  word-break: break-word;
 }
 
 .msg-empty {

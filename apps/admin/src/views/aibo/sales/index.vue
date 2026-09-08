@@ -10,6 +10,7 @@ import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { deleteSales, fetchSales, updateSales } from '#/api';
 
 import Form from './modules/form.vue';
+import RelatedDrawer from './modules/related-drawer.vue';
 import { withAllOption } from '../modules/filter-select';
 import GridRowActions from '../modules/grid-row-actions.vue';
 import GridStatusSwitch from '../modules/grid-status-switch.vue';
@@ -22,8 +23,17 @@ const [FormDrawer, formDrawerApi] = useVbenDrawer({
   destroyOnClose: true,
 });
 
+const [RelatedPanel, relatedDrawerApi] = useVbenDrawer({
+  connectedComponent: RelatedDrawer,
+  destroyOnClose: true,
+});
+
 function handleRefresh() {
   gridApi.query();
+}
+
+function openRelated(row: SalesItem) {
+  relatedDrawerApi.setData(row).open();
 }
 
 async function handleToggle(row: SalesItem, checked: boolean) {
@@ -75,10 +85,10 @@ const [Grid, gridApi] = useVbenVxeGrid({
         formatter: ({ cellValue }) =>
           Array.isArray(cellValue) ? cellValue.join(' / ') : '—',
       },
-      { field: 'leadCount', title: '关联线索', width: 100 },
-      { field: 'orderCount', title: '在途订单', width: 100 },
+      { field: 'leadCount', title: '关联线索', width: 100, slots: { default: 'leadCount' } },
+      { field: 'orderCount', title: '在途订单', width: 100, slots: { default: 'orderCount' } },
       { field: 'status', title: '状态', width: 120, slots: { default: 'status' } },
-      { title: '操作', width: 140, fixed: 'right', showOverflow: false, slots: { default: 'actions' } },
+      { title: '操作', width: 180, fixed: 'right', showOverflow: false, slots: { default: 'actions' } },
     ],
     height: 'auto',
     pagerConfig: { enabled: false },
@@ -102,10 +112,21 @@ const [Grid, gridApi] = useVbenVxeGrid({
 <template>
   <Page auto-content-height>
     <FormDrawer @success="handleRefresh" />
+    <RelatedPanel />
     <Grid table-title="商务列表">
       <template #toolbar-actions>
         <Button type="primary" @click="formDrawerApi.setData(null).open()">
           新增商务
+        </Button>
+      </template>
+      <template #leadCount="{ row }">
+        <Button type="link" size="small" @click="openRelated(row)">
+          {{ row.leadCount ?? 0 }}
+        </Button>
+      </template>
+      <template #orderCount="{ row }">
+        <Button type="link" size="small" @click="openRelated(row)">
+          {{ row.orderCount ?? 0 }}
         </Button>
       </template>
       <template #status="{ row }">
@@ -123,7 +144,11 @@ const [Grid, gridApi] = useVbenVxeGrid({
           :delete-fn="() => deleteSales(row.id)"
           @edit="formDrawerApi.setData(row).open()"
           @deleted="handleRefresh"
-        />
+        >
+          <Button type="link" size="small" class="action-btn" @click="openRelated(row)">
+            查看
+          </Button>
+        </GridRowActions>
       </template>
     </Grid>
   </Page>

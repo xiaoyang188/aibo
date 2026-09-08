@@ -37,7 +37,7 @@
   - request：`https://api.gzxzzn.com`
   - uploadFile：`https://api.gzxzzn.com`
   - downloadFile：`https://api.gzxzzn.com`（封面图等网络图）
-- **本地联调**：`app.js` 顶部 `USE_LOCAL_API = true`，并勾选「不校验合法域名」；首页轮播读 **小程序 · 首页轮播**（`mp_home_banner`）。
+- **本地联调**：`app.js` 顶部 `USE_LOCAL_API = true`，并勾选「不校验合法域名」；首页轮播读 **小程序 · 首页轮播**（`mp_home_banner`），启动页读 **小程序 · 启动页**（`mp_splash`，无图时用本地兜底）。
 - 服务器 `.env` 建议：`PUBLIC_API_BASE=https://api.gzxzzn.com`。
 
 

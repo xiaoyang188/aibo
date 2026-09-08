@@ -61,6 +61,7 @@ const REQUIRED_COLUMNS = [
   { table: 'device', column: 'specs_json' },
   { table: 'device', column: 'cover_url' },
   { table: 'ad_item', column: 'video_url' },
+  { table: 'ad_item', column: 'video_key' },
   { table: 'solution', column: 'cover_url' },
 ];
 

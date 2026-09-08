@@ -87,7 +87,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
 <template>
   <Page auto-content-height>
     <FormDrawer @success="handleRefresh" />
-    <Grid table-title="设备管理">
+    <Grid table-title="设备列表">
       <template #toolbar-actions>
         <Button type="primary" @click="handleCreate">新增设备</Button>
       </template>

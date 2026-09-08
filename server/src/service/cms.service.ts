@@ -216,14 +216,21 @@ export class CmsService {
     assertLen(title, FieldLimit.title, '广告标题');
     assertLen(input.imageUrl, FieldLimit.url, '图片地址');
     assertLen(input.linkUrl, FieldLimit.url, '链接');
-    assertLen(input.videoUrl, 1024, '视频地址');
+    assertLen(input.videoKey, 255, '视频文件');
+    const imageUrlRaw = String(input.imageUrl || '').trim();
+    const imageUrl =
+      imageUrlRaw && imageUrlRaw.length <= FieldLimit.url ? imageUrlRaw : null;
+    const videoUrlRaw = String(input.videoUrl || '').trim();
+    const videoUrl =
+      videoUrlRaw && videoUrlRaw.length <= 1024 ? videoUrlRaw : null;
     const vals = [
       title,
       slot,
-      input.imageUrl || null,
+      imageUrl,
       input.imageKey || null,
       input.linkUrl || null,
-      input.videoUrl || null,
+      videoUrl,
+      input.videoKey || null,
       input.startAt || null,
       input.endAt || null,
       input.status === 0 ? 0 : 1,
@@ -231,15 +238,15 @@ export class CmsService {
     ];
     if (id) {
       await this.mysqlService.execute(
-        `UPDATE ad_item SET title=?, slot=?, image_url=?, image_key=?, link_url=?, video_url=?, start_at=?, end_at=?, status=?, sort=?, updated_at=NOW() WHERE id=?`,
+        `UPDATE ad_item SET title=?, slot=?, image_url=?, image_key=?, link_url=?, video_url=?, video_key=?, start_at=?, end_at=?, status=?, sort=?, updated_at=NOW() WHERE id=?`,
         [...vals, id]
       );
       return this.getAd(id);
     }
     const newIdVal = newId('ad');
     await this.mysqlService.execute(
-      `INSERT INTO ad_item (id,title,slot,image_url,image_key,link_url,video_url,start_at,end_at,status,sort)
-       VALUES (?,?,?,?,?,?,?,?,?,?,?)`,
+      `INSERT INTO ad_item (id,title,slot,image_url,image_key,link_url,video_url,video_key,start_at,end_at,status,sort)
+       VALUES (?,?,?,?,?,?,?,?,?,?,?,?)`,
       [newIdVal, ...vals]
     );
     return this.getAd(newIdVal);
@@ -609,7 +616,8 @@ export class CmsService {
       imageUrl: await this.uploadService.resolveUrl(r.image_key, r.image_url),
       imageKey: r.image_key,
       linkUrl: r.link_url,
-      videoUrl: r.video_url || null,
+      videoUrl: await this.uploadService.resolveUrl(r.video_key, r.video_url),
+      videoKey: r.video_key || null,
       startAt: r.start_at,
       endAt: r.end_at,
       status: r.status,

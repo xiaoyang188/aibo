@@ -12,6 +12,10 @@ export const UPLOAD_SIZE = {
   AD_WEB_HERO: '1920×800',
   /** 小程序首页轮播 750×300rpx */
   AD_MP_BANNER: '750×300',
+  /** 小程序启动页全屏竖图 */
+  AD_MP_SPLASH: '750×1624',
+  /** 官网企业视频介绍封面 */
+  AD_WEB_VIDEO: '1280×720',
   /** 官网区块横幅 / 侧栏广告 */
   AD_WEB_PROMO: '1200×400',
   /** 方案列表与详情头图 */
@@ -41,6 +45,20 @@ export function uploadHelp(desc: string, size: string, extra?: string) {
 /** 广告图：按广告位给出尺寸建议 */
 export function adImageUploadHelp(slot?: string) {
   const s = String(slot || '').trim();
+  if (s === 'mp_splash') {
+    return uploadHelp(
+      '单图上传',
+      UPLOAD_SIZE.AD_MP_SPLASH,
+      '用于小程序启动页，全屏竖图',
+    );
+  }
+  if (s === 'strength_banner') {
+    return uploadHelp(
+      '单图上传',
+      UPLOAD_SIZE.AD_WEB_VIDEO,
+      '官网企业视频介绍封面，点击播放钮在卡片内播放',
+    );
+  }
   if (s.startsWith('mp_')) {
     return uploadHelp(
       '单图上传',

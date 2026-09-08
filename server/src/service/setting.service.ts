@@ -26,7 +26,7 @@ export type MonthlyVolumeOption = {
 };
 
 /** 已下线广告位编码（读取/保存时剔除） */
-const RETIRED_AD_SLOTS = new Set(["media_banner"]);
+const RETIRED_AD_SLOTS = new Set(["media_banner", "mag_banner", "mp_qi"]);
 
 export const DEFAULT_AD_SLOTS: AdSlotItem[] = [
   { label: "首页轮播", value: "home_banner", channel: "web", builtin: true },
@@ -39,8 +39,8 @@ export const DEFAULT_AD_SLOTS: AdSlotItem[] = [
   },
   { label: "服务网络", value: "map_banner", channel: "web", builtin: true },
   { label: "方案侧栏", value: "solution_banner", channel: "web", builtin: true },
-  { label: "杂志横幅", value: "mag_banner", channel: "web", builtin: true },
   { label: "首页轮播", value: "mp_home_banner", channel: "mp", builtin: true },
+  { label: "启动页", value: "mp_splash", channel: "mp", builtin: true },
 ];
 
 const CHANNEL_LABEL: Record<AdChannel, string> = {

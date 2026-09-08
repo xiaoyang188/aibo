@@ -1,6 +1,8 @@
 import { Provide, Inject } from '@midwayjs/core';
 import { RowDataPacket } from 'mysql2';
 import { MysqlService } from './mysql.service';
+import { LeadService } from './lead.service';
+import { OrderService } from './order.service';
 import { BizError } from '../common/biz-error';
 import { ErrorCode } from '../common/error-codes';
 import { newId, isMobilePhone } from '../common/crypto';
@@ -21,6 +23,12 @@ interface SalesRow extends RowDataPacket {
 export class SalesService {
   @Inject()
   mysqlService: MysqlService;
+
+  @Inject()
+  leadService: LeadService;
+
+  @Inject()
+  orderService: OrderService;
 
   async list(query: { status?: number; keyword?: string }) {
     const where: string[] = [];
@@ -54,6 +62,15 @@ export class SalesService {
     );
     if (!rows.length) throw new BizError(ErrorCode.NOT_FOUND, '商务不存在');
     return this.toDto(rows[0]);
+  }
+
+  async listRelations(id: string) {
+    const sales = await this.getById(id);
+    const [leads, orders] = await Promise.all([
+      this.leadService.listBySalesName(sales.name),
+      this.orderService.listBySalesName(sales.name),
+    ]);
+    return { sales, leads, orders };
   }
 
   async create(input: {

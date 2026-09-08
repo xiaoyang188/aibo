@@ -1,7 +1,15 @@
 const brand = require('../../utils/brand');
+const { request } = require('../../utils/api');
+const { absUrl } = require('../../utils/url');
 const { computeNavMetrics } = require('../../utils/nav');
 
 const HOME_TAB = '/pages/index/index';
+const SPLASH_SLOTS = ['mp_splash', 'mp_qi'];
+
+function pickSplashImage(list) {
+  const item = (list || []).find((ad) => ad && ad.imageUrl);
+  return item ? absUrl(item.imageUrl) : '';
+}
 
 Page({
   data: {
@@ -18,6 +26,7 @@ Page({
 
   onLoad() {
     this.layoutSkipBtn();
+    this.loadSplashAd();
 
     const total = Number(brand.splashDurationMs) || 3000;
     const startedAt = Date.now();
@@ -37,6 +46,23 @@ Page({
     this._timer = setTimeout(() => {
       this.leave();
     }, total);
+  },
+
+  async loadSplashAd() {
+    for (const slot of SPLASH_SLOTS) {
+      try {
+        const data = await request({
+          path: `/v1/web/ads?slot=${encodeURIComponent(slot)}`,
+        });
+        const url = pickSplashImage(data && data.list);
+        if (url) {
+          this.setData({ imageUrl: url });
+          return;
+        }
+      } catch (_) {
+        /* 无配置时沿用本地兜底图 */
+      }
+    }
   },
 
   /** 跳过按钮放在微信胶囊正下方，右对齐 */
