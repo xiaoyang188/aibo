@@ -1,4 +1,5 @@
 import { extname } from 'path';
+import { stat } from 'fs/promises';
 import { Provide, Inject, Init, Config } from '@midwayjs/core';
 import { OssPort } from '../adapter/oss/oss.port';
 import { OssLocalAdapter } from '../adapter/oss/oss.local.adapter';
@@ -68,7 +69,9 @@ export class UploadService {
   }
 
   async uploadFile(input: {
-    buffer: Buffer;
+    /** 小文件可直接传 Buffer；大视频优先传临时路径，避免二次进内存 */
+    buffer?: Buffer;
+    filePath?: string;
     filename: string;
     mime: string;
     category?: string;
@@ -81,10 +84,24 @@ export class UploadService {
       ? Number(process.env.OSS_UPLOAD_VIDEO_MAX_MB || 100)
       : Number(this.ossConfig?.maxMb || process.env.OSS_UPLOAD_MAX_MB || 10);
     const maxBytes = maxMb * 1024 * 1024;
-    if (!input.buffer?.length) {
+
+    let size = 0;
+    let data: Buffer | string;
+    if (input.filePath) {
+      try {
+        size = (await stat(input.filePath)).size;
+      } catch {
+        throw new BizError(ErrorCode.VALIDATION, '未选择文件');
+      }
+      data = input.filePath;
+    } else if (input.buffer?.length) {
+      size = input.buffer.length;
+      data = input.buffer;
+    } else {
       throw new BizError(ErrorCode.VALIDATION, '未选择文件');
     }
-    if (input.buffer.length > maxBytes) {
+
+    if (size > maxBytes) {
       throw new BizError(ErrorCode.FILE_SIZE);
     }
 
@@ -94,7 +111,7 @@ export class UploadService {
 
     const category = (input.category || 'upload').replace(/[^a-zA-Z0-9_-]/g, '');
     try {
-      return await this.adapter.upload(input.buffer, {
+      return await this.adapter.upload(data, {
         category: category || 'upload',
         mime,
         ext,

@@ -95,7 +95,7 @@ https://www.aibo.com/
 ### 3.2 Nginx 要点
 
 - 强制 HTTPS（Let's Encrypt 或阿里云证书）
-- `client_max_body_size` ≥ 上传限制（如 20m）
+- `client_max_body_size` ≥ 上传限制（如 220m，覆盖约 100MB 企业视频）
 - 反向代理头：`X-Real-IP`、`X-Forwarded-For`、`X-Forwarded-Proto`
 - API 与后台可同机不同 `server_name`
 

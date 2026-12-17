@@ -1,5 +1,5 @@
 import { createHmac, randomUUID } from 'crypto';
-import { mkdir, writeFile, readFile, access, stat } from 'fs/promises';
+import { mkdir, writeFile, readFile, access, stat, copyFile } from 'fs/promises';
 import { createReadStream, constants as fsConstants } from 'fs';
 import { dirname, join, resolve } from 'path';
 import { Provide, Scope, ScopeEnum, Config } from '@midwayjs/core';
@@ -45,11 +45,18 @@ export class OssLocalAdapter implements OssPort {
     }
   }
 
-  async upload(buffer: Buffer, options: OssUploadOptions): Promise<OssUploadResult> {
+  async upload(
+    data: Buffer | string,
+    options: OssUploadOptions
+  ): Promise<OssUploadResult> {
     const key = this.buildKey(options.category, options.ext);
     const full = join(this.rootDir(), key);
     await mkdir(dirname(full), { recursive: true });
-    await writeFile(full, buffer);
+    if (typeof data === 'string') {
+      await copyFile(data, full);
+    } else {
+      await writeFile(full, data);
+    }
     const url = await this.getSignedUrl(key, 7 * 24 * 3600);
     return { key, url };
   }

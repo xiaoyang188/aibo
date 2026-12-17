@@ -218,6 +218,17 @@ const [Form, formApi] = useVbenForm({
         accept: 'video/*,.mp4,.mov,.webm,.m4v',
         listType: 'picture-card',
         maxCount: 1,
+        beforeUpload: (file: File) => {
+          const maxMb = 100;
+          const sizeMb = file.size / (1024 * 1024);
+          if (sizeMb > maxMb) {
+            message.error(
+              `视频不能超过 ${maxMb}MB（当前约 ${sizeMb.toFixed(1)}MB）`,
+            );
+            return false;
+          }
+          return true;
+        },
         customRequest: async (options: any) => {
           const { file, onError, onSuccess } = options;
           try {

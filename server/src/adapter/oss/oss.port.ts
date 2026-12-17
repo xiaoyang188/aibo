@@ -11,6 +11,10 @@ export interface OssUploadResult {
 }
 
 export interface OssPort {
-  upload(buffer: Buffer, options: OssUploadOptions): Promise<OssUploadResult>;
+  /** Buffer 或本地临时文件路径（大视频避免二次整文件进内存） */
+  upload(
+    data: Buffer | string,
+    options: OssUploadOptions
+  ): Promise<OssUploadResult>;
   getSignedUrl(key: string, expiresSec?: number): Promise<string>;
 }

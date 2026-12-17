@@ -33,10 +33,11 @@ export class DefaultErrorFilter {
       );
     }
 
-    // 体积超限（raw-body / koa body）
+    // 体积超限（raw-body / koa body / Apache 反代）
     if (
       anyErr.status === 413 ||
       anyErr.name === 'PayloadTooLargeError' ||
+      (anyErr as { type?: string }).type === 'entity.too.large' ||
       /request entity too large|file size|exceeded.*size/i.test(err.message || '')
     ) {
       ctx.status = 400;

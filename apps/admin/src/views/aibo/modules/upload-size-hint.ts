@@ -14,8 +14,13 @@ export const UPLOAD_SIZE = {
   AD_MP_BANNER: '750×300',
   /** 小程序启动页全屏竖图 */
   AD_MP_SPLASH: '750×1624',
-  /** 官网企业视频介绍封面 */
+  /** 官网企业视频介绍封面（16:9） */
   AD_WEB_VIDEO: '1280×720',
+  /**
+   * 官网首页「全场景行业解决方案」左侧竖图
+   * 前台栏宽 280px，高度约对齐右侧两行方案卡（实测约 640px），按 2x 出图
+   */
+  AD_WEB_SOLUTION: '560×1280',
   /** 官网区块横幅 / 侧栏广告 */
   AD_WEB_PROMO: '1200×400',
   /** 方案列表与详情头图 */
@@ -57,6 +62,13 @@ export function adImageUploadHelp(slot?: string) {
       '单图上传',
       UPLOAD_SIZE.AD_WEB_VIDEO,
       '官网企业视频介绍封面，点击播放钮在卡片内播放',
+    );
+  }
+  if (s === 'solution_banner') {
+    return uploadHelp(
+      '单图上传',
+      UPLOAD_SIZE.AD_WEB_SOLUTION,
+      '官网行业方案左侧竖图，宽高比约 7:16',
     );
   }
   if (s.startsWith('mp_')) {

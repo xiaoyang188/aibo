@@ -41,7 +41,8 @@ export class OssAliyunAdapter implements OssPort {
       accessKeySecret: process.env.OSS_ACCESS_KEY_SECRET!.trim(),
       bucket: process.env.OSS_BUCKET!.trim(),
       secure: true,
-      timeout: 120000,
+      // 大视频（约 100MB）上传需更长超时
+      timeout: 600000,
     });
   }
 
@@ -61,7 +62,10 @@ export class OssAliyunAdapter implements OssPort {
     }
   }
 
-  async upload(buffer: Buffer, options: OssUploadOptions): Promise<OssUploadResult> {
+  async upload(
+    data: Buffer | string,
+    options: OssUploadOptions
+  ): Promise<OssUploadResult> {
     if (!this.client) {
       throw new BizError(
         ErrorCode.OSS_UNAVAILABLE,
@@ -70,7 +74,7 @@ export class OssAliyunAdapter implements OssPort {
     }
     const key = this.buildKey(options.category, options.ext);
     try {
-      await this.client.put(key, buffer, {
+      await this.client.put(key, data, {
         headers: options.mime
           ? { 'Content-Type': options.mime }
           : undefined,

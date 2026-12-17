@@ -11,6 +11,7 @@ const props = withDefaults(
 
 const emit = defineEmits<{ done: [] }>();
 
+const LOGO_SRC = '/assets/logo.png';
 const MIN_MS = 1400;
 const MAX_MS = 10000;
 const FADE_MS = 640;
@@ -39,13 +40,18 @@ function skip() {
   finish();
 }
 
+function preloadLogo() {
+  return new Promise<void>((resolve) => {
+    const img = new Image();
+    img.onload = () => resolve();
+    img.onerror = () => resolve();
+    img.src = LOGO_SRC;
+  });
+}
+
 onMounted(async () => {
   document.body.style.overflow = 'hidden';
-  try {
-    await document.fonts.load('700 96px "DM Sans"');
-  } catch {
-    /* fallback */
-  }
+  await preloadLogo();
   ready.value = true;
   minTimer = setTimeout(() => {
     minElapsed = true;
@@ -76,22 +82,15 @@ onUnmounted(() => {
     @click="skip"
   >
     <div class="web-splash-glow" aria-hidden="true" />
-    <svg
+    <img
       class="web-splash-mark"
-      viewBox="0 0 640 180"
-      role="img"
-      aria-label="Robor"
-    >
-      <text class="web-splash-stroke" x="320" y="118" text-anchor="middle">
-        Robor
-      </text>
-      <text class="web-splash-fill web-splash-fill--left" x="320" y="118" text-anchor="middle">
-        Robor
-      </text>
-      <text class="web-splash-fill web-splash-fill--right" x="320" y="118" text-anchor="middle">
-        Robor
-      </text>
-    </svg>
+      :src="LOGO_SRC"
+      width="580"
+      height="108"
+      alt="Robor"
+      decoding="async"
+      fetchpriority="high"
+    />
     <button type="button" class="web-splash-skip" @click.stop="skip">跳过</button>
   </div>
 </template>
@@ -136,60 +135,16 @@ onUnmounted(() => {
 .web-splash-mark {
   position: relative;
   z-index: 1;
-  width: min(72vw, 580px);
+  width: min(72vw, 520px);
   height: auto;
-  overflow: visible;
+  display: block;
+  object-fit: contain;
   opacity: 0;
   transform: translateY(10px) scale(0.985);
 }
 
 .web-splash.is-ready .web-splash-mark {
-  animation: splash-enter 0.7s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-}
-
-.web-splash-stroke,
-.web-splash-fill {
-  font-family: 'DM Sans', sans-serif;
-  font-size: 112px;
-  font-weight: 700;
-  letter-spacing: -0.04em;
-}
-
-.web-splash-stroke {
-  fill: none;
-  stroke: #c94c1a;
-  stroke-width: 1.5;
-  stroke-linecap: butt;
-  stroke-linejoin: miter;
-  stroke-dasharray: 860;
-  stroke-dashoffset: 860;
-}
-
-.web-splash.is-ready .web-splash-stroke {
-  animation:
-    splash-stroke 1.25s cubic-bezier(0.33, 1, 0.32, 1) forwards,
-    splash-stroke-fade 0.8s cubic-bezier(0.22, 1, 0.36, 1) 1.15s forwards;
-}
-
-.web-splash-fill {
-  fill: #c94c1a;
-  stroke: none;
-}
-
-.web-splash-fill--left {
-  clip-path: inset(0 100% 0 0);
-}
-
-.web-splash-fill--right {
-  clip-path: inset(0 0 0 100%);
-}
-
-.web-splash.is-ready .web-splash-fill--left {
-  animation: splash-wipe-left 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.85s forwards;
-}
-
-.web-splash.is-ready .web-splash-fill--right {
-  animation: splash-wipe-right 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.85s forwards;
+  animation: splash-enter 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
 .web-splash-skip {
@@ -216,36 +171,6 @@ onUnmounted(() => {
   }
 }
 
-@keyframes splash-stroke {
-  to {
-    stroke-dashoffset: 0;
-  }
-}
-
-@keyframes splash-stroke-fade {
-  to {
-    stroke-opacity: 0.35;
-  }
-}
-
-@keyframes splash-wipe-left {
-  from {
-    clip-path: inset(0 100% 0 0);
-  }
-  to {
-    clip-path: inset(0 49.4% 0 0);
-  }
-}
-
-@keyframes splash-wipe-right {
-  from {
-    clip-path: inset(0 0 0 100%);
-  }
-  to {
-    clip-path: inset(0 0 0 49.4%);
-  }
-}
-
 @keyframes splash-glow {
   0% {
     opacity: 0;
@@ -263,9 +188,7 @@ onUnmounted(() => {
 
 @media (prefers-reduced-motion: reduce) {
   .web-splash-glow,
-  .web-splash-mark,
-  .web-splash-stroke,
-  .web-splash-fill {
+  .web-splash-mark {
     animation: none;
   }
 
@@ -276,15 +199,6 @@ onUnmounted(() => {
   .web-splash-mark {
     opacity: 1;
     transform: none;
-  }
-
-  .web-splash-stroke {
-    stroke-dashoffset: 0;
-    stroke-opacity: 0.35;
-  }
-
-  .web-splash-fill {
-    clip-path: none;
   }
 }
 </style>

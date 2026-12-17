@@ -354,8 +354,39 @@ function playMedia(ad: AdItem | null | undefined) {
   }
 }
 
+let videoCoverObserver: ResizeObserver | null = null;
+
+function releaseVideoCover() {
+  videoCoverObserver?.disconnect();
+  videoCoverObserver = null;
+}
+
+/** 画框已固定 16:9，交给 CSS object-fit:cover 铺满，避免再按定高裁切成细长条 */
+function onInlineVideoReady(e: Event) {
+  const video = e.currentTarget as HTMLVideoElement;
+  video.style.width = "100%";
+  video.style.height = "100%";
+  video.style.objectFit = "cover";
+  video.style.transform = "";
+  releaseVideoCover();
+}
+
 function stopInlineVideo() {
   playingVideoId.value = null;
+  releaseVideoCover();
+}
+
+function mediaCardStyle(ad: AdItem) {
+  const style: Record<string, string> = {
+    aspectRatio: "16 / 9",
+    minHeight: "0",
+    height: "auto",
+    width: "100%",
+  };
+  if (ad.imageUrl && playingVideoId.value !== ad.id) {
+    style.backgroundImage = `url(${ad.imageUrl})`;
+  }
+  return style;
 }
 
 function dualStyle(ad: AdItem) {
@@ -463,6 +494,7 @@ onMounted(() => {
 
 onUnmounted(() => {
   playingVideoId.value = null;
+  releaseVideoCover();
   if (timer) clearInterval(timer);
   if (mapTimer) clearInterval(mapTimer);
   window.removeEventListener("resize", syncDualCarousel);
@@ -620,7 +652,7 @@ onUnmounted(() => {
       </div>
     </section>
 
-    <!-- 3. 双栏专题（Apple 式横向滚动，左宽右窄） -->
+    <!-- 3. 双栏专题（横向滚动：主卡同宽，右侧露出下一张） -->
     <section class="ref-dual">
       <div class="container">
         <div class="ref-dual-wrap">
@@ -654,12 +686,9 @@ onUnmounted(() => {
               :style="{ transform: `translate3d(-${dualOffsetPx}px, 0, 0)` }"
             >
               <a
-                v-for="(ad, i) in dualAdsPool"
+                v-for="ad in dualAdsPool"
                 :key="ad.id"
                 class="ref-dual-card"
-                :class="
-                  i % 2 === 0 ? 'ref-dual-card--wide' : 'ref-dual-card--narrow'
-                "
                 :href="ad.linkUrl || '/consult.html'"
                 :style="dualStyle(ad)"
               ></a>
@@ -700,11 +729,7 @@ onUnmounted(() => {
           :key="ad.id"
           class="ref-media-card"
           :class="{ 'is-playing': playingVideoId === ad.id }"
-          :style="
-            ad.imageUrl && playingVideoId !== ad.id
-              ? { backgroundImage: `url(${ad.imageUrl})` }
-              : undefined
-          "
+          :style="mediaCardStyle(ad)"
         >
           <video
             v-if="playingVideoId === ad.id && ad.videoUrl"
@@ -714,6 +739,7 @@ onUnmounted(() => {
             controls
             autoplay
             playsinline
+            @loadedmetadata="onInlineVideoReady"
           />
           <button
             v-else

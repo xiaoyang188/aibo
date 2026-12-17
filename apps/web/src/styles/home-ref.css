@@ -246,6 +246,7 @@
 }
 .ref-dual-viewport {
   overflow: hidden;
+  border-radius: 14px;
   container-type: inline-size;
   --dual-vw: 100cqi;
 }
@@ -268,19 +269,13 @@
   overflow: hidden;
   border-radius: 14px;
   min-height: 280px;
+  flex: 0 0 calc(var(--dual-vw) * 0.66);
+  width: calc(var(--dual-vw) * 0.66);
   flex-shrink: 0;
   background-color: #e8e8e8;
   background-size: cover;
   background-position: center;
   color: inherit;
-}
-.ref-dual-card--wide {
-  flex: 0 0 calc(var(--dual-vw) * 0.66);
-  width: calc(var(--dual-vw) * 0.66);
-}
-.ref-dual-card--narrow {
-  flex: 0 0 calc(var(--dual-vw) * 0.48);
-  width: calc(var(--dual-vw) * 0.48);
 }
 .ref-dual-copy {
   position: relative;
@@ -350,7 +345,10 @@
   position: relative;
   border-radius: 14px;
   overflow: hidden;
-  min-height: 360px;
+  width: 100%;
+  height: auto;
+  min-height: 0;
+  aspect-ratio: 16 / 9;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -404,7 +402,7 @@
   width: 100%;
   height: 100%;
   display: block;
-  object-fit: contain;
+  object-fit: cover;
   background: #000;
 }
 .ref-media-stop {
@@ -1041,12 +1039,9 @@
   .ref-features-grid {
     grid-template-columns: 1fr;
   }
-  .ref-dual-card--wide,
-  .ref-dual-card--narrow {
+  .ref-dual-card {
     flex: 0 0 calc(var(--dual-vw) - 48px);
     width: calc(var(--dual-vw) - 48px);
-  }
-  .ref-dual-card {
     min-height: 220px;
   }
   .ref-dual-arrow--prev {
@@ -1074,6 +1069,8 @@
     grid-template-columns: 1fr;
   }
   .ref-media-card {
-    min-height: 260px;
+    aspect-ratio: 16 / 9;
+    min-height: 0;
+    height: auto;
   }
 }

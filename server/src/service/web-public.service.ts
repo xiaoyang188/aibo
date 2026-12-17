@@ -65,6 +65,9 @@ export class WebPublicService {
       supportHotline: cfg.supportHotline || '',
       serviceHours: cfg.serviceHours || '工作日 9:00 – 18:00',
       welcomeText: cfg.welcomeText || '',
+      footerIntro:
+        cfg.footerIntro ||
+        '专注企业 IT 设备租赁。官网为品牌展示，不含在线交易；报价与方案请通过线上咨询或电话沟通。',
       qrcodeUrl: cfg.qrcodeUrl || '',
       qrcodeHint: cfg.qrcodeHint || '扫码添加企业客服',
       aboutStats: aboutStats.length ? aboutStats : defaultStats,

@@ -12,6 +12,8 @@ const uploadTmpDir = join(__dirname, '../../.data/upload-tmp');
 const uploadImageMaxMb = Number(process.env.OSS_UPLOAD_MAX_MB || 10);
 const uploadVideoMaxMb = Number(process.env.OSS_UPLOAD_VIDEO_MAX_MB || 100);
 const uploadMaxMb = Math.max(uploadImageMaxMb, uploadVideoMaxMb);
+/** 大写 MB=1024 进制；再 +2MiB 给 multipart，避免接近上限的视频被中间件误杀 */
+const uploadFileSizeLimit = `${uploadMaxMb + 2}MB`;
 
 export default {
   keys: process.env.APP_KEYS || 'aibo-local-change-me',
@@ -48,7 +50,8 @@ export default {
   },
   upload: {
     mode: 'file',
-    fileSize: `${uploadMaxMb}mb`,
+    // 勿用小写 mb（1000 进制≈95MiB），接近 100MB 的视频会被误拒
+    fileSize: uploadFileSizeLimit,
     // null=不在中间件拦扩展名（大小写/无后缀由 UploadService 校验），避免被掐断成 Network Error
     whitelist: null,
     tmpdir: uploadTmpDir,

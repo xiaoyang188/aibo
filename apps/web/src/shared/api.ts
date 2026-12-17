@@ -49,6 +49,8 @@ export interface SiteConfig {
   supportHotline?: string;
   serviceHours?: string;
   welcomeText?: string;
+  /** 官网页脚品牌区说明文案 */
+  footerIntro?: string;
   qrcodeUrl?: string;
   qrcodeHint?: string;
   aboutStats?: AboutStat[];

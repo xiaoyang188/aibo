@@ -1,0 +1,23 @@
+"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.MOBILE_PHONE_PATTERN = exports.FieldLimit = void 0;
+/** 与库表 VARCHAR 对齐的应用层上限 */
+exports.FieldLimit = {
+    name: 64,
+    companyName: 128,
+    city: 64,
+    monthlyVolume: 64,
+    industryNeed: 2000,
+    phone: 11,
+    feedbackContent: 500,
+    contact: 64,
+    nickname: 32,
+    title: 128,
+    summary: 512,
+    path: 128,
+    url: 512,
+    note: 2000,
+    richText: 200000,
+};
+exports.MOBILE_PHONE_PATTERN = /^1[3-9]\d{9}$/;
+//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJmaWxlIjoiZmllbGQtbGltaXRzLmpzIiwic291cmNlUm9vdCI6IiIsInNvdXJjZXMiOlsiLi4vLi4vc3JjL2NvbW1vbi9maWVsZC1saW1pdHMudHMiXSwibmFtZXMiOltdLCJtYXBwaW5ncyI6Ijs7O0FBQUEsMkJBQTJCO0FBQ2QsUUFBQSxVQUFVLEdBQUc7SUFDeEIsSUFBSSxFQUFFLEVBQUU7SUFDUixXQUFXLEVBQUUsR0FBRztJQUNoQixJQUFJLEVBQUUsRUFBRTtJQUNSLGFBQWEsRUFBRSxFQUFFO0lBQ2pCLFlBQVksRUFBRSxJQUFJO0lBQ2xCLEtBQUssRUFBRSxFQUFFO0lBQ1QsZUFBZSxFQUFFLEdBQUc7SUFDcEIsT0FBTyxFQUFFLEVBQUU7SUFDWCxRQUFRLEVBQUUsRUFBRTtJQUNaLEtBQUssRUFBRSxHQUFHO0lBQ1YsT0FBTyxFQUFFLEdBQUc7SUFDWixJQUFJLEVBQUUsR0FBRztJQUNULEdBQUcsRUFBRSxHQUFHO0lBQ1IsSUFBSSxFQUFFLElBQUk7SUFDVixRQUFRLEVBQUUsTUFBTTtDQUNSLENBQUM7QUFFRSxRQUFBLG9CQUFvQixHQUFHLGVBQWUsQ0FBQyJ9

@@ -56,6 +56,20 @@ const contactSchema = [
     componentProps: { maxlength: 128 },
   },
   {
+    component: 'Textarea',
+    fieldName: 'footerIntro',
+    label: '页脚品牌说明',
+    help: '官网页脚 Logo 下方文案；留空则使用默认说明',
+    componentProps: {
+      maxlength: 200,
+      rows: 3,
+      showCount: true,
+      placeholder:
+        '专注企业 IT 设备租赁。官网为品牌展示，不含在线交易；报价与方案请通过线上咨询或电话沟通。',
+    },
+    formItemClass: 'col-span-1 md:col-span-2',
+  },
+  {
     component: 'Input',
     fieldName: 'qrcodeHint',
     label: '二维码说明',
@@ -172,7 +186,7 @@ onMounted(load);
 <template>
   <Page
     auto-content-height
-    description="配置官网联系方式、微信客服二维码与关于页四宫格数据"
+    description="配置官网联系方式、页脚品牌说明、微信客服二维码与关于页四宫格数据"
     title="客服与站点"
   >
     <template #extra>
@@ -181,7 +195,7 @@ onMounted(load);
 
     <Card :bordered="false" title="官网页脚 · 联系方式">
       <p class="text-muted-foreground mb-5 text-sm">
-        配置官网顶栏热线与欢迎语、页脚联系方式与微信客服二维码。
+        配置官网顶栏热线与欢迎语、页脚品牌说明、联系方式与微信客服二维码。
       </p>
       <Form class="max-w-3xl" />
 

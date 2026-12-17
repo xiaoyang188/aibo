@@ -1,7 +1,6 @@
 import { Controller, Post, Get, Inject, Files, Fields, Query, Body } from '@midwayjs/core';
 import { Context } from '@midwayjs/koa';
 import { UploadFileInfo } from '@midwayjs/upload';
-import { readFile } from 'fs/promises';
 import { ok } from '../common/api-response';
 import { UploadService } from '../service/upload.service';
 import { LoginRequiredMiddleware } from '../middleware/login-required.middleware';
@@ -32,9 +31,10 @@ export class UploadController {
     if (!file) {
       throw new BizError(ErrorCode.VALIDATION, '未选择文件');
     }
-    const buffer = await readFile(file.data);
+    // mode=file 时 file.data 为临时路径，直接落盘/上传，避免 85MB+ 视频再读进内存
     const result = await this.uploadService.uploadFile({
-      buffer,
+      filePath: typeof file.data === 'string' ? file.data : undefined,
+      buffer: Buffer.isBuffer(file.data) ? file.data : undefined,
       filename: file.filename,
       mime: file.mimeType,
       category: fields?.category,

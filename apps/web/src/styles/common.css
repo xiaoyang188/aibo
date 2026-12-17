@@ -788,8 +788,8 @@ html.official-site-only .header-search {
 }
 .ad-video-media {
   position: relative;
-  aspect-ratio: 16 / 7;
-  min-height: 320px;
+  aspect-ratio: 16 / 9;
+  min-height: 0;
   background:
     linear-gradient(180deg, transparent 50%, rgba(0, 0, 0, 0.65) 100%),
     linear-gradient(145deg, #2c2c2c 0%, #111 55%, #3d2418 100%);
@@ -2175,8 +2175,8 @@ html.official-site-only .header-search {
     padding: 32px 56px 44px 32px;
   }
   .ad-video-media {
-    min-height: 220px;
-    aspect-ratio: 16 / 8;
+    min-height: 0;
+    aspect-ratio: 16 / 9;
   }
   .solutions-layout {
     grid-template-columns: 1fr;
@@ -2250,7 +2250,8 @@ html.official-site-only .header-search {
     font-size: 18px;
   }
   .ad-video-media {
-    min-height: 200px;
+    min-height: 0;
+    aspect-ratio: 16 / 9;
   }
   .ad-video-caption {
     font-size: 18px;

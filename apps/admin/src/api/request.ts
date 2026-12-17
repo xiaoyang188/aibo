@@ -99,9 +99,16 @@ function createRequestClient(baseURL: string, options?: RequestClientOptions) {
 
   client.addResponseInterceptor(
     errorMessageResponseInterceptor((msg: string, error) => {
+      const status = error?.response?.status;
       const responseData = error?.response?.data ?? error?.data ?? {};
       const errorMessage =
         responseData?.msg ?? responseData?.error ?? responseData?.message ?? '';
+      if (status === 413) {
+        message.error(
+          errorMessage || '文件过大，请压缩到约 100MB 以内后重试',
+        );
+        return;
+      }
       message.error(errorMessage || msg);
     }),
   );
