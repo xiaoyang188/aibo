@@ -48,9 +48,28 @@ const emit = defineEmits<{
 const toolbarEl = ref<HTMLDivElement>();
 const editorEl = ref<HTMLDivElement>();
 const editor = shallowRef<IDomEditor | null>(null);
-/** 外部回填时忽略 onChange，避免空 HTML 把表单值冲掉 */
+/**
+ * 外部回填 / 初始化时忽略 onChange。
+ * wangEditor 的 setHtml、createEditor 会异步触发 onChange；若守卫过早放开，
+ * 抽屉首次打开时「空编辑器 onChange」会把 formApi.setValues 刚写入的正文冲掉
+ * （表现为第一次点编辑正文空白，关掉再进才正常）。
+ */
 let applyingExternal = false;
+let applySeq = 0;
 let pendingHtml: string | null = null;
+
+function beginExternalApply() {
+  applyingExternal = true;
+  applySeq += 1;
+  const seq = applySeq;
+  return () => {
+    void nextTick(() => {
+      requestAnimationFrame(() => {
+        if (seq === applySeq) applyingExternal = false;
+      });
+    });
+  };
+}
 
 const IMAGE_MAX_MB = 10;
 const VIDEO_MAX_MB = 100;
@@ -137,13 +156,11 @@ function setEditorHtml(html?: string) {
     return;
   }
   if (ed.getHtml() === next) return;
-  applyingExternal = true;
+  const endApply = beginExternalApply();
   try {
     ed.setHtml(next);
   } finally {
-    void nextTick(() => {
-      applyingExternal = false;
-    });
+    endApply();
   }
 }
 
@@ -238,9 +255,12 @@ onMounted(() => {
     },
   };
 
+  // 初始化期间屏蔽 onChange，避免空文档回调冲掉后续 setValues
+  const endApply = beginExternalApply();
+  const initialHtml = toEditorHtml(pendingHtml ?? props.value);
   const ed = createEditor({
     selector: editorEl.value,
-    html: toEditorHtml(pendingHtml ?? props.value),
+    html: initialHtml,
     config: editorConfig,
     mode: 'default',
   });
@@ -258,8 +278,19 @@ onMounted(() => {
   }
 
   editor.value = ed;
+  const queued = pendingHtml;
   pendingHtml = null;
-  setEditorHtml(props.value);
+  // 异步组件晚挂载时，props / pending 可能已带上详情正文
+  const latest = toEditorHtml(queued ?? props.value);
+  if (ed.getHtml() !== latest) {
+    ed.setHtml(latest);
+  }
+  endApply();
+
+  // 抽屉首次打开：详情 setValues 常落在 createEditor 之后，再补一次同步
+  void nextTick(() => {
+    setEditorHtml(pendingHtml ?? props.value);
+  });
 
   if (props.disabled) {
     ed.disable();

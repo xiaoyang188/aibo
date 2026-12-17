@@ -12,6 +12,7 @@ const props = withDefaults(
 const emit = defineEmits<{ done: [] }>();
 
 const LOGO_SRC = '/assets/logo.png';
+const MASCOT_SRC = '/assets/mascot-radish.png';
 const MIN_MS = 1400;
 const MAX_MS = 10000;
 const FADE_MS = 640;
@@ -40,18 +41,18 @@ function skip() {
   finish();
 }
 
-function preloadLogo() {
+function preload(src: string) {
   return new Promise<void>((resolve) => {
     const img = new Image();
     img.onload = () => resolve();
     img.onerror = () => resolve();
-    img.src = LOGO_SRC;
+    img.src = src;
   });
 }
 
 onMounted(async () => {
   document.body.style.overflow = 'hidden';
-  await preloadLogo();
+  await Promise.all([preload(LOGO_SRC), preload(MASCOT_SRC)]);
   ready.value = true;
   minTimer = setTimeout(() => {
     minElapsed = true;
@@ -77,20 +78,31 @@ onUnmounted(() => {
     class="web-splash"
     :class="{ 'web-splash--leaving': leaving, 'is-ready': ready }"
     role="dialog"
-    aria-label="Robor"
+    aria-label="Robor 矮萝卜"
     aria-modal="true"
     @click="skip"
   >
     <div class="web-splash-glow" aria-hidden="true" />
-    <img
-      class="web-splash-mark"
-      :src="LOGO_SRC"
-      width="580"
-      height="108"
-      alt="Robor"
-      decoding="async"
-      fetchpriority="high"
-    />
+    <div class="web-splash-brand">
+      <img
+        class="web-splash-mark"
+        :src="LOGO_SRC"
+        width="580"
+        height="108"
+        alt="Robor"
+        decoding="async"
+        fetchpriority="high"
+      />
+      <img
+        class="web-splash-mascot"
+        :src="MASCOT_SRC"
+        width="160"
+        height="234"
+        alt=""
+        decoding="async"
+        fetchpriority="high"
+      />
+    </div>
     <button type="button" class="web-splash-skip" @click.stop="skip">跳过</button>
   </div>
 </template>
@@ -132,19 +144,35 @@ onUnmounted(() => {
   animation: splash-glow 2.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
-.web-splash-mark {
+.web-splash-brand {
   position: relative;
   z-index: 1;
-  width: min(72vw, 520px);
-  height: auto;
-  display: block;
-  object-fit: contain;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(14px, 3vw, 28px);
   opacity: 0;
   transform: translateY(10px) scale(0.985);
 }
 
-.web-splash.is-ready .web-splash-mark {
+.web-splash.is-ready .web-splash-brand {
   animation: splash-enter 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.web-splash-mark {
+  width: min(58vw, 420px);
+  height: auto;
+  display: block;
+  object-fit: contain;
+}
+
+.web-splash-mascot {
+  width: min(18vw, 132px);
+  height: auto;
+  display: block;
+  object-fit: contain;
+  flex-shrink: 0;
+  filter: drop-shadow(0 10px 24px rgb(201 76 26 / 16%));
 }
 
 .web-splash-skip {
@@ -186,9 +214,23 @@ onUnmounted(() => {
   }
 }
 
+@media (max-width: 640px) {
+  .web-splash-brand {
+    gap: 12px;
+  }
+
+  .web-splash-mark {
+    width: min(62vw, 280px);
+  }
+
+  .web-splash-mascot {
+    width: min(22vw, 96px);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .web-splash-glow,
-  .web-splash-mark {
+  .web-splash-brand {
     animation: none;
   }
 
@@ -196,7 +238,7 @@ onUnmounted(() => {
     opacity: 0.35;
   }
 
-  .web-splash-mark {
+  .web-splash-brand {
     opacity: 1;
     transform: none;
   }

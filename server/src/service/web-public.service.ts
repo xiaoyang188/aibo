@@ -301,7 +301,7 @@ export class WebPublicService {
       categoryId: r.category_id,
       categoryName: r.category_name || '',
       summary: r.summary,
-      content: r.content,
+      content: await this.uploadService.resolveHtmlMediaUrls(r.content),
       coverUrl,
       createdAt: r.created_at,
       updatedAt: r.updated_at,
@@ -331,14 +331,16 @@ export class WebPublicService {
       [...params, pageSize, (page - 1) * pageSize]
     );
     return {
-      list: rows.map((r) => ({
-        id: r.id,
-        title: r.title,
-        category: r.category,
-        content: r.content,
-        createdAt: r.created_at,
-        updatedAt: r.updated_at,
-      })),
+      list: await Promise.all(
+        rows.map(async (r) => ({
+          id: r.id,
+          title: r.title,
+          category: r.category,
+          content: await this.uploadService.resolveHtmlMediaUrls(r.content),
+          createdAt: r.created_at,
+          updatedAt: r.updated_at,
+        }))
+      ),
       total,
       page,
       pageSize,
@@ -357,7 +359,7 @@ export class WebPublicService {
       id: r.id,
       title: r.title,
       category: r.category,
-      content: r.content,
+      content: await this.uploadService.resolveHtmlMediaUrls(r.content),
       createdAt: r.created_at,
       updatedAt: r.updated_at,
     };
@@ -387,7 +389,7 @@ export class WebPublicService {
       id: r.id,
       title: r.title,
       path: r.path,
-      content: r.content,
+      content: await this.uploadService.resolveHtmlMediaUrls(r.content),
       updatedAt: r.updated_at,
     };
   }

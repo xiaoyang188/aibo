@@ -985,7 +985,10 @@ html.official-site-only .header-search { display: none !important; }
 .rich-text h3 { font-size: 16px; margin: 20px 0 10px; }
 .rich-text p { margin-bottom: 12px; }
 .rich-text ul,
-.rich-text ol { padding-left: 20px; margin: 0 0 14px; }
+.rich-text ol { padding-left: 1.5em; margin: 0 0 14px; }
+/* 覆盖全局 ul { list-style: none }，恢复正文列表圆点/序号 */
+.rich-text ul { list-style: disc outside; }
+.rich-text ol { list-style: decimal outside; }
 .rich-text li { margin-bottom: 6px; }
 .rich-text a { color: var(--orange); text-decoration: underline; text-underline-offset: 2px; }
 .rich-text img { max-width: 100%; height: auto; border-radius: var(--radius); margin: 8px 0; }

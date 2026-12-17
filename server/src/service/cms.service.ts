@@ -598,7 +598,7 @@ export class CmsService {
       categoryId: r.category_id,
       categoryName: r.category_name || '',
       summary: r.summary,
-      content: r.content,
+      content: await this.uploadService.resolveHtmlMediaUrls(r.content),
       coverUrl: await this.uploadService.resolveUrl(r.cover_key, r.cover_url),
       coverKey: r.cover_key || null,
       status: r.status,
@@ -627,32 +627,35 @@ export class CmsService {
     };
   }
 
-  private mapArticle(r: RowDataPacket, catLabels: Record<string, string> = {}) {
+  private async mapArticle(
+    r: RowDataPacket,
+    catLabels: Record<string, string> = {}
+  ) {
     return {
       id: r.id,
       title: r.title,
       category: r.category,
       categoryLabel: catLabels[r.category] || r.category,
-      content: r.content,
+      content: await this.uploadService.resolveHtmlMediaUrls(r.content),
       status: r.status,
       createdAt: r.created_at,
       updatedAt: r.updated_at,
     };
   }
 
-  private mapPage(r: RowDataPacket) {
+  private async mapPage(r: RowDataPacket) {
     return {
       id: r.id,
       title: r.title,
       path: r.path,
-      content: r.content,
+      content: await this.uploadService.resolveHtmlMediaUrls(r.content),
       status: r.status,
       createdAt: r.created_at,
       updatedAt: r.updated_at,
     };
   }
 
-  private mapMessage(r: RowDataPacket) {
+  private async mapMessage(r: RowDataPacket) {
     const audienceLabel: Record<string, string> = {
       all: '全部受众',
       order_users: '订单用户',
@@ -674,7 +677,7 @@ export class CmsService {
       audienceLabel: audienceLabel[r.audience] || r.audience,
       category,
       categoryLabel: categoryLabel[category] || category,
-      content: r.content,
+      content: await this.uploadService.resolveHtmlMediaUrls(r.content),
       status: r.status,
       statusLabel: statusLabel[r.status] || r.status,
       sentAt: r.sent_at,

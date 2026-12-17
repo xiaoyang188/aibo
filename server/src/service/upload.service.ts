@@ -130,9 +130,21 @@ export class UploadService {
   extractKeyFromUrl(url?: string | null): string | null {
     if (!url) return null;
     try {
-      const u = new URL(url, 'http://127.0.0.1');
-      const key = u.searchParams.get('key');
-      return key && !key.includes('..') ? key : null;
+      const decoded = String(url).replace(/&amp;/g, '&').trim();
+      const u = new URL(decoded, 'http://127.0.0.1');
+      const keyParam = u.searchParams.get('key');
+      if (keyParam && !keyParam.includes('..')) return keyParam;
+
+      // 阿里云 OSS 签名 URL：对象 key 在 pathname
+      const isOssSigned =
+        u.searchParams.has('Signature') ||
+        u.searchParams.has('x-oss-signature') ||
+        (u.searchParams.has('Expires') && u.searchParams.has('OSSAccessKeyId'));
+      if (isOssSigned) {
+        const pathKey = decodeURIComponent(u.pathname.replace(/^\//, ''));
+        if (pathKey && !pathKey.includes('..')) return pathKey;
+      }
+      return null;
     } catch {
       return null;
     }
@@ -156,6 +168,51 @@ export class UploadService {
       }
     }
     return fallbackUrl || null;
+  }
+
+  /**
+   * 富文本正文里的 img/video/a 资源地址重新签名。
+   * 封面等字段有 cover_key 可单独 resolve；正文只存了 HTML，签名过期后会裂图。
+   */
+  async resolveHtmlMediaUrls(
+    html?: string | null,
+    expiresSec = 7 * 24 * 3600
+  ): Promise<string> {
+    const raw = String(html || '');
+    if (!raw.trim()) return raw;
+
+    const attrRe = /\s(src|href|poster)=("|')(.*?)\2/gi;
+    const found: string[] = [];
+    let match: RegExpExecArray | null;
+    attrRe.lastIndex = 0;
+    while ((match = attrRe.exec(raw)) !== null) {
+      found.push(String(match[3] || ''));
+    }
+    if (!found.length) return raw;
+
+    const freshByRaw = new Map<string, string>();
+    for (const original of found) {
+      if (freshByRaw.has(original)) continue;
+      const decoded = original.replace(/&amp;/g, '&');
+      const key = this.extractKeyFromUrl(decoded);
+      if (!key) {
+        freshByRaw.set(original, original);
+        continue;
+      }
+      try {
+        const signed = await this.signUrl(key, expiresSec);
+        // HTML 属性内 & 需写成 &amp;，与编辑器 encodeMediaUrlAmp 一致
+        freshByRaw.set(original, signed.replace(/&/g, '&amp;'));
+      } catch {
+        freshByRaw.set(original, original);
+      }
+    }
+
+    return raw.replace(attrRe, (full, attr: string, q: string, url: string) => {
+      const next = freshByRaw.get(url);
+      if (!next || next === url) return full;
+      return ` ${attr}=${q}${next}${q}`;
+    });
   }
 
   async readLocal(key: string) {

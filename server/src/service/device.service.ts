@@ -562,7 +562,7 @@ export class DeviceService {
       coverUrl: await this.uploadService.resolveUrl(r.cover_key, r.cover_url),
       gallery: images,
       video: resolvedVideo,
-      detailHtml: r.detail_html,
+      detailHtml: await this.uploadService.resolveHtmlMediaUrls(r.detail_html),
       specs: this.parseSpecs(r.specs_json),
       createdAt: r.created_at,
       updatedAt: r.updated_at,

@@ -131,7 +131,11 @@ function parseRichHtmlContent(html) {
 }
 
 function isEmptyRichHtml(html) {
-  const text = String(html || '')
+  const raw = String(html || '');
+  if (!raw.trim()) return true;
+  // 纯图 / 视频也算有内容（后台方案正文常只上传长图，无文字）
+  if (/<(img|video|source)\b/i.test(raw)) return false;
+  const text = raw
     .replace(/<br\s*\/?>/gi, '\n')
     .replace(/<\/p>/gi, '\n')
     .replace(/<[^>]+>/g, '')
